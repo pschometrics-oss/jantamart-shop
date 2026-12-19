@@ -97,6 +97,20 @@ JM.SEO — Strictly Excludes HIDDEN/ARCHIVED) -->
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
+<link rel="preconnect" href="https://script.google.com" crossorigin />
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin />
+<script>
+(function(){
+  try {
+    if (window.fetch && navigator.onLine !== false) {
+      window.__JM_EARLY_MASTER__ = fetch("https://script.google.com/macros/s/AKfycbxa5qAZvPcA1BjM_ujaUwKqLGQ1BKkxbBMAG0Z3af_WfLQ7rXwsdrsYD9rodj0R65vP/exec?action=get_master_data", { method: "GET", cache: "no-store", redirect: "follow" })
+        .then(function(r){ return r.ok ? r.json() : null; })
+        .then(function(d){ return (d && d.ok !== false && Array.isArray(d.products) && d.products.length > 0) ? d : null; })
+        .catch(function(){ return null; });
+    }
+  } catch (e) {}
+})();
+</script>
 <!-- Lean Non-Blocking Typography -->
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@500;700;800&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@500;700;800&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" media="print" onload="this.media='all'" />
@@ -108,8 +122,7 @@ openssl at Hostinger deploy — never fabricate hashes) -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'" crossorigin="anonymous" referrerpolicy="no-referrer" />
 <!-- Client-Side Local UPI QR Generator (Pinned Version; Add verified integrity="sha384-..."
 at deploy) -->
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/
-qrcode.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <noscript>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@500;700;800&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&display=swap" />
@@ -2606,8 +2619,7 @@ gap: 8px;
 solid var(--danger-border); }
 .jm-alert.warn { background: var(--warn-bg); color: var(--warn-dark); border: 1px solid
 var(--warn-border); }
-.jm-alert.success { background: var(--success-bg); color: #065F46; border: 1px solid var(--
-success-border); }
+.jm-alert.success { background: var(--success-bg); color: #065F46; border: 1px solid var(--success-border); }
 .jm-alert.info { background: var(--info-bg); color: var(--info); border: 1px solid var(--info-border); }
 .jm-confirm-bar {
 display: none;
@@ -4265,12 +4277,10 @@ refund.</span>
 </button>
 </div>
 <!--
-==================================================================== --
->
+==================================================================== -->
 <!-- 3. HOMEPAGE DISCOVERY SECTIONS (STRICT MARKETPLACE ORDER) -->
 <!--
-==================================================================== --
->
+==================================================================== -->
 <div id="homeDiscoverySections">
 <!-- 3.0A Repeat Customer Greeting & QR / Referral Landing Strip (Auto-Hidden by Default)
 -->
@@ -4404,12 +4414,10 @@ supply for your Vada Pav stall, Tiffin service or Hotel in Dharavi, Sion or Matu
 </section>
 </div>
 <!--
-==================================================================== --
->
+==================================================================== -->
 <!-- 4. ACTIVE CATEGORY / WISHLIST FILTERED GRID -->
 <!--
-==================================================================== --
->
+==================================================================== -->
 <section class="jm-catalog-toolbar" id="catalogGridHeader" aria-label="Sort and filter
 products">
 <div class="jm-toolbar-top">
@@ -4420,25 +4428,20 @@ products">
 </button>
 </div>
 <div class="jm-sort-row" role="group" aria-label="Sort and filter products">
-<button type="button" class="jm-chip" id="sortPriceLowHigh" data-action="set-sort" data-
-sort="priceAsc">Price: Low to High</button>
-<button type="button" class="jm-chip" id="sortPriceHighLow" data-action="set-sort" data-
-sort="priceDesc">Price: High to Low</button>
-<button type="button" class="jm-chip" id="sortHighDiscount" data-action="set-sort" data-
-sort="discount">High Discount</button>
+<button type="button" class="jm-chip" id="sortPriceLowHigh" data-action="set-sort" data-sort="priceAsc">Price: Low to High</button>
+<button type="button" class="jm-chip" id="sortPriceHighLow" data-action="set-sort" data-sort="priceDesc">Price: High to Low</button>
+<button type="button" class="jm-chip" id="sortHighDiscount" data-action="set-sort" data-sort="discount">High Discount</button>
 <button type="button" class="jm-chip" id="filterInStockChip" data-action="toggle-instock"
 aria-pressed="false">In-Stock Only</button>
 </div>
 </section>
 <div class="jm-grid-3" id="catalogGrid" style="display:none;"></div>
 <!--
-==================================================================== --
->
+==================================================================== -->
 <!-- 5. DEDICATED 3-SECTION READ-ONLY SEARCH VIEW (NO DIRECT ADD BUTTON)
 -->
 <!--
-==================================================================== --
->
+==================================================================== -->
 <div class="jm-search-view" id="searchView" aria-label="Search results">
 <div class="jm-search-filter-bar">
 <span id="searchActiveSummaryTxt">Showing active fresh products</span>
@@ -4488,12 +4491,10 @@ your kitchen</span>
 </section>
 </div>
 <!--
-==================================================================== --
->
+==================================================================== -->
 <!-- 6. TRUST BENEFITS STRIP -->
 <!--
-==================================================================== --
->
+==================================================================== -->
 <section class="jm-trust-strip" aria-label="JantaMart service guarantees">
 <div class="jm-trust-item">
 <i class="fa-solid fa-seedling" aria-hidden="true"></i>
@@ -4513,12 +4514,10 @@ your kitchen</span>
 </div>
 </section>
 <!--
-==================================================================== --
->
+==================================================================== -->
 <!-- 7. SEMANTIC STORE FOOTER WITH DYNAMIC ACCORDION & LEGAL INFO -->
 <!--
-==================================================================== --
->
+==================================================================== -->
 <footer class="jm-footer" aria-label="JantaMart Store Information">
 <div class="jm-footer-brand" id="footerBrandTitle">JantaMart.shop — Local Fresh
 Vegetables &amp; Fruits Marketplace</div>
@@ -4532,8 +4531,7 @@ Mumbai, Maharashtra</span></p>
 6:30 AM to 10:30 PM (Morning Early, Mid-Morning &amp;
 Evening Slots)</span></p>
 <p><strong id="lblFooterAreas">Active Delivery Pincodes:</strong> <span
-id="footerDeliveryAreas">Dharavi (400017), Sion (400022) &amp; Matunga (400019)</
-span></p>
+id="footerDeliveryAreas">Dharavi (400017), Sion (400022) &amp; Matunga (400019)</span></p>
 <p><strong id="lblFooterSupport">Customer Support:</strong> <span
 id="footerPhoneText">+91 8169917375</span></p>
 <div class="jm-footer-contact-row">
@@ -4558,7 +4556,7 @@ style="display:none;">
 <div class="jm-footer-legal">
 <div>
 <div style="font-weight:700; color:#D5E2D9; margin-bottom:3px;">
-© 2026 <span id="footerFssaiBizName">JantaMart.shop</span><span id="footerFssaiWrap" style="display:none;"> • <span id="lblFooterFssai">FSSAI Reg. No.:</ span> <span id="footerFssaiNo"></span><span id="footerFssaiValidWrap" style="display:none;"></span><a id="footerFssaiCertLink" href="#" target="_blank" rel="noopener noreferrer" style="display:none; margin-left:6px; text-decoration:underline;">View FSSAI Certificate</a></span>
+© 2026 <span id="footerFssaiBizName">JantaMart.shop</span><span id="footerFssaiWrap" style="display:none;"> • <span id="lblFooterFssai">FSSAI Reg. No.:</span> <span id="footerFssaiNo"></span><span id="footerFssaiValidWrap" style="display:none;"></span><a id="footerFssaiCertLink" href="#" target="_blank" rel="noopener noreferrer" style="display:none; margin-left:6px; text-decoration:underline;">View FSSAI Certificate</a></span>
 </div>
 <div>
 <span id="lblFooterGrievance">Grievance &amp; Support Officer:</span> <span id="footerGrievanceOfficer">Arjun Kamble</span> (<span id="footerGrievancePhone">+91
@@ -4668,7 +4666,7 @@ SELECTION -->
 <div id="modalVarietySelectorWrap" style="display:none;">
 <div class="jm-pdp-sec-head">
 <span id="lblModalSelectVariety">Choose Variety:</span>
-<span id="modalVarietyCountHint" style="font-size:0.68rem; color:var(--text-muted);"></ span>
+<span id="modalVarietyCountHint" style="font-size:0.68rem; color:var(--text-muted);"></span>
 </div>
 <div class="jm-pdp-variety-strip" id="modalVarietyStrip"></div>
 </div>
@@ -4725,8 +4723,7 @@ SELECTION -->
 <!--
 ======================================================================
 -->
-<!-- MODAL 1B: INDEPENDENT WEIGHT SELECTION PANEL (SEPARATE FROM PDP) --
->
+<!-- MODAL 1B: INDEPENDENT WEIGHT SELECTION PANEL (SEPARATE FROM PDP) -->
 <!--
 ======================================================================
 -->
@@ -4748,7 +4745,7 @@ SELECTION -->
 <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
 </button>
 </div>
-<div class="jm-ws-list" id="wsOptionsList" role="listbox" aria-label="Available weights"></ div>
+<div class="jm-ws-list" id="wsOptionsList" role="listbox" aria-label="Available weights"></div>
 </div>
 <div class="jm-sheet-foot">
 <button type="button" class="jm-btn-primary" id="wsDoneBtn" data-action="close-modal" data-modal="weightSelectorModal">Done</button>
@@ -4939,7 +4936,7 @@ preference.</span>
 <div id="checkoutSavedAddressesWrap" style="margin-bottom:10px;">
 <div class="jm-addr-head">
 <span id="checkoutSavedAddrTitle" style="font-size:0.8rem; font-weight:800; color:var(--brand-dark);">
-<i class="fa-solid fa-address-book" style="color:var(--brand-primary);" aria-hidden="true"></ i> Select Saved Delivery Address
+<i class="fa-solid fa-address-book" style="color:var(--brand-primary);" aria-hidden="true"></i> Select Saved Delivery Address
 </span>
 <button type="button" class="jm-btn-sm brand" data-action="checkout-new-addr">
 <i class="fa-solid fa-plus" aria-hidden="true"></i>
@@ -5130,10 +5127,10 @@ PhonePe or Paytm
 </div>
 <img id="dynamicUpiQr" class="jm-qr-img" src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%221%22%20height%3D%221%22%2F%3E" alt="UPI QR Code" />
 <div style="font-size:0.86rem; font-weight:800; color:var(--brand-dark);">
-<span id="lblQrPayable">Payable Amount:</span> ₹<span id="qrGrandTotalDisplay">0</ span>
+<span id="lblQrPayable">Payable Amount:</span> ₹<span id="qrGrandTotalDisplay">0</span>
 </div>
 <div style="margin-top:6px; display:flex; justify-content:center; align-items:center; gap:7px;flex-wrap:wrap; font-size:0.72rem; color:var(--info); font-weight:700;">
-<span>UPI ID: <strong id="qrMerchantUpiDisplay">Loading from Store Settings...</ strong></span>
+<span>UPI ID: <strong id="qrMerchantUpiDisplay">Loading from Store Settings...</strong></span>
 <button type="button" class="jm-btn-sm" id="btnCopyUpiId" data-action="copy-upi-id">
 <i class="fa-solid fa-copy" aria-hidden="true"></i>
 <span id="btnCopyUpiIdTxt">Copy UPI ID</span>
@@ -5303,7 +5300,7 @@ Magic List</label>
 <div class="jm-ml-results-bar">
 <span>
 <span id="magicSearchResultsTitle">🔍Search Results</span>
-<span class="jm-tag green" id="magicSearchResultsCount" style="margin-left:5px;">0</ span>
+<span class="jm-tag green" id="magicSearchResultsCount" style="margin-left:5px;">0</span>
 </span>
 <button type="button" class="jm-btn-sm" data-action="ml-quick-clear">
 <i class="fa-solid fa-xmark" aria-hidden="true"></i>
@@ -5509,7 +5506,7 @@ Items (Optional):</label>
 <div class="jm-alert success" id="snapPrivacyNotice" style="margin-bottom:0;">
 🔒<span id="snapPrivacyText">Privacy &amp; Honesty Note: Your photo stays
 strictly on your phone (never uploaded to third-party servers) until you share it on WhatsApp.
-No automated OCR guessing — our local team confirms every item manually with you.</ span>
+No automated OCR guessing — our local team confirms every item manually with you.</span>
 </div>
 </div>
 <div class="jm-sheet-foot" style="display:flex; flex-direction:column; gap:7px;">
@@ -5586,21 +5583,21 @@ LOOKUP -->
 <div id="receiptStoreLine">Local Fresh Vegetables &amp; Fruits Marketplace •
 Dharavi, Sion &amp; Matunga</div>
 <div id="receiptShopAddressWrap" style="display:none; font-weight:700; color:var(--brand-dark); margin-top:2px;"></div>
-<div>Support: <strong id="receiptStorePhone">+91 8169917375</strong><span id="receiptStoreEmailWrap" style="display:none;"> • <span id="receiptStoreEmail"></ span></span><span id="receiptFssaiWrap" style="display:none;"> • <span id="receiptFssaiLine"></span><a id="receiptFssaiCertLink" href="#" target="_blank" rel="noopener noreferrer" style="display:none; margin-left:5px; color:var(--info); font-weight:800; text-decoration:underline;">View Certificate</a></span></div>
+<div>Support: <strong id="receiptStorePhone">+91 8169917375</strong><span id="receiptStoreEmailWrap" style="display:none;"> • <span id="receiptStoreEmail"></span></span><span id="receiptFssaiWrap" style="display:none;"> • <span id="receiptFssaiLine"></span><a id="receiptFssaiCertLink" href="#" target="_blank" rel="noopener noreferrer" style="display:none; margin-left:5px; color:var(--info); font-weight:800; text-decoration:underline;">View Certificate</a></span></div>
 <div id="receiptDateTime" style="margin-top:4px;"></div>
 <strong id="receiptOrderId" style="color:var(--brand-dark); font-size:0.84rem;"></strong>
 <div id="receiptCustomerRefLine" style="font-size:0.68rem; color:var(--text-muted); font-weight:700; display:none;"></div>
 <div id="receiptBadgesWrap" style="margin-top:6px; display:flex; justify-content:center;gap:6px; flex-wrap:wrap;"></div>
 </div>
 <div style="font-size:0.74rem; border-top:1px solid #E2E8F0; border-bottom:1px solid #E2E8F0; padding:8px 0; margin-bottom:8px; line-height:1.55;">
-<div><strong id="lblRcptCust">Customer:</strong> <span id="receiptCustomerName"></ span> (<span id="receiptCustomerPhone"></span>)</div>
+<div><strong id="lblRcptCust">Customer:</strong> <span id="receiptCustomerName"></span> (<span id="receiptCustomerPhone"></span>)</div>
 <div id="receiptGstinRow" style="display:none;"><strong>GSTIN:</strong> <span id="receiptCustomerGstin"></span></div>
-<div><strong id="lblRcptAddr">Address:</strong> <span id="receiptCustomerAddress"></ span></div>
-<div><strong id="lblRcptSlot">Delivery Slot:</strong> <span id="receiptDeliverySlot"></ span></div>
+<div><strong id="lblRcptAddr">Address:</strong> <span id="receiptCustomerAddress"></span></div>
+<div><strong id="lblRcptSlot">Delivery Slot:</strong> <span id="receiptDeliverySlot"></span></div>
 <div id="receiptSubPrefRow" style="display:none;"><strong id="lblRcptSubPref">If
 OOS:</strong> <span id="receiptSubPrefVal"></span></div>
-<div id="receiptNotesRow" style="display:none;"><strong id="lblRcptNotes">Instructions:</ strong> <span id="receiptNotesVal"></span></div>
-<div><strong id="lblRcptPayMode">Payment:</strong> <span id="receiptPaymentMode"></ span></div>
+<div id="receiptNotesRow" style="display:none;"><strong id="lblRcptNotes">Instructions:</strong> <span id="receiptNotesVal"></span></div>
+<div><strong id="lblRcptPayMode">Payment:</strong> <span id="receiptPaymentMode"></span></div>
 <div id="receiptVerificationNote" style="display:none; color:var(--danger-dark); font-weight:700; margin-top:3px;">
 * UPI payment is subject to Bank Verification before marking Paid.
 </div>
@@ -6024,7 +6021,7 @@ When left blank, JantaMart runs seamlessly on the verified built-in catalog.
 ======================================================================
 == */
 JM.Config = {
-APP_VERSION: "2.8.1-v108-1-prod-audited",
+APP_VERSION: "2.8.2-v108-2-fast-domfix",
 CACHE_VERSION: "jm_v2_8_108_1_3sheet",
 CACHE_TTL_MS: 2 * 60 * 1000,
 API_TIMEOUT_MS: 14000,
@@ -10489,14 +10486,33 @@ Boolean(data.storePaused) };
 return { changed: false, version: "" };
 });
 },
+applyMasterJsonPayload: function (jsonData) {
+const handled = {};
+if (jsonData && typeof jsonData === "object" && jsonData.ok !== false && this.isValidMasterPayload(jsonData)) {
+if (jsonData.catalog_version) {
+JM.Utils.storageSet("jantamart_live_catalog_etag", String(jsonData.catalog_version));
+}
+if (Array.isArray(jsonData.settings)) { this.applySettingsRows(jsonData.settings); handled.settings = true; }
+if (Array.isArray(jsonData.categories_master)) { this.applyCategoriesRows(jsonData.categories_master); handled.categories_master = true; }
+if (Array.isArray(jsonData.delivery_areas)) { this.applyDeliveryAreasRows(jsonData.delivery_areas); handled.delivery_areas = true; }
+if (Array.isArray(jsonData.slots)) { this.applySlotsRows(jsonData.slots); handled.slots = true; }
+if (Array.isArray(jsonData.coupons)) { this.applyCouponsRows(jsonData.coupons); handled.coupons = true; }
+if (Array.isArray(jsonData.products)) {
+this.mergeProductsRows(jsonData.products, Boolean(jsonData.authoritative_master));
+handled.products = true;
+}
+if (Array.isArray(jsonData.variants)) { this.applyVariantsRows(jsonData.variants); handled.variants = true; }
+if (Array.isArray(jsonData.recommendations)) { this.applyRecommendationsRows(jsonData.recommendations); handled.recommendations = true; }
+JM.State.sheetSyncSource = "apps_script_json";
+}
+return handled;
+},
 syncAll: function (forceRefresh) {
 const self = this;
-const savedVer = JM.Utils.storageGetRaw(JM.Config.STORAGE_KEYS.CACHE_VER,
-"");
+const savedVer = JM.Utils.storageGetRaw(JM.Config.STORAGE_KEYS.CACHE_VER, "");
 if (savedVer !== JM.Config.CACHE_VERSION) {
 JM.Utils.idb.clear();
-JM.Utils.storageSet(JM.Config.STORAGE_KEYS.CACHE_VER,
-JM.Config.CACHE_VERSION);
+JM.Utils.storageSet(JM.Config.STORAGE_KEYS.CACHE_VER, JM.Config.CACHE_VERSION);
 }
 if (!this.hasAnyConfiguredEndpoint()) {
 JM.State.sheetSynced = false;
@@ -10505,57 +10521,63 @@ JM.State.syncStatus = "idle";
 this.updateSyncBanner();
 return Promise.resolve({ synced: false, source: "builtin" });
 }
+const apiUrl = JM.Config.SHEETS.JSON_API_URL;
+const fullMasterKey = JM.Config.CACHE_VERSION + "::master_json";
+let hydratedFromCache = false;
+
+/* 1. INSTANT STALE-WHILE-REVALIDATE (SWR): Paint last valid Sheet prices in ~30ms on repeat visits */
+const instantHydrate = (!forceRefresh && apiUrl)
+? JM.Utils.idb.get(fullMasterKey).then(function (entry) {
+const maxStaleMs = 24 * 60 * 60 * 1000;
+if (entry && entry.data && entry.ts && (Date.now() - entry.ts) < maxStaleMs && self.isValidMasterPayload(entry.data)) {
+const h0 = self.applyMasterJsonPayload(entry.data);
+if (h0.products || h0.settings) {
+hydratedFromCache = true;
+JM.State.sheetSynced = true;
+JM.State.syncStatus = "synced";
+self.updateSyncBanner();
+self.postSyncRefresh();
+}
+}
+return entry;
+}).catch(function () { return null; })
+: Promise.resolve(null);
+
+if (!hydratedFromCache && JM.Catalog.getActiveCatalog().length === 0) {
 JM.State.syncStatus = "loading";
 JM.State.syncError = "";
 this.updateSyncBanner();
-const apiUrl = JM.Config.SHEETS.JSON_API_URL;
-const hasLocalEtag = Boolean(JM.Utils.storageGetRaw("jantamart_live_catalog_etag", ""));
-const etagCheck = (apiUrl && !forceRefresh && hasLocalEtag)
-? this.checkCatalogVersion()
-: Promise.resolve({ changed: Boolean(forceRefresh || !hasLocalEtag), version: "" });
-return etagCheck.then(function (etagRes) {
-const shouldBypassIdb = Boolean(forceRefresh || (etagRes && etagRes.changed));
-const jsonPromise = apiUrl
-? self.fetchCached("master_json", apiUrl + (apiUrl.indexOf("?") >= 0 ? "&" : "?") +
-"action=get_master_data", true, shouldBypassIdb)
-: Promise.resolve(null);
+}
+
+/* 2. SINGLE-HOP FAST FETCH: Consume early <head> prefetch if available, else direct single GET (no 2-call delay!) */
+return instantHydrate.then(function (cachedEntry) {
+const cacheFresh = Boolean(!forceRefresh && cachedEntry && cachedEntry.ts && (Date.now() - cachedEntry.ts) < JM.Config.CACHE_TTL_MS && self.isValidMasterPayload(cachedEntry.data));
+let jsonPromise;
+if (!apiUrl) {
+jsonPromise = Promise.resolve(null);
+} else if (!forceRefresh && global.__JM_EARLY_MASTER__) {
+const earlyP = global.__JM_EARLY_MASTER__;
+global.__JM_EARLY_MASTER__ = null;
+jsonPromise = earlyP.then(function (earlyData) {
+if (earlyData && self.isValidMasterPayload(earlyData)) {
+JM.Utils.idb.set(fullMasterKey, { ts: Date.now(), data: earlyData });
+return earlyData;
+}
+return self.fetchCached("master_json", apiUrl + (apiUrl.indexOf("?") >= 0 ? "&" : "?") + "action=get_master_data", true, true);
+});
+} else if (cacheFresh) {
+jsonPromise = Promise.resolve(cachedEntry.data);
+} else {
+jsonPromise = self.fetchCached("master_json", apiUrl + (apiUrl.indexOf("?") >= 0 ? "&" : "?") + "action=get_master_data", true, true);
+}
+
 return jsonPromise.then(function (jsonData) {
-const handled = {};
-if (jsonData && typeof jsonData === "object" && jsonData.ok !== false && self.isValidMasterPayload(jsonData)) {
-if (jsonData.catalog_version) {
-JM.Utils.storageSet("jantamart_live_catalog_etag",
-String(jsonData.catalog_version));
-}
-if (Array.isArray(jsonData.settings)) { self.applySettingsRows(jsonData.settings);
-handled.settings = true; }
-if (Array.isArray(jsonData.categories_master))
-{ self.applyCategoriesRows(jsonData.categories_master); handled.categories_master =
-true; }
-if (Array.isArray(jsonData.delivery_areas))
-{ self.applyDeliveryAreasRows(jsonData.delivery_areas); handled.delivery_areas = true; }
-if (Array.isArray(jsonData.slots)) { self.applySlotsRows(jsonData.slots);
-handled.slots = true; }
-if (Array.isArray(jsonData.coupons)) { self.applyCouponsRows(jsonData.coupons);
-handled.coupons = true; }
-if (Array.isArray(jsonData.products)) {
-self.mergeProductsRows(jsonData.products,
-Boolean(jsonData.authoritative_master));
-handled.products = true;
-}
-if (Array.isArray(jsonData.variants)) { self.applyVariantsRows(jsonData.variants);
-handled.variants = true; }
-if (Array.isArray(jsonData.recommendations))
-{ self.applyRecommendationsRows(jsonData.recommendations); handled.recommendations
-= true; }
-JM.State.sheetSyncSource = "apps_script_json";
-}
+const handled = self.applyMasterJsonPayload(jsonData);
 const csvUrls = JM.Config.SHEETS.CSV_URLS || {};
-const keys = ["settings", "categories_master", "delivery_areas", "slots", "coupons",
-"products", "combos", "variants", "recommendations"];
+const keys = ["settings", "categories_master", "delivery_areas", "slots", "coupons", "products", "combos", "variants", "recommendations"];
 const tasks = keys.map(function (k) {
 if (handled[k] || !csvUrls[k]) return Promise.resolve();
-return self.fetchCached("csv_" + k, csvUrls[k], false,
-shouldBypassIdb).then(function (text) {
+return self.fetchCached("csv_" + k, csvUrls[k], false, Boolean(forceRefresh)).then(function (text) {
 if (!text) return;
 const rows = self.parseCSV(text);
 if (!rows.length) return;
@@ -10568,12 +10590,11 @@ else if (k === "products") self.mergeProductsRows(rows, false);
 else if (k === "combos") self.applyCombosRows(rows);
 else if (k === "variants") self.applyVariantsRows(rows);
 else if (k === "recommendations") self.applyRecommendationsRows(rows);
-if (JM.State.sheetSyncSource === "fallback") JM.State.sheetSyncSource =
-"published_csv";
+if (JM.State.sheetSyncSource === "fallback") JM.State.sheetSyncSource = "published_csv";
 });
 });
 return Promise.all(tasks).then(function () {
-const gotLiveData = Boolean(handled.products || handled.settings || JM.State.sheetSyncSource === "published_csv");
+const gotLiveData = Boolean(handled.products || handled.settings || hydratedFromCache || JM.State.sheetSyncSource === "published_csv");
 JM.State.sheetSynced = gotLiveData;
 JM.State.syncStatus = gotLiveData ? "synced" : "error";
 self.updateSyncBanner();
@@ -10582,219 +10603,14 @@ return { synced: gotLiveData, source: gotLiveData ? JM.State.sheetSyncSource : "
 });
 });
 }).catch(function () {
+if (!hydratedFromCache) {
 JM.State.sheetSynced = false;
 JM.State.syncStatus = "error";
 self.updateSyncBanner();
 if (JM.UI && JM.UI.refreshAllViews) JM.UI.refreshAllViews();
-return { synced: false, source: "fallback" };
+}
+return { synced: hydratedFromCache, source: hydratedFromCache ? "idb_cache" : "fallback" };
 });
-},
-syncStoreComplianceUI: function () {
-const store = JM.Config.STORE;
-const fssaiVal = String(store.FSSAI_NO || "").trim();
-const fssaiBiz = String(store.FSSAI_BUSINESS_NAME || "").trim();
-const fssaiValid = String(store.FSSAI_VALID_UPTO || "").trim();
-const fssaiCert = JM.Utils.sanitizeUrl(store.FSSAI_CERTIFICATE_URL || "");
-const addrVal = String(store.SHOP_ADDRESS || "").trim();
-const emailVal = String(store.SUPPORT_EMAIL || "").trim();
-const addrDisplay = addrVal || JM.I18n.tr(
-"Dharavi (400017), Sion (400022) & Matunga (400019), Mumbai, Maharashtra",
-"धारावी (400017), सायन (400022) व माटुंगा (400019), मुंबई, महाराष्ट्र",
-"धारावी (400017), सायन (400022) व माटुंगा (400019), मुंबई, महाराष्ट्र"
-);
-/* STRICT HONESTY RULE: Never display fake FSSAI numbers or unissued
-certificates!
-FSSAI block stays cleanly hidden while fssai_no is blank, and auto-displays once real
-FSSAI is added in Sheet. */
-const bizNameEl = JM.Utils.el("footerFssaiBizName");
-const fssaiWrap = JM.Utils.el("footerFssaiWrap");
-const fssaiEl = JM.Utils.el("footerFssaiNo");
-const fssaiValidWrap = JM.Utils.el("footerFssaiValidWrap");
-const fssaiCertLink = JM.Utils.el("footerFssaiCertLink");
-const rcptFssaiWrap = JM.Utils.el("receiptFssaiWrap");
-const rcptFssai = JM.Utils.el("receiptFssaiLine");
-const chkFssaiBar = JM.Utils.el("checkoutFssaiBar");
-const addrEl = JM.Utils.el("footerBusinessAddress");
-const emailWrap = JM.Utils.el("footerSupportEmailWrap");
-const emailEl = JM.Utils.el("footerSupportEmail");
-const gbpEl = JM.Utils.el("footerGbpLink");
-if (bizNameEl) bizNameEl.textContent = fssaiBiz || "JantaMart.shop";
-if (fssaiWrap && fssaiEl) {
-if (fssaiVal) {
-fssaiEl.textContent = fssaiVal;
-fssaiWrap.style.display = "inline";
-} else {
-fssaiEl.textContent = "";
-fssaiWrap.style.display = "none";
-}
-}
-if (fssaiValidWrap) {
-if (fssaiVal && fssaiValid) {
-fssaiValidWrap.textContent = " (" + JM.I18n.tr("Valid upto: ", "वैधता: ", "वैधता: ") +
-fssaiValid + ")";
-fssaiValidWrap.style.display = "inline";
-} else {
-fssaiValidWrap.textContent = "";
-fssaiValidWrap.style.display = "none";
-}
-}
-if (fssaiCertLink) {
-if (fssaiVal && fssaiCert && (/^https?:\/\//i.test(fssaiCert) || fssaiCert.startsWith("/"))) {
-fssaiCertLink.href = fssaiCert;
-fssaiCertLink.textContent = JM.I18n.tr("View FSSAI Certificate", "FSSAI प्रमाणपत्र देखें",
-"FSSAI प्रमाणपत्र पहा");
-fssaiCertLink.style.display = "inline";
-} else {
-fssaiCertLink.href = "#";
-fssaiCertLink.style.display = "none";
-}
-}
-const rcptFssaiCert = JM.Utils.el("receiptFssaiCertLink");
-const rcptAddrWrap = JM.Utils.el("receiptShopAddressWrap");
-const rcptEmailWrap = JM.Utils.el("receiptStoreEmailWrap");
-const rcptEmailEl = JM.Utils.el("receiptStoreEmail");
-const rcptBrandEl = JM.Utils.el("receiptBrandName");
-const officerEl = JM.Utils.el("footerGrievanceOfficer");
-if (officerEl) officerEl.textContent = String(store.GRIEVANCE_OFFICER || "Arjun Kamble");
-if (rcptBrandEl) {
-if (fssaiBiz) {
-rcptBrandEl.textContent = fssaiBiz;
-} else {
-rcptBrandEl.innerHTML = 'Janta<span>Mart</span>.shop';
-}
-}
-if (rcptAddrWrap) {
-if (addrVal) {
-rcptAddrWrap.textContent = addrVal;
-rcptAddrWrap.style.display = "block";
-} else {
-rcptAddrWrap.textContent = "";
-rcptAddrWrap.style.display = "none";
-}
-}
-if (rcptEmailWrap && rcptEmailEl) {
-if (emailVal && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(emailVal)) {
-rcptEmailEl.textContent = emailVal;
-rcptEmailWrap.style.display = "inline";
-} else {
-rcptEmailEl.textContent = "";
-rcptEmailWrap.style.display = "none";
-}
-}
-if (rcptFssaiWrap && rcptFssai) {
-if (fssaiVal) {
-rcptFssai.textContent = "FSSAI: " + fssaiVal + (fssaiValid ? (" (" + JM.I18n.tr("Valid: ", "वैधता:", "वैधता: ") + fssaiValid + ")") : "");
-rcptFssaiWrap.style.display = "inline";
-if (rcptFssaiCert) {
-if (fssaiCert && (/^https?:\/\//i.test(fssaiCert) || fssaiCert.startsWith("/"))) {
-rcptFssaiCert.href = fssaiCert;
-rcptFssaiCert.textContent = JM.I18n.tr("View Certificate", "प्रमाणपत्र देखें", "प्रमाणपत्र पहा");
-rcptFssaiCert.style.display = "inline";
-} else {
-rcptFssaiCert.href = "#";
-rcptFssaiCert.style.display = "none";
-}
-}
-} else {
-rcptFssai.textContent = "";
-rcptFssaiWrap.style.display = "none";
-if (rcptFssaiCert) {
-rcptFssaiCert.href = "#";
-rcptFssaiCert.style.display = "none";
-}
-}
-}
-if (chkFssaiBar) {
-if (fssaiVal || addrVal) {
-const parts = [];
-if (fssaiVal) {
-parts.push(
-"<strong>" + JM.Utils.sanitizeText(fssaiBiz || "JantaMart.shop") + "</strong> • FSSAI Reg.No.: <strong>" + JM.Utils.sanitizeText(fssaiVal) + "</strong>" +
-(fssaiValid ? (" • " + JM.Utils.sanitizeText(JM.I18n.tr("Valid upto ", "वैधता ", "वैधता ") +
-fssaiValid)) : "") +
-(fssaiCert ? (' • <a href="' + JM.Utils.escapeAttr(fssaiCert) + '" target="_blank" rel="noopener noreferrer" style="color:var(--info); font-weight:800; text-decoration:underline;">' +
-JM.Utils.sanitizeText(JM.I18n.tr("View Certificate", "प्रमाणपत्र देखें", "प्रमाणपत्र पहा")) + "</a>") :
-"")
-);
-}
-if (addrVal) {
-parts.push(
-"<strong>" + JM.Utils.sanitizeText(JM.I18n.tr("Store / Hub Address: ", "दुकान / हब पता: ",
-"दुकान / क ें द्र पत्ता: ")) + "</strong>" + JM.Utils.sanitizeText(addrVal)
-);
-}
-chkFssaiBar.style.display = "flex";
-chkFssaiBar.innerHTML =
-'<i class="fa-solid fa-' + (fssaiVal ? "certificate" : "location-dot") + '" aria-hidden="true"></i>' +
-"<span>" + parts.join("<br />") + "</span>";
-} else {
-chkFssaiBar.style.display = "none";
-chkFssaiBar.innerHTML = "";
-}
-}
-if (addrEl) addrEl.textContent = addrDisplay;
-/* Dynamic Sheet-Driven Order Hours & B2B Terms (Zero Hardcoded Stale Text) */
-const hoursEl = JM.Utils.el("footerHoursVal");
-if (hoursEl && JM.Slots && JM.Slots.formatMinutesTo12h) {
-const openStr = JM.Slots.formatMinutesTo12h(store.OPEN_MINUTES_IST);
-const closeStr = JM.Slots.formatMinutesTo12h(store.CLOSE_MINUTES_IST);
-const slotCnt = JM.Slots.getConfiguredSlots ? Math.min(3,
-JM.Slots.getConfiguredSlots().filter(function (s) { return s.dayType === "today"; }).length ||
-3) : 3;
-hoursEl.textContent = JM.I18n.tr(
-"Daily, " + openStr + " to " + closeStr + " (" + slotCnt + " Fresh Daily Slots)",
-"प्रतिदिन " + openStr + " से " + closeStr + " (" + slotCnt + " दैनिक स्लॉट्स)",
-"दररोज " + openStr + " ते " + closeStr + " (" + slotCnt + " दैनिक ताजे स्लॉट्स)"
-);
-}
-const bill = JM.Config.BILLING;
-const b2bSubEl = JM.Utils.el("b2bSubNoticeTxt");
-if (b2bSubEl) {
-b2bSubEl.textContent = JM.I18n.tr(
-"Separate B2B Terms: Min Order ₹" + bill.B2B_MIN_ORDER + " • Free Transport on ₹" +
-bill.B2B_FREE_TRANSPORT + "+ (₹" + bill.B2B_TRANSPORT_FEE + " below ₹" +
-bill.B2B_FREE_TRANSPORT + ") • Zero-Credit Policy (Cash / Direct UPI on Dispatch).",
-"B2B नियम: न्यूनतम ऑर्डर ₹" + bill.B2B_MIN_ORDER + " • ₹" +
-bill.B2B_FREE_TRANSPORT + "+ पर मुफ़्त ट्रांसपोर्ट (₹" + bill.B2B_TRANSPORT_FEE + " शुल्क ₹" + bill.B2B_FREE_TRANSPORT + " से कम) • ज़ीरो-क्र े डिट नीति (नकद / UPI)।",
-"B2B नियम: किमान ऑर्डर ₹" + bill.B2B_MIN_ORDER + " • ₹" + bill.B2B_FREE_TRANSPORT
-+ "+ वर मोफत ट्रान्सपोर्ट (₹" + bill.B2B_TRANSPORT_FEE + " शुल्क ₹" +
-bill.B2B_FREE_TRANSPORT + " खाली) • झिरो-क्र े डिट धोरण (रोख / UPI)."
-);
-}
-const cartB2bTxt = JM.Utils.el("cartB2bRuleText");
-if (cartB2bTxt) {
-cartB2bTxt.innerHTML = JM.I18n.tr(
-"🏬<strong>B2B Vegetables Cart Active:</strong> Min Order ₹" + bill.B2B_MIN_ORDER + " • Free Transport on ₹" + bill.B2B_FREE_TRANSPORT + "+ (₹" +
-bill.B2B_TRANSPORT_FEE + " below) • Zero-Credit Policy.",
-"🏬<strong>B2B सब्ज़ी कार्ट सक्रिय:</strong> न्यूनतम ऑर्डर ₹" + bill.B2B_MIN_ORDER + " • ₹"
-+ bill.B2B_FREE_TRANSPORT + "+ पर मुफ़्त ट्रांसपोर्ट (₹" + bill.B2B_TRANSPORT_FEE + " शुल्क) • ज़ीरो-क्र े डिट नीति।",
-"🏬<strong>B2B भाजी कार्ट सक्रिय:</strong> किमान ऑर्डर ₹" + bill.B2B_MIN_ORDER + " • ₹" +
-bill.B2B_FREE_TRANSPORT + "+ वर मोफत ट्रान्सपोर्ट (₹" + bill.B2B_TRANSPORT_FEE + " शुल्क) • झिरो-क्र े डिट धोरण."
-);
-}
-if (JM.Slots && JM.Slots.syncSlotInfoStrip) {
-JM.Slots.syncSlotInfoStrip();
-}
-if (emailWrap && emailEl) {
-if (emailVal && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(emailVal)) {
-emailEl.href = "mailto:" + emailVal;
-emailEl.textContent = emailVal;
-emailWrap.style.display = "inline";
-} else {
-emailEl.href = "#";
-emailEl.textContent = "";
-emailWrap.style.display = "none";
-}
-}
-if (gbpEl) {
-const safeGbp = JM.Utils.sanitizeUrl(store.GBP_URL);
-if (safeGbp && /^https:\/\//i.test(safeGbp)) {
-gbpEl.href = safeGbp;
-gbpEl.style.display = "inline-flex";
-} else {
-gbpEl.style.display = "none";
-}
-}
 },
 postSyncRefresh: function () {
 if (JM.I18n && JM.I18n.applyStaticUI) JM.I18n.applyStaticUI();
@@ -20395,10 +20211,10 @@ JM.Checkout.open();
 }
 /* 5. Non-Blocking Background Google Sheets Sync & Pending Order Flush */
 if (JM.Sync && JM.Sync.updateSyncBanner) JM.Sync.updateSyncBanner();
-setTimeout(function () {
 JM.Sync.syncAll(false);
+setTimeout(function () {
 JM.Orders.flushPendingQueue();
-}, 40);
+}, 150);
 },
 /* Captures ?ref= & ?src= (QR / Pamphlet / Neighbor Referral) + Shows Honest Repeat
 Welcome */
@@ -21058,7 +20874,7 @@ customer: { name: "Customer A", phone: "9876543210", locality: "Dharavi", pincod
 const zeroPiiInBiz108 = !piiSplit108.businessOrder.customerName && !
 piiSplit108.businessOrder.mobileNumber && !piiSplit108.businessOrder.fullDeliveryAddress;
 assert("89. v108: Business Order Payload Strictly Free of Customer Name/Phone/Address", zeroPiiInBiz108, "Zero PII leak in Layer 1 payload");
-const verOk108 = JM.Config.APP_VERSION === "2.8.1-v108-1-prod-audited" || JM.Config.APP_VERSION === "2.8.0-v108-3sheet-master";
+const verOk108 = /^2\.8\.[0-9]+-v108/.test(JM.Config.APP_VERSION);
 assert("90. v108: Master 3-Sheet Release Version Active", verOk108,
 JM.Config.APP_VERSION);
 if (global.console && global.console.table) global.console.table(checks);
