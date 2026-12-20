@@ -15,8 +15,8 @@ When left blank, JantaMart runs seamlessly on the verified built-in catalog.
 ======================================================================
 == */
 JM.Config = {
-APP_VERSION: "2.14.0-v114-0-checkout",
-CACHE_VERSION: "jm_v2_14_114_0_3sheet",
+APP_VERSION: "2.15.0-v115-0-categories",
+CACHE_VERSION: "jm_v2_15_115_0_3sheet",
 CACHE_TTL_MS: 2 * 60 * 1000,
 API_TIMEOUT_MS: 14000,
 ORDER_COOLDOWN_MS: 10000,
@@ -698,14 +698,15 @@ freshnessStrip: "Doorstep Quality Check — Handpicked morning produce from loca
 secBuyAgain: "🔁Buy Again (Your Frequent Picks)",
 pastOrders: "Past Orders",
 secVeggies: "🥬Fresh Vegetables",
-secCombos: "🧺Vegetable Combos",
 secFruits: "🍎Fresh Fruits",
+secCombos: "🧺Vegetable Combos",
+secCutClean: "🥗Cut & Clean Vegetables",
 secWholesale: "📦Wholesale Value Packs",
 secBestDeals: "🏷️Best Deals Today",
 secPromos: "🎁Special Offers & Coupon Deals",
 secHomeCartRecs: "✨Recommended Add-ons for Your Basket",
-secB2b: "🏬B2B Vegetables (Hotels, Tiffin & Stalls)",
-b2bSubNotice: "Separate B2B Terms: Min Order ₹500 • Free Transport on ₹1,500+ (₹40 below ₹1,500) • Zero-Credit Policy (Cash / Direct UPI on Dispatch).",
+secB2b: "🏬Business & Bulk Orders (Hotels, Restaurants, Shops & Wholesale)",
+b2bSubNotice: "Hotels, Restaurants, Grocery & Vegetable Shops, Retailers, Caterers, Canteens & Wholesale Packs • B2B Sacks: Min Order ₹500, Free Transport ₹1,500+ (Zero-Credit) • Wholesale Value Packs follow separate pack limits.",
 b2bQuoteBanner: "Need daily bulk vegetable supply for your Vada Pav stall, Tiffin service or Hotel in Dharavi, Sion or Matunga?",
 b2bQuoteBtn: "Get Daily B2B Rate Card",
 slot1Title: "Morning Early (7:30 AM – 10:30 AM)",
@@ -989,14 +990,15 @@ freshnessStrip: "दरवाज़े पर क्वालिटी जां
 secBuyAgain: "🔁फिर से खरीदें (आपकी पसंद)",
 pastOrders: "पुराने ऑर्डर",
 secVeggies: "🥬ताज़ी सब्ज़ियाँ",
-secCombos: "🧺सब्ज़ी कॉम्बो",
 secFruits: "🍎ताज़े फल",
+secCombos: "🧺सब्ज़ी कॉम्बो",
+secCutClean: "🥗कटी व साफ़ सब्ज़ियाँ",
 secWholesale: "📦होलसेल फैमिली पैक",
 secBestDeals: "🏷️आज के बेहतरीन ऑफर",
 secPromos: "🎁विशेष ऑफर और कूपन",
 secHomeCartRecs: "✨आपकी टोकरी के लिए सुझाव",
-secB2b: "🏬B2B सब्ज़ियाँ (होटल, टिफिन और स्टॉल)",
-b2bSubNotice: "B2B नियम: न्यूनतम ऑर्डर ₹500 • ₹1,500+ पर मुफ़्त ट्रांसपोर्ट (₹40 शुल्क ₹1,500 से कम) • ज़ीरो-क्रेडिट नीति (नकद / UPI)।",
+secB2b: "🏬बिज़नेस व थोक ऑर्डर (होटल, रेस्टोरेंट, दुकान और होलसेल)",
+b2bSubNotice: "होटल, रेस्टोरेंट, किराना व सब्ज़ी दुकान, रिटेलर, कैटरर, कैंटीन व होलसेल पैक • B2B बोरी नियम: न्यूनतम ₹500, ₹1,500+ पर मुफ़्त ट्रांसपोर्ट (ज़ीरो-क्रेडिट) • होलसेल पैक के स्वतंत्र नियम।",
 b2bQuoteBanner: "क्या आपको धारावी, सायन या माटुंगा में होटल, टिफिन या स्टॉल के लिए रोज़ाना थोक सब्ज़ी चाहिए?",
 b2bQuoteBtn: "आज का B2B रेट कार्ड पाएँ",
 slot1Title: "सुबह पहला स्लॉट (7:30 AM – 10:30 AM)",
@@ -1280,14 +1282,15 @@ freshnessStrip: "दारावर गुणवत्ता तपासणी 
 secBuyAgain: "🔁पुन्हा मागवा (तुमच्या आवडीच्या)",
 pastOrders: "मागील ऑर्डर्स",
 secVeggies: "🥬ताज्या भाज्या",
-secCombos: "🧺भाजी कॉम्बो",
 secFruits: "🍎ताजी फळे",
+secCombos: "🧺भाजीचे कॉम्बो",
+secCutClean: "🥗चिरलेली व स्वच्छ केलेली भाजी",
 secWholesale: "📦होलसेल फॅमिली पॅक",
 secBestDeals: "🏷️आजच्या खास ऑफर्स",
 secPromos: "🎁विशेष ऑफर्स आणि कूपन्स",
 secHomeCartRecs: "✨तुमच्या पिशवीसाठी शिफारसी",
-secB2b: "🏬B2B भाज्या (हॉटेल, टिफिन व स्टॉल)",
-b2bSubNotice: "B2B नियम: किमान ऑर्डर ₹500 • ₹1,500+ वर मोफत ट्रान्सपोर्ट (₹40 शुल्क ₹1,500 खाली) • झिरो-क्रेडिट धोरण (रोख / UPI).",
+secB2b: "🏬बिझनेस व घाऊक ऑर्डर्स (Hotels, Restaurants, Shops & Wholesale)",
+b2bSubNotice: "हॉटेल्स, रेस्टॉरंट्स, किराणा व भाजी दुकाने, रिटेलर्स, केटरर्स, कॅन्टीन व होलसेल पॅक्स • B2B गोणी नियम: किमान ₹500, ₹1,500+ वर मोफत ट्रान्सपोर्ट (झिरो-क्रेडिट) • होलसेल पॅक्ससाठी स्वतंत्र मर्यादा लागू.",
 b2bQuoteBanner: "धारावी, सायन किंवा माटुंग्यातील हॉटेल, टिफिन किंवा वडापाव स्टॉलसाठी रोजचा घाऊक भाजीपाला हवा आहे का?",
 b2bQuoteBtn: "आजचे B2B दरपत्रक मिळवा",
 slot1Title: "सकाळचा पहिला स्लॉट (7:30 AM – 10:30 AM)",
@@ -1715,6 +1718,7 @@ setTxt("buyAgainOrdersLink", "pastOrders");
 setTxt("secTitleVeggies", "secVeggies");
 setTxt("secTitleCombos", "secCombos");
 setTxt("secTitleFruits", "secFruits");
+setTxt("secTitleCutClean", "secCutClean");
 setTxt("secTitleWholesale", "secWholesale");
 setTxt("secTitleBestDeals", "secBestDeals");
 setTxt("jmCampaignHeadingTxt", "secPromos");
@@ -2197,10 +2201,12 @@ buildCategorySvg: function (catKey) {
 const presets = {
 all: { emoji: "🌿", bg: "#E8EFEA", label: "ALL" },
 veggies: { emoji: "🥬", bg: "#E3F2E8", label: "VEG" },
-veggie_combo: { emoji: "🧺", bg: "#EDF5E9", label: "COMBO" },
 fruits: { emoji: "🍎", bg: "#FDF0EA", label: "FRUITS" },
-bulk_b2b: { emoji: "🏬", bg: "#FEF6E4", label: "B2B" },
-wholesale_20: { emoji: "📦", bg: "#EBF2F7", label: "PACKS" }
+veggie_combo: { emoji: "🧺", bg: "#EDF5E9", label: "COMBO" },
+cut_clean: { emoji: "🥗", bg: "#E6F4EA", label: "CUT" },
+business_bulk: { emoji: "🏬", bg: "#FEF6E4", label: "BULK" },
+bulk_b2b: { emoji: "🏬", bg: "#FEF6E4", label: "BULK" },
+wholesale_20: { emoji: "📦", bg: "#EBF2F7", label: "BULK" }
 };
 const p = presets[catKey] || presets.all;
 const svg =
@@ -2488,6 +2494,8 @@ return this.optimizeImageUrl(rawUrl, sizeHint);
 const emojiMap = {
 fruits: "🍎",
 veggie_combo: "🧺",
+cut_clean: "🥗",
+business_bulk: "🏬",
 bulk_b2b: "🏬",
 wholesale_20: "📦"
 };
@@ -2495,6 +2503,8 @@ const icon = prod.iconEmoji || emojiMap[prod.superCategory] || "🥬";
 const bgMap = {
 fruits: "#FDF2EC",
 veggie_combo: "#EEF5EC",
+cut_clean: "#E8F5EC",
+business_bulk: "#FEF7E6",
 bulk_b2b: "#FEF7E6",
 wholesale_20: "#EDF3F7"
 };
@@ -2525,18 +2535,23 @@ COMBO AUTO-OOS GUARD
 JM.Catalog = {
 CATALOG_SCHEMA_VERSION: "jm_catalog_v2_95",
 /* Aligned Marketplace Categories (Sheet-Controllable Order & Visibility) */
+FINAL_MAIN_CATEGORY_KEYS: ["veggies", "fruits", "veggie_combo", "cut_clean", "business_bulk"],
+normalizeSuperCategory: function (rawKey) {
+const k = String(rawKey || "veggies").trim().toLowerCase();
+if (k === "bulk_b2b" || k === "wholesale_20" || k === "business_bulk") return "business_bulk";
+if (k === "cut_clean" || k === "cut_and_clean") return "cut_clean";
+if (k === "veggie_combo" || k === "combos") return "veggie_combo";
+if (k === "fruits") return "fruits";
+if (k === "all") return "all";
+return "veggies";
+},
 DEFAULT_CATEGORIES: [
-{ key: "all", label_en: "All", label_hi: "सभी", label_mr: "सर्व", status: "ACTIVE",
-display_order: 1, img: "" },
-{ key: "veggies", label_en: "Vegetables", label_hi: "सब्ज़ियाँ", label_mr: "भाज्या", status:
-"ACTIVE", display_order: 2, img: "" },
-{ key: "veggie_combo", label_en: "Vegetable Combos", label_hi: "सब्ज़ी कॉम्बो",
-label_mr: "भाजी कॉम्बो", status: "ACTIVE", display_order: 3, img: "" },
-{ key: "fruits", label_en: "Fresh Fruits", label_hi: "ताज़े फल", label_mr: "ताजी फळे", status:
-"ACTIVE", display_order: 4, img: "" },
-{ key: "bulk_b2b", label_en: "B2B Vegetables", label_hi: "B2B सब्ज़ियाँ", label_mr: "B2B भाज्या", status: "ACTIVE", display_order: 5, img: "" },
-{ key: "wholesale_20", label_en: "Wholesale", label_hi: "होलसेल", label_mr: "होलसेल",
-status: "ACTIVE", display_order: 6, img: "" }
+{ key: "all", label_en: "All", label_hi: "सभी", label_mr: "सर्व", status: "ACTIVE", display_order: 1, img: "" },
+{ key: "veggies", label_en: "Fresh Vegetables", label_hi: "ताज़ी सब्ज़ियाँ", label_mr: "ताज्या भाज्या", status: "ACTIVE", display_order: 2, img: "" },
+{ key: "fruits", label_en: "Fresh Fruits", label_hi: "ताज़े फल", label_mr: "ताजी फळे", status: "ACTIVE", display_order: 3, img: "" },
+{ key: "veggie_combo", label_en: "Vegetable Combos", label_hi: "सब्ज़ी कॉम्बो", label_mr: "भाजीचे कॉम्बो", status: "ACTIVE", display_order: 4, img: "" },
+{ key: "cut_clean", label_en: "Cut & Clean Vegetables", label_hi: "कटी व साफ़ सब्ज़ियाँ", label_mr: "चिरलेली व स्वच्छ केलेली भाजी", status: "ACTIVE", display_order: 5, img: "" },
+{ key: "business_bulk", label_en: "Business & Bulk Orders", label_hi: "बिज़नेस व थोक ऑर्डर", label_mr: "बिझनेस व घाऊक ऑर्डर्स", status: "ACTIVE", display_order: 6, img: "" }
 ],
 SUBCAT_LABELS: {
 "all": { en: "All Items", hi: "सभी आइटम", mr: "सर्व वस्तू" },
@@ -2552,7 +2567,13 @@ SUBCAT_LABELS: {
 "Seasonal & Citrus": { en: "Seasonal & Citrus", hi: "मौसमी व रसीले", mr: "हंगामी व रसाळ" },
 "Bulk Sacks": { en: "Bulk Sacks (10kg)", hi: "थोक बोरी (10kg)", mr: "घाऊक गोणी (10kg)" },
 "Hotel Supply": { en: "Hotel & Stall Bulk", hi: "होटल व स्टॉल थोक", mr: "हॉटेल व स्टॉल" },
-"Family Value Packs": { en: "2kg–5kg Value Packs", hi: "2kg–5kg फैमिली पैक", mr: "2kg– 5kg फॅमिली पॅक" },
+"Family Value Packs": { en: "2kg–5kg Value Packs", hi: "2kg–5kg फैमिली पैक", mr: "2kg–5kg फॅमिली पॅक" },
+"Bulk Sacks (Hotels & Shops)": { en: "Bulk Sacks (Hotels & Shops)", hi: "थोक बोरी (होटल व दुकान)", mr: "घाऊक गोणी (हॉटेल व दुकाने)" },
+"Hotels, Restaurants & Caterers": { en: "Hotels, Restaurants & Caterers", hi: "होटल, रेस्टोरेंट व कैटरर", mr: "हॉटेल, रेस्टॉरंट व केटरर्स" },
+"Wholesale Value Packs": { en: "Wholesale Value Packs", hi: "होलसेल बचत पैक", mr: "होलसेल बचत पॅक" },
+"Chopped Daily Staples": { en: "Chopped Daily Staples", hi: "कटी हुई रोज़ाना सब्ज़ी", mr: "चिरलेल्या रोजच्या भाज्या" },
+"Cut Mixes & Combos": { en: "Cut Mixes & Combos", hi: "कट मिक्स व भाजी पैक", mr: "कट मिक्स व भाजी पॅक" },
+"Peeled & Cleaned": { en: "Peeled & Cleaned", hi: "छिली व साफ़ सब्ज़ियाँ", mr: "सोललेल्या व स्वच्छ भाज्या" },
 /* Sheet 1 v103 Complete Sub-Categories (EN / HI / MR) */
 "Daily Vegetables": { en: "Daily Vegetables", hi: "रोज़ाना सब्ज़ियाँ", mr: "रोजच्या भाज्या" },
 "Leafy Vegetables": { en: "Leafy Vegetables", hi: "हरी पत्तेदार सब्ज़ियाँ", mr: "पालेभाज्या" },
@@ -3317,7 +3338,7 @@ keywords: "chikoo chiku sapota dahanu"
 },
 /* --- B2B VEGETABLES (Hotels, Tiffin & Stalls — Zero-Credit Bulk) --- */
 {
-id: 801, sku_code: "B2B-ONI-10K", superCategory: "bulk_b2b", category: "Bulk Sacks",
+id: 801, sku_code: "B2B-ONI-10K", superCategory: "business_bulk", category: "Bulk Sacks (Hotels & Shops)",
 status: "ACTIVE", cost_verified: true, isB2b: true, vendor_code: "V05", vendor_badge:
 "Mandi Bulk • B2B",
 name_en: "Onion 10kg Mandi Sack (B2B)", name_hi: "प्याज़ 10kg मंडी बोरी (B2B)",
@@ -3333,7 +3354,7 @@ display_order: 1, iconEmoji: "🧅", img: "https://encrypted-tbn2.gstatic.com/li
 keywords: "b2b onion 10kg sack wholesale kanda goni"
 },
 {
-id: 802, sku_code: "B2B-POT-10K", superCategory: "bulk_b2b", category: "Bulk Sacks",
+id: 802, sku_code: "B2B-POT-10K", superCategory: "business_bulk", category: "Bulk Sacks (Hotels & Shops)",
 status: "ACTIVE", cost_verified: true, isB2b: true, vendor_code: "V05", vendor_badge:
 "Mandi Bulk • B2B",
 name_en: "Potato 10kg Vada Pav Sack (B2B)", name_hi: "आलू 10kg वड़ा पाव बोरी (B2B)",
@@ -3349,7 +3370,7 @@ display_order: 2, iconEmoji: "🥔", img: "https://encrypted-tbn1.gstatic.com/li
 keywords: "b2b potato 10kg vada pav batata goni wholesale"
 },
 {
-id: 803, sku_code: "B2B-TOM-10K", superCategory: "bulk_b2b", category: "Hotel Supply",
+id: 803, sku_code: "B2B-TOM-10K", superCategory: "business_bulk", category: "Hotels, Restaurants & Caterers",
 status: "ACTIVE", cost_verified: true, isB2b: true, vendor_code: "V05", vendor_badge:
 "Mandi Bulk • B2B",
 name_en: "Tomato 10kg Hotel Crate (B2B)", name_hi: "टमाटर 10kg होटल क्रेट (B2B)",
@@ -3366,7 +3387,7 @@ display_order: 3, iconEmoji: "🍅", img: "https://encrypted-tbn3.gstatic.com/li
 keywords: "b2b tomato 10kg crate hotel wholesale"
 },
 {
-id: 804, sku_code: "B2B-GNG-2K", superCategory: "bulk_b2b", category: "Hotel Supply",
+id: 804, sku_code: "B2B-GNG-2K", superCategory: "business_bulk", category: "Hotels, Restaurants & Caterers",
 status: "ACTIVE", cost_verified: true, isB2b: true, vendor_code: "V05", vendor_badge:
 "Mandi Bulk • B2B",
 name_en: "Ginger 2kg Chai & Hotel Pack (B2B)", name_hi: "अदरक 2kg चाय व होटल पैक (B2B)", name_mr: "आले 2 किलो चहा व हॉटेल पॅक (B2B)",
@@ -3381,7 +3402,7 @@ display_order: 4, iconEmoji: "🫚", img: "https://encrypted-tbn2.gstatic.com/li
 keywords: "b2b ginger 2kg adrak chai stall wholesale"
 },
 {
-id: 805, sku_code: "B2B-GAR-2K", superCategory: "bulk_b2b", category: "Hotel Supply",
+id: 805, sku_code: "B2B-GAR-2K", superCategory: "business_bulk", category: "Hotels, Restaurants & Caterers",
 status: "ACTIVE", cost_verified: true, isB2b: true, vendor_code: "V05", vendor_badge:
 "Mandi Bulk • B2B",
 name_en: "Garlic 2kg Commercial Pack (B2B)", name_hi: "लहसुन 2kg थोक पैक (B2B)",
@@ -3396,7 +3417,7 @@ display_order: 5, iconEmoji: "🧄", img: "https://encrypted-tbn0.gstatic.com/li
 keywords: "b2b garlic 2kg lasun wholesale"
 },
 {
-id: 806, sku_code: "B2B-CHL-2K", superCategory: "bulk_b2b", category: "Hotel Supply",
+id: 806, sku_code: "B2B-CHL-2K", superCategory: "business_bulk", category: "Hotels, Restaurants & Caterers",
 status: "ACTIVE", cost_verified: true, isB2b: true, vendor_code: "V05", vendor_badge:
 "Mandi Bulk • B2B",
 name_en: "Green Chilli 2kg Bulk Pack (B2B)", name_hi: "हरी मिर्च 2kg थोक पैक (B2B)",
@@ -3414,7 +3435,7 @@ keywords: "b2b chilli 2kg mirchi wholesale"
 },
 /* --- WHOLESALE FAMILY VALUE PACKS (2kg–5kg Direct Savings) --- */
 {
-id: 901, sku_code: "WHL-ONI-5K", superCategory: "wholesale_20", category: "Family Value Packs",
+id: 901, sku_code: "WHL-ONI-5K", superCategory: "business_bulk", category: "Wholesale Value Packs", isB2b: false,
 status: "ACTIVE", cost_verified: true, vendor_code: "V01", vendor_badge: "Wholesale Value Pack",
 name_en: "Nashik Onion 5kg Family Pack", name_hi: "नासिक प्याज़ 5kg फैमिली पैक",
 name_mr: "नाशिक कांदा 5 किलो फॅमिली पॅक",
@@ -3428,7 +3449,7 @@ display_order: 1, iconEmoji: "🧅", img: "https://encrypted-tbn2.gstatic.com/li
 keywords: "wholesale onion 5kg kanda family pack"
 },
 {
-id: 902, sku_code: "WHL-POT-5K", superCategory: "wholesale_20", category: "Family Value Packs",
+id: 902, sku_code: "WHL-POT-5K", superCategory: "business_bulk", category: "Wholesale Value Packs", isB2b: false,
 status: "ACTIVE", cost_verified: true, vendor_code: "V01", vendor_badge: "Wholesale Value Pack",
 name_en: "Indore Potato 5kg Family Pack", name_hi: "इंदौर आलू 5kg फैमिली पैक",
 name_mr: "इंदूर बटाटा 5 किलो फॅमिली पॅक",
@@ -3442,7 +3463,7 @@ display_order: 2, iconEmoji: "🥔", img: "https://encrypted-tbn3.gstatic.com/li
 keywords: "wholesale potato 5kg batata family pack"
 },
 {
-id: 903, sku_code: "WHL-TOM-3K", superCategory: "wholesale_20", category: "Family Value Packs",
+id: 903, sku_code: "WHL-TOM-3K", superCategory: "business_bulk", category: "Wholesale Value Packs", isB2b: false,
 status: "ACTIVE", cost_verified: true, vendor_code: "V01", vendor_badge: "Wholesale Value Pack",
 name_en: "Red Tomato 3kg Value Pack", name_hi: "लाल टमाटर 3kg बचत पैक",
 name_mr: "लाल टोमॅटो 3 किलो बचत पॅक",
@@ -3457,8 +3478,7 @@ display_order: 3, iconEmoji: "🍅", img: "https://encrypted-tbn2.gstatic.com/li
 keywords: "wholesale tomato 3kg family pack"
 },
 {
-id: 904, sku_code: "WHL-LEM-20P", superCategory: "wholesale_20", category:
-"Family Value Packs",
+id: 904, sku_code: "WHL-LEM-20P", superCategory: "business_bulk", category: "Wholesale Value Packs", isB2b: false,
 status: "ACTIVE", cost_verified: true, vendor_code: "V01", vendor_badge: "Wholesale Value Pack",
 name_en: "Juicy Lemon 20 pcs Value Pack", name_hi: "रसदार नींबू 20 नग पैक",
 name_mr: "रसाळ लिंबू 20 नग पॅक",
@@ -3474,35 +3494,35 @@ keywords: "wholesale lemon 20 pcs limbu pack"
 },
 /* --- ARCHIVED LEGACY RECORDS (Preserved Strictly — Never Deleted, Never
 Shown) --- */
-{ id: 1001, sku_code: "ARC-1001", superCategory: "wholesale_20", category:
+{ id: 1001, sku_code: "ARC-1001", superCategory: "business_bulk", category:
 "Archived", status: "ARCHIVED", visibility_status: "HIDDEN", cost_verified: false, name_en:
 "Legacy Kitchen Item 1001", unit: "1 pc", unit_mode: "pack", price: null, mrp: 0, stock: 0,
 display_order: 999, img: "", keywords: "" },
-{ id: 1002, sku_code: "ARC-1002", superCategory: "wholesale_20", category:
+{ id: 1002, sku_code: "ARC-1002", superCategory: "business_bulk", category:
 "Archived", status: "ARCHIVED", visibility_status: "HIDDEN", cost_verified: false, name_en:
 "Legacy Kitchen Item 1002", unit: "1 pc", unit_mode: "pack", price: null, mrp: 0, stock: 0,
 display_order: 999, img: "", keywords: "" },
-{ id: 1003, sku_code: "ARC-1003", superCategory: "wholesale_20", category:
+{ id: 1003, sku_code: "ARC-1003", superCategory: "business_bulk", category:
 "Archived", status: "ARCHIVED", visibility_status: "HIDDEN", cost_verified: false, name_en:
 "Legacy Kitchen Item 1003", unit: "1 pc", unit_mode: "pack", price: null, mrp: 0, stock: 0,
 display_order: 999, img: "", keywords: "" },
-{ id: 1004, sku_code: "ARC-1004", superCategory: "wholesale_20", category:
+{ id: 1004, sku_code: "ARC-1004", superCategory: "business_bulk", category:
 "Archived", status: "ARCHIVED", visibility_status: "HIDDEN", cost_verified: false, name_en:
 "Legacy Kitchen Item 1004", unit: "1 pc", unit_mode: "pack", price: null, mrp: 0, stock: 0,
 display_order: 999, img: "", keywords: "" },
-{ id: 1005, sku_code: "ARC-1005", superCategory: "wholesale_20", category:
+{ id: 1005, sku_code: "ARC-1005", superCategory: "business_bulk", category:
 "Archived", status: "ARCHIVED", visibility_status: "HIDDEN", cost_verified: false, name_en:
 "Legacy Kitchen Item 1005", unit: "1 pc", unit_mode: "pack", price: null, mrp: 0, stock: 0,
 display_order: 999, img: "", keywords: "" },
-{ id: 1006, sku_code: "ARC-1006", superCategory: "wholesale_20", category:
+{ id: 1006, sku_code: "ARC-1006", superCategory: "business_bulk", category:
 "Archived", status: "ARCHIVED", visibility_status: "HIDDEN", cost_verified: false, name_en:
 "Legacy Kitchen Item 1006", unit: "1 pc", unit_mode: "pack", price: null, mrp: 0, stock: 0,
 display_order: 999, img: "", keywords: "" },
-{ id: 1007, sku_code: "ARC-1007", superCategory: "wholesale_20", category:
+{ id: 1007, sku_code: "ARC-1007", superCategory: "business_bulk", category:
 "Archived", status: "ARCHIVED", visibility_status: "HIDDEN", cost_verified: false, name_en:
 "Legacy Kitchen Item 1007", unit: "1 pc", unit_mode: "pack", price: null, mrp: 0, stock: 0,
 display_order: 999, img: "", keywords: "" },
-{ id: 1008, sku_code: "ARC-1008", superCategory: "wholesale_20", category:
+{ id: 1008, sku_code: "ARC-1008", superCategory: "business_bulk", category:
 "Archived", status: "ARCHIVED", visibility_status: "HIDDEN", cost_verified: false, name_en:
 "Legacy Kitchen Item 1008", unit: "1 pc", unit_mode: "pack", price: null, mrp: 0, stock: 0,
 display_order: 999, img: "", keywords: "" }
@@ -3773,7 +3793,7 @@ const self = this;
 return prod.sheetVariants.some(function (v) { return self.parseValidPrice(v && v.price) !== null; });
 }
 const mode = String(prod.unit_mode || "pack").toLowerCase();
-if (mode === "weight" || mode === "weight_small") {
+if (mode === "weight" || mode === "weight_small" || mode === "weight_cut") {
 if (this.parseValidPrice(prod.price) !== null) return true;
 if (this.parseValidPrice(prod.price_1kg) !== null) return true;
 return (
@@ -3990,7 +4010,7 @@ img: v.img || ""
 const basePrice = baseBlocked ? null : this.parseValidPrice(prod.price);
 const rawMrp = baseBlocked ? null : this.parseValidPrice(prod.mrp);
 const mode = String(prod.unit_mode || "pack").toLowerCase();
-if (mode === "weight" || mode === "weight_small") {
+if (mode === "weight" || mode === "weight_small" || mode === "weight_cut") {
 const p1kBlocked = baseBlocked || this.isExplicitZeroOrInvalidPrice(prod.price_1kg);
 const p1k = p1kBlocked ? 0 : (this.parseValidPrice(prod.price_1kg) || basePrice || 0);
 const m1k = p1k > 0 ? Math.max(p1k, rawMrp || Math.round(p1k * 1.24)) : 0;
@@ -4004,6 +4024,14 @@ const p100 = resolveWeight(prod.price_100g, 0.13, 5);
 const p250 = resolveWeight(prod.price_250g, 0.28, 5);
 const p500 = resolveWeight(prod.price_500g, 0.53, 8);
 const p750 = resolveWeight(prod.price_750g, 0.78, 12);
+const isCutCleanTier = mode === "weight_cut" || String(prod.superCategory || "").toLowerCase() === "cut_clean";
+if (isCutCleanTier) {
+return [
+{ key: "250g", label: "250 gm", weightKg: 0.25, stockUnits: 0.25, price: p250, mrp: p250 > 0 ? Math.max(p250, Math.round(m1k * 0.28)) : 0, available: p250 > 0 },
+{ key: "500g", label: "500 gm", weightKg: 0.5, stockUnits: 0.5, price: p500, mrp: p500 > 0 ? Math.max(p500, Math.round(m1k * 0.53)) : 0, available: p500 > 0 },
+{ key: "1kg", label: "1 kg", weightKg: 1.0, stockUnits: 1.0, price: p1k, mrp: p1k > 0 ? m1k : 0, available: p1k > 0 }
+];
+}
 const isSmallTier = mode === "weight_small" || prod.allow_100g === true ||
 ["chilli", "ginger", "garlic"].indexOf(String(prod.variety_group || "").toLowerCase()) >= 0;
 /* ALWAYS keep all Weight Options active & visible; any price=0/blank weight gets
@@ -4061,14 +4089,14 @@ baseMrp, available: avail },
 JM.Utils.roundRupee(bp * 2 - 2)) : 0, mrp: baseMrp * 2, available: avail }
 ];
 }
-const estWeight = prod.isB2b ? 5 : (prod.superCategory === "wholesale_20" ? 4 : 0.6);
+const estWeight = prod.isB2b ? 5 : (prod.superCategory === "business_bulk" ? 4 : 0.6);
 return [{ key: "std", label: prod.unit || "1 Pack", weightKg: estWeight, stockUnits: 1, price:
 bp, mrp: baseMrp, available: avail }];
 },
 getDefaultWeightIndex: function (prod) {
 const opts = this.getWeightOptions(prod);
 if (!opts.length) return 0;
-if (prod && (prod.unit_mode === "weight" || prod.unit_mode === "weight_small") &&
+if (prod && (prod.unit_mode === "weight" || prod.unit_mode === "weight_small" || prod.unit_mode === "weight_cut") &&
 opts[1] && opts[1].available && opts[1].price > 0) {
 return 1;
 }
@@ -4081,7 +4109,7 @@ piece_pack + Epsilon Guard) */
 getMaxStockUnits: function (prod, weightOpt) {
 if (!prod) return 0;
 const mode = String(prod.unit_mode || "pack").toLowerCase();
-if ((mode === "weight" || mode === "weight_small") && weightOpt &&
+if ((mode === "weight" || mode === "weight_small" || mode === "weight_cut") && weightOpt &&
 Number(weightOpt.weightKg) > 0) {
 const poolKg = Number(prod.stock_kg !== undefined ? prod.stock_kg : prod.stock) ||
 0;
@@ -4109,11 +4137,16 @@ return Math.round(((m - p) / m) * 100);
 },
 getCategoryGuarantees: function (prod) {
 const tr = JM.I18n.tr.bind(JM.I18n);
-if (prod && (prod.isB2b || prod.superCategory === "bulk_b2b")) {
+if (prod && prod.superCategory === "cut_clean") {
 return [
-{ k: tr("Supply Grade", "ग्रेड", "ग्रेड"), v: tr("Direct Mandi Commercial", "थोक मंडी ग्रेड",
-"थेट मंडई व्यावसायिक") },
-{ k: tr("B2B Terms", "B2B शर्त", "B2B नियम"), v: tr("Zero-Credit (Cash / UPI)", "ज़ीरो-क्रेडिट (नकद/UPI)", "झिरो-क्रेडिट (रोख/UPI)") }
+{ k: tr("Hygiene & Prep", "स्वच्छता व तैयारी", "स्वच्छता व तयारी"), v: tr("Freshly Washed & Hygienically Cut", "ताज़ी धुली व साफ़ कटी हुई", "स्वच्छ धुवून ताजी चिरलेली") },
+{ k: tr("Storage & Freshness", "भंडारण", "साठवणूक"), v: tr(prod.storage_instructions || "Keep refrigerated in sealed pack", prod.storage_instructions || "सीलबंद पैक में फ्रिज में रखें", prod.storage_instructions || "बंद पॅकमध्ये फ्रीजमध्ये ठेवा") }
+];
+}
+if (prod && (prod.isB2b || prod.superCategory === "business_bulk" || prod.superCategory === "bulk_b2b")) {
+return [
+{ k: tr("Supply Grade", "ग्रेड", "ग्रेड"), v: prod.isB2b ? tr("Direct Mandi Commercial", "थोक मंडी ग्रेड", "थेट मंडई व्यावसायिक") : tr("Wholesale Value Pack", "होलसेल बचत पैक", "होलसेल बचत पॅक") },
+{ k: tr("Order Terms", "ऑर्डर नियम", "ऑर्डर नियम"), v: prod.isB2b ? tr("B2B Min ₹500 • Zero-Credit (Cash / UPI)", "B2B न्यूनतम ₹500 • ज़ीरो-क्रेडिट", "B2B किमान ₹500 • झिरो-क्रेडिट") : tr("Separate Wholesale Pack Rules", "होलसेल पैक नियम लागू", "होलसेल पॅक नियम लागू") }
 ];
 }
 if (prod && prod.superCategory === "fruits") {
@@ -4845,24 +4878,27 @@ bill.B2B_PACKAGING_FEE = JM.Utils.roundRupee(val);
 });
 },
 applyCategoriesRows: function (rows) {
+const allowedKeys = ["all", "veggies", "fruits", "veggie_combo", "cut_clean", "business_bulk"];
+const defaults = JM.Catalog.DEFAULT_CATEGORIES || [];
+const byKey = {};
+defaults.forEach(function (d) { byKey[d.key] = Object.assign({}, d); });
 (rows || []).forEach(function (r) {
-const key = String(r.key || r.category_key || r.id || "").trim();
-if (!key) return;
-const existing = JM.State.categories.find(function (c) { return c.key === key; });
-const nextObj = {
-key: key,
-label_en: r.label_en || (existing ? existing.label_en : key),
-label_hi: r.label_hi || (existing ? existing.label_hi : r.label_en || key),
-label_mr: r.label_mr || (existing ? existing.label_mr : r.label_en || key),
-status: JM.Catalog.normalizeStatus(r.status || (existing ? existing.status : "ACTIVE")),
-display_order: Number(r.display_order || r.order) || (existing ? existing.display_order :
-50),
-img: JM.Media.isValidImageUrl(r.img || r.image_url) ? (r.img || r.image_url) :
-(existing ? existing.img : "")
+const rawKey = String(r.key || r.category_key || r.id || "").trim().toLowerCase();
+if (!rawKey) return;
+/* Skip retired legacy category keys — strictly maintain All + exact 5 Final Main Categories */
+if (allowedKeys.indexOf(rawKey) < 0) return;
+const base = byKey[rawKey] || { key: rawKey, status: "ACTIVE", display_order: 50, img: "" };
+byKey[rawKey] = {
+key: rawKey,
+label_en: r.label_en || base.label_en || rawKey,
+label_hi: r.label_hi || base.label_hi || r.label_en || rawKey,
+label_mr: r.label_mr || base.label_mr || r.label_en || rawKey,
+status: JM.Catalog.normalizeStatus(r.status || base.status || "ACTIVE"),
+display_order: Number(r.display_order || r.order) || base.display_order || 50,
+img: JM.Media.isValidImageUrl(r.img || r.image_url) ? (r.img || r.image_url) : (base.img || "")
 };
-if (existing) Object.assign(existing, nextObj);
-else JM.State.categories.push(nextObj);
 });
+JM.State.categories = allowedKeys.map(function (k) { return byKey[k]; }).filter(Boolean);
 },
 applyDeliveryAreasRows: function (rows) {
 (rows || []).forEach(function (r) {
@@ -5003,8 +5039,9 @@ const id = Number(r.id || r.product_id);
 if (!Number.isFinite(id) || id <= 0) return;
 authoritativeIds[id] = true;
 const existing = JM.Catalog.getAnyProductById(id);
-const superCat = String(r.supercategory || r.super_category || (existing ?
-existing.superCategory : "veggies")).trim();
+const rawSuperCat = String(r.supercategory || r.super_category || (existing ?
+existing.superCategory : "veggies")).trim().toLowerCase();
+const superCat = JM.Catalog.normalizeSuperCategory(rawSuperCat);
 const status = JM.Catalog.normalizeStatus(r.status || (existing ? existing.status :
 "ACTIVE"));
 const visibilityStatus = JM.Catalog.normalizeVisibility(
@@ -5112,7 +5149,7 @@ vendor_code: r.vendor_code || (existing ? existing.vendor_code : "V01"),
 vendor_badge: r.vendor_badge || (existing ? existing.vendor_badge : "Local Fresh Partner"),
 vendor_status: String(r.vendor_status || (existing ? existing.vendor_status :
 "ACTIVE")).trim().toUpperCase(),
-isB2b: superCat === "bulk_b2b" || /^(yes|true|1)$/i.test(String(r.is_b2b || "")),
+isB2b: (r.is_b2b !== undefined && String(r.is_b2b).trim() !== "") ? /^(yes|true|1)$/i.test(String(r.is_b2b).trim()) : (rawSuperCat === "bulk_b2b" ? true : (existing ? Boolean(existing.isB2b) : false)),
 name_en: r.name_en || r.name || (existing ? existing.name_en : ("Item #" + id)),
 name_hi: r.name_hi || (existing ? existing.name_hi : r.name_en || ""),
 name_mr: r.name_mr || (existing ? existing.name_mr : r.name_en || ""),
@@ -5155,7 +5192,10 @@ _sheetImageManaged: Boolean(hasSheetImgKey),
 comboDesc: r.combo_desc || r.combodesc || (existing ? existing.comboDesc : ""),
 comboDesc_hi: r.combo_desc_hi || (existing ? existing.comboDesc_hi : ""),
 comboDesc_mr: r.combo_desc_mr || (existing ? existing.comboDesc_mr : ""),
-componentIds: compIds
+componentIds: compIds,
+preparation_date: String(r.preparation_date !== undefined ? r.preparation_date : (existing ? (existing.preparation_date || "") : "")).trim(),
+use_by_info: String(r.use_by_info !== undefined ? r.use_by_info : (existing ? (existing.use_by_info || "") : "")).trim(),
+storage_instructions: String(r.storage_instructions !== undefined ? r.storage_instructions : (existing ? (existing.storage_instructions || "") : "")).trim()
 });
 if (existing) {
 Object.assign(existing, merged);
@@ -5249,9 +5289,14 @@ SYNONYM_MAP: {
 "फळ": "fruits", "फळे": "fruits", "फल": "fruits",
 "combo": "veggie_combo combo", "combos": "veggie_combo combo", "कॉम्बो":
 "veggie_combo combo",
-"b2b": "bulk_b2b b2b", "bulk": "bulk_b2b b2b", "hotel": "bulk_b2b b2b",
-"wholesale": "wholesale_20 wholesale", "होलसेल": "wholesale_20 wholesale",
-"थोक": "bulk_b2b wholesale", "घाऊक": "bulk_b2b wholesale",
+"b2b": "business_bulk b2b", "bulk": "business_bulk b2b", "business": "business_bulk b2b",
+"hotel": "business_bulk b2b", "hotels": "business_bulk b2b", "restaurant": "business_bulk b2b",
+"restaurants": "business_bulk b2b", "caterer": "business_bulk b2b", "caterers": "business_bulk b2b",
+"canteen": "business_bulk b2b", "retailer": "business_bulk wholesale", "shops": "business_bulk wholesale",
+"wholesale": "business_bulk wholesale", "होलसेल": "business_bulk wholesale",
+"थोक": "business_bulk wholesale", "घाऊक": "business_bulk wholesale", "बिझनेस": "business_bulk b2b",
+"cut": "cut_clean chopped", "chopped": "cut_clean chopped", "clean": "cut_clean chopped",
+"चिरलेली": "cut_clean chopped", "स्वच्छ": "cut_clean chopped", "कटी": "cut_clean chopped",
 "गोणी": "sack", "बोरी": "sack", "goni": "sack", "bori": "sack",
 /* Onion */
 "onion": "onion", "onions": "onion", "कांदा": "onion", "कांदे": "onion", "प्याज": "onion",
@@ -5587,8 +5632,8 @@ score += 25;
 }
 /* Keep Retail Fresh Produce Ahead of B2B/Wholesale Unless User Explicitly Searches
 Bulk */
-const isBulkSku = Boolean(prod.isB2b || prod.superCategory === "bulk_b2b");
-const isWholesaleSku = prod.superCategory === "wholesale_20";
+const isBulkSku = Boolean(prod.isB2b);
+const isWholesaleSku = !prod.isB2b && prod.superCategory === "business_bulk";
 if (!isBulkQuery) {
 if (!isBulkSku && !isWholesaleSku) score += 55;
 else if (isWholesaleSku) score += 10;
@@ -5611,7 +5656,7 @@ let pool = options.includeOos
 : JM.Catalog.getActiveCatalog();
 if (options.veggiesOnly) {
 pool = pool.filter(function (p) {
-return p.superCategory === "veggies" || p.superCategory === "veggie_combo";
+return p.superCategory === "veggies" || p.superCategory === "veggie_combo" || p.superCategory === "cut_clean";
 });
 }
 const primaryScored = [];
@@ -5682,7 +5727,7 @@ const ordered = [];
 const addIfNew = function (p) {
 if (!p || seen[p.id]) return;
 if (options.veggiesOnly && p.superCategory !== "veggies" && p.superCategory !==
-"veggie_combo") return;
+"veggie_combo" && p.superCategory !== "cut_clean") return;
 if (!options.includeOos && !JM.Catalog.isProductActiveAndApproved(p)) return;
 seen[p.id] = true;
 ordered.push(p);
@@ -6350,7 +6395,7 @@ if (!prod || !weightOpt) return 0;
 const baseCap = JM.Catalog.getMaxOrderQty(prod, weightOpt);
 const mode = String(prod.unit_mode || "pack").toLowerCase();
 const poolKg = Number(prod.stock_kg);
-if ((mode === "weight" || mode === "weight_small") && Number.isFinite(poolKg) &&
+if ((mode === "weight" || mode === "weight_small" || mode === "weight_cut") && Number.isFinite(poolKg) &&
 poolKg > 0 && Number(weightOpt.weightKg) > 0) {
 let usedOtherKg = 0;
 Object.keys(JM.State.cart || {}).forEach(function (k) {
@@ -7958,14 +8003,14 @@ this.renderRecentlyViewedSection();
 this.renderTodaySpecialsSection();
 fillGrid("secWrapVeggies", "freshVeggiesHomeGrid",
 JM.Catalog.getStorefrontBySuperCat("veggies", true).slice(0, 12));
-fillGrid("secWrapCombos", "combosHomeGrid",
-JM.Catalog.getStorefrontBySuperCat("veggie_combo", true).slice(0, 3));
 fillGrid("secWrapFruits", "fruitsHomeGrid",
 JM.Catalog.getStorefrontBySuperCat("fruits", true).slice(0, 6));
-fillGrid("secWrapWholesale", "wholesaleHomeGrid",
-JM.Catalog.getStorefrontBySuperCat("wholesale_20", true).slice(0, 6));
+fillGrid("secWrapCombos", "combosHomeGrid",
+JM.Catalog.getStorefrontBySuperCat("veggie_combo", true).slice(0, 3));
+fillGrid("secWrapCutClean", "cutCleanHomeGrid",
+JM.Catalog.getStorefrontBySuperCat("cut_clean", true).slice(0, 6));
 fillGrid("secWrapB2b", "b2bHomeGrid",
-JM.Catalog.getStorefrontBySuperCat("bulk_b2b", true).slice(0, 6));
+JM.Catalog.getStorefrontBySuperCat("business_bulk", true).slice(0, 10));
 const bestDeals = JM.Catalog.getActiveCatalog()
 .filter(function (p) { return !p.isB2b; })
 .sort(function (a, b) {
@@ -8277,10 +8322,18 @@ titleEl.textContent = heading + " (" + items.length + ")";
 this.renderSubCategoriesBar();
 if (grid) {
 if (!items.length) {
+const isCutEmpty = !JM.State.wishlistOnly && JM.State.superCat === "cut_clean";
 grid.innerHTML =
 '<div class="jm-empty-card">' +
-'<i class="fa-solid fa-seedling" aria-hidden="true"></i>' +
-'<div class="jm-empty-title">' + JM.Utils.sanitizeText(JM.I18n.tr("No active items here right now", "अभी यहाँ कोई सक्रिय आइटम नहीं है", "सध्या येथे कोणतीही सक्रिय वस्तू नाही")) + "</div>" +
+'<i class="fa-solid ' + (isCutEmpty ? "fa-kitchen-set" : "fa-seedling") + '" aria-hidden="true"></i>' +
+'<div class="jm-empty-title">' + JM.Utils.sanitizeText(isCutEmpty
+? JM.I18n.tr("🥗Cut & Clean Vegetables — Launching Soon!", "🥗कटी व साफ़ सब्ज़ियाँ — जल्द आ रही हैं!", "🥗चिरलेली व स्वच्छ केलेली भाजी — लवकरच उपलब्ध होत आहे!")
+: JM.I18n.tr("No active items here right now", "अभी यहाँ कोई सक्रिय आइटम नहीं है", "सध्या येथे कोणतीही सक्रिय वस्तू नाही")) + "</div>" +
+(isCutEmpty ? ('<div class="jm-empty-sub">' + JM.Utils.sanitizeText(JM.I18n.tr(
+"Hygienically washed & freshly cut daily vegetables (250g, 500g, 1kg packs) with preparation date & storage info will appear here once activated in store.",
+"ताज़ी धुली व कटी हुई सब्ज़ियाँ (250g, 500g, 1kg पैक) स्टोर में सक्रिय होते ही यहाँ दिखेंगी।",
+"स्वच्छ धुवून ताजी चिरलेली भाजी (250g, 500g, 1kg पॅक) स्टोअरमध्ये सक्रिय होताच येथे लगेच दिसेल."
+)) + "</div>") : "") +
 '<button type="button" class="jm-btn-sm brand" data-action="nav-home">' +
 JM.Utils.sanitizeText(JM.I18n.t("backHome")) + "</button>" +
 "</div>";
@@ -8339,15 +8392,11 @@ const sections = [
 {
 title: tr("Shop Fresh Categories", "ताज़ी श्रेणियाँ खरीदें", "ताज्या श्रेणी खरेदी करा"),
 links: [
-{ label: JM.Catalog.getCategoryLabel("veggies"), action: "switch-supercat", attr:
-'data-cat="veggies"' },
-{ label: JM.Catalog.getCategoryLabel("veggie_combo"), action: "switch-supercat",
-attr: 'data-cat="veggie_combo"' },
+{ label: JM.Catalog.getCategoryLabel("veggies"), action: "switch-supercat", attr: 'data-cat="veggies"' },
 { label: JM.Catalog.getCategoryLabel("fruits"), action: "switch-supercat", attr: 'data-cat="fruits"' },
-{ label: JM.Catalog.getCategoryLabel("bulk_b2b"), action: "switch-supercat", attr:
-'data-cat="bulk_b2b"' },
-{ label: JM.Catalog.getCategoryLabel("wholesale_20"), action: "switch-supercat",
-attr: 'data-cat="wholesale_20"' }
+{ label: JM.Catalog.getCategoryLabel("veggie_combo"), action: "switch-supercat", attr: 'data-cat="veggie_combo"' },
+{ label: JM.Catalog.getCategoryLabel("cut_clean"), action: "switch-supercat", attr: 'data-cat="cut_clean"' },
+{ label: JM.Catalog.getCategoryLabel("business_bulk"), action: "switch-supercat", attr: 'data-cat="business_bulk"' }
 ]
 },
 {
@@ -8572,6 +8621,9 @@ if (prod.size) specs.push({ k: JM.I18n.tr("Size Grade", "आकार", "आक�
 JM.I18n.formatUnit(prod.size) });
 if (prod.quality) specs.push({ k: JM.I18n.tr("Quality", "गुणवत्ता", "दर्जा"), v:
 JM.I18n.formatUnit(prod.quality) });
+if (prod.preparation_date) specs.push({ k: JM.I18n.tr("Preparation Date", "तैयारी तिथि", "तयारीची तारीख"), v: prod.preparation_date });
+if (prod.use_by_info) specs.push({ k: JM.I18n.tr("Use-By Info", "उपयोग अवधि", "वापरण्याची मुदत"), v: prod.use_by_info });
+if (prod.storage_instructions) specs.push({ k: JM.I18n.tr("Storage Instructions", "भंडारण निर्देश", "साठवणूक सूचना"), v: prod.storage_instructions });
 if (specs.length > 0) {
 specsWrap.style.display = "grid";
 specsWrap.innerHTML = specs.map(function (sp) {
@@ -9304,7 +9356,7 @@ return [];
 }
 const activeRetail = matches.filter(function (p) {
 return p && JM.Catalog.isProductActiveAndApproved(p) && !p.isB2b &&
-p.superCategory !== "wholesale_20";
+p.superCategory !== "business_bulk";
 });
 if (activeRetail.length < 2) return [];
 const top = activeRetail[0];
@@ -16165,7 +16217,7 @@ JM.Catalog.isProductDisplayableOnStorefront(manualInactiveWithPrice) &&
 JM.Catalog.isProductDisplayableOnStorefront(archivedVisible) &&
 !JM.Catalog.isProductActiveAndApproved(archivedVisible);
 assert("61. v106: Sheet Visibility Control — HIDDEN Blocked, VISIBLE DRAFT/ARCHIVED Displayable OOS", t61Ok, "Sheet-driven visibility verified");
-const allCats = ["veggies", "fruits", "veggie_combo", "wholesale_20", "bulk_b2b",
+const allCats = ["veggies", "fruits", "veggie_combo", "cut_clean", "business_bulk",
 "future_organic_cat"];
 const t62Ok = allCats.every(function (cat) {
 const pOk = Object.assign({}, baseSample, { superCategory: cat, unit_mode: "pack",
@@ -16437,7 +16489,19 @@ const wa100Ok = Boolean(wa100 && !wa100.blocked && wa100.fullText.indexOf("JM-V1
 assert("100. v114: WhatsApp Bill Includes GPS Link, Unit Rate, UTR & PAYMENT_PENDING_VERIFICATION", wa100Ok, "All 18 bill fields verified");
 const billFlow101 = typeof JM.Receipt.markWhatsAppOpened === "function" && typeof JM.Receipt.confirmWhatsAppSent === "function" && typeof JM.Receipt.downloadBillHtml === "function" && JM.Receipt.getEffectiveBillStatus({ billStatus: "CREATED" }) === "CREATED" && JM.Receipt.getEffectiveBillStatus({ billStatus: "WHATSAPP_OPENED" }) === "WHATSAPP_OPENED" && JM.Receipt.getEffectiveBillStatus({ billStatus: "SHARED_BY_CUSTOMER" }) === "SHARED_BY_CUSTOMER";
 assert("101. v114: 3-State Honest Bill Activation Lifecycle (CREATED -> WHATSAPP_OPENED -> SHARED_BY_CUSTOMER)", billFlow101, "View/Download/Print gated until confirmed");
-assert("102. v114: Release Version Active", JM.Config.APP_VERSION === "2.14.0-v114-0-checkout", JM.Config.APP_VERSION);
+assert("102. v114: Mandatory GPS & 3-State Bill Activation Preserved", typeof JM.Receipt.confirmWhatsAppSent === "function" && typeof JM.Address.isValidGpsPin === "function", "v114 checkout intact");
+/* v115.0 Final 5 Main Categories + All Filter Regression Suite (Tests 103-107) */
+const catKeys103 = JM.Catalog.getActiveCategories().map(function (c) { return c.key; }).join(",");
+assert("103. v115: Exact All Filter + 5 Main Categories in Order", catKeys103 === "all,veggies,fruits,veggie_combo,cut_clean,business_bulk", catKeys103);
+const bb104 = JM.Catalog.getStorefrontBySuperCat("business_bulk", true);
+const hasB2bAndWhl104 = bb104.some(function (p) { return p.id === 801 && p.isB2b === true; }) && bb104.some(function (p) { return p.id === 901 && p.isB2b === false; });
+assert("104. v115: B2B (801) & Wholesale (901) Merged in business_bulk With Separate Rules", hasB2bAndWhl104 && JM.Catalog.normalizeSuperCategory("bulk_b2b") === "business_bulk" && JM.Catalog.normalizeSuperCategory("wholesale_20") === "business_bulk", "Merged count=" + bb104.length);
+const cutOpts105 = JM.Catalog.getWeightOptions({ id: 9999, superCategory: "cut_clean", unit_mode: "weight", price: 80, price_250g: 25, price_500g: 45, price_1kg: 80 });
+const cutKeys105 = cutOpts105.map(function (o) { return o.key; }).join(",");
+assert("105. v115: Cut & Clean Weight Variants Strictly 250g, 500g, 1kg", cutKeys105 === "250g,500g,1kg", cutKeys105);
+const noFakeCut106 = JM.Catalog.getStorefrontBySuperCat("cut_clean", true).length === 0 || JM.State.sheetSynced === true;
+assert("106. v115: Zero Unapproved Hardcoded Cut & Clean Products", noFakeCut106, "100% Sheet-controlled");
+assert("107. v115: Release Version Active", JM.Config.APP_VERSION === "2.15.0-v115-0-categories", JM.Config.APP_VERSION);
 if (global.console && global.console.table) global.console.table(checks);
 return checks;
 };

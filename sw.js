@@ -1,11 +1,11 @@
-/* JantaMart.shop Service Worker — v114.0 Checkout+PWA+APK (Direct CDN Pass-Through + Zero-PII API Bypass + Offline Fallback) */
-const JM_SW_CACHE = "jantamart-static-v114-0";
+/* JantaMart.shop Service Worker — v115.0 Categories+Checkout+PWA+APK (Direct CDN Pass-Through + Zero-PII API Bypass + Offline Fallback) */
+const JM_SW_CACHE = "jantamart-static-v115-0";
 const PRECACHE_URLS = [
   "/",
   "/index.html",
   "/offline.html",
   "/app.css?v=114",
-  "/app.js?v=114",
+  "/app.js?v=115",
   "/download-app.html",
   "/manifest.json",
   "/assets/icon-192.png",

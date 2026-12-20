@@ -263,8 +263,7 @@ Janta<span class="jm-brand-accent">Mart</span>
 <div class="jm-chips-wrap" id="recentChipsList"></div>
 </div>
 </div>
-<!-- 6-Category Marketplace Bar (All | Vegetables | Vegetable Combos | Fresh Fruits | B2B
-Vegetables | Wholesale) -->
+<!-- Final 5 Main Categories + All Filter Bar (All | Fresh Vegetables | Fresh Fruits | Vegetable Combos | Cut & Clean Vegetables | Business & Bulk Orders) -->
 <nav class="jm-super-cats-wrap" id="superCategoriesWrapper" aria-label="Marketplace categories">
 <div class="jm-super-cats-bar" id="superCategoriesBar"></div>
 <button type="button" class="jm-toggle-cats-btn" id="toggleSuperCatsBtn" data-action="toggle-cats-bar" title="Expand or collapse categories" aria-label="Toggle categories bar" aria-expanded="true">
@@ -381,7 +380,7 @@ Picks)</h2>
 </div>
 <div class="jm-grid-3" id="recentlyViewedHomeGrid"></div>
 </section>
-<!-- 3.1 Primary Category 1: Fresh Vegetables -->
+<!-- 3.1 CATEGORY 01: Fresh Vegetables (ताज्या भाज्या) -->
 <section class="jm-section" id="secWrapVeggies" aria-labelledby="secTitleVeggies">
 <div class="jm-section-head">
 <h2 class="jm-section-title" id="secTitleVeggies">🥬Fresh Vegetables</h2>
@@ -389,7 +388,15 @@ Picks)</h2>
 </div>
 <div class="jm-grid-3" id="freshVeggiesHomeGrid"></div>
 </section>
-<!-- 3.2 Primary Category 2: Vegetable Combos -->
+<!-- 3.2 CATEGORY 02: Fresh Fruits (ताजी फळे) -->
+<section class="jm-section" id="secWrapFruits" aria-labelledby="secTitleFruits">
+<div class="jm-section-head">
+<h2 class="jm-section-title" id="secTitleFruits">🍎Fresh Fruits</h2>
+<button type="button" class="jm-view-all-btn" data-action="switch-supercat" data-cat="fruits">View All</button>
+</div>
+<div class="jm-grid-3" id="fruitsHomeGrid"></div>
+</section>
+<!-- 3.3 CATEGORY 03: Vegetable Combos (भाजीचे कॉम्बो) -->
 <section class="jm-section" id="secWrapCombos" aria-labelledby="secTitleCombos">
 <div class="jm-section-head">
 <h2 class="jm-section-title" id="secTitleCombos">🧺Vegetable Combos</h2>
@@ -408,21 +415,13 @@ Picks)</h2>
 </button>
 </div>
 </section>
-<!-- 3.3 Primary Category 3: Fresh Fruits -->
-<section class="jm-section" id="secWrapFruits" aria-labelledby="secTitleFruits">
+<!-- 3.4 CATEGORY 04: Cut & Clean Vegetables (चिरलेली व स्वच्छ केलेली भाजी — Option A: Auto-shows once ACTIVE products exist in Sheet 1) -->
+<section class="jm-section" id="secWrapCutClean" style="display:none;" aria-labelledby="secTitleCutClean">
 <div class="jm-section-head">
-<h2 class="jm-section-title" id="secTitleFruits">🍎Fresh Fruits</h2>
-<button type="button" class="jm-view-all-btn" data-action="switch-supercat" data-cat="fruits">View All</button>
+<h2 class="jm-section-title" id="secTitleCutClean">🥗Cut &amp; Clean Vegetables</h2>
+<button type="button" class="jm-view-all-btn" data-action="switch-supercat" data-cat="cut_clean">View All</button>
 </div>
-<div class="jm-grid-3" id="fruitsHomeGrid"></div>
-</section>
-<!-- 3.4 Primary Category 4: Wholesale Family Value Packs (2kg–5kg) -->
-<section class="jm-section" id="secWrapWholesale" aria-labelledby="secTitleWholesale">
-<div class="jm-section-head">
-<h2 class="jm-section-title" id="secTitleWholesale">📦Wholesale Value Packs</h2>
-<button type="button" class="jm-view-all-btn" data-action="switch-supercat" data-cat="wholesale_20">View All</button>
-</div>
-<div class="jm-grid-3" id="wholesaleHomeGrid"></div>
+<div class="jm-grid-3" id="cutCleanHomeGrid"></div>
 </section>
 <!-- 3.5 Best Deals & Controlled Coupon Offers -->
 <section class="jm-section" id="secWrapBestDeals" aria-labelledby="secTitleBestDeals">
@@ -475,13 +474,11 @@ for Your Basket</h2>
 </div>
 <div class="jm-grid-3" id="homeCartRecsGrid"></div>
 </section>
-<!-- 3.8 Primary Category 5: B2B Vegetables (Hotels, Tiffin & Stalls — Separate Last
-Section) -->
+<!-- 3.8 CATEGORY 05: Business & Bulk Orders (Hotels, Restaurants, Shops & Wholesale) -->
 <section class="jm-section jm-b2b-box" id="secWrapB2b" aria-labelledby="secTitleB2b">
 <div class="jm-section-head" style="margin-bottom:6px;">
-<h2 class="jm-section-title" id="secTitleB2b">🏬B2B Vegetables (Hotels, Tiffin &amp;
-Stalls)</h2>
-<button type="button" class="jm-view-all-btn" data-action="switch-supercat" data-cat="bulk_b2b">View All</button>
+<h2 class="jm-section-title" id="secTitleB2b">🏬Business &amp; Bulk Orders</h2>
+<button type="button" class="jm-view-all-btn" data-action="switch-supercat" data-cat="business_bulk">View All</button>
 </div>
 <p class="jm-b2b-note" id="b2bSubNoticeTxt">
 Separate B2B Terms: Min Order ₹500 • Free Transport on ₹1,500+ (₹40 below
@@ -2418,6 +2415,6 @@ Submit Request
 </div>
 </div>
 <!-- === END OF PART 9C — PASTE PART 9D DIRECTLY BELOW THIS LINE === -->
-<script defer src="/app.js?v=114"></script>
+<script defer src="/app.js?v=115"></script>
 </body>
 </html>
