@@ -15,8 +15,8 @@ When left blank, JantaMart runs seamlessly on the verified built-in catalog.
 ======================================================================
 == */
 JM.Config = {
-APP_VERSION: "2.13.0-v113-0-pwa",
-CACHE_VERSION: "jm_v2_13_113_0_3sheet",
+APP_VERSION: "2.13.3-v113-3-pwa-apk",
+CACHE_VERSION: "jm_v2_13_113_3_3sheet",
 CACHE_TTL_MS: 2 * 60 * 1000,
 API_TIMEOUT_MS: 14000,
 ORDER_COOLDOWN_MS: 10000,
@@ -2033,6 +2033,14 @@ if (gCopyL) gCopyL.textContent = this.tr("Copy App Install Link (jantamart.shop/
 if (qaTitle) qaTitle.textContent = this.tr("👤Quick Customer Registration / Sign-In", "👤त्वरित ग्राहक रजिस्ट्रेशन / साइन-इन", "👤झटपट ग्राहक नोंदणी / साईन-इन");
 if (qaSub) qaSub.textContent = this.tr("Save Name, 10-digit WhatsApp & Area once for instant 1-tap checkout & order tracking (₹0, No password needed).", "तेज़ 1-टैप चेकआउट और ऑर्डर ट्रैकिंग हेतु नाम, WhatsApp नंबर व इलाका एक बार सेव करें (बिना पासवर्ड)।", "जलद 1-टॅप चेकआउट व ऑर्डर ट्रॅकिंगसाठी नाव, WhatsApp नंबर व परिसर एकदा सेव्ह करा (पासवर्डची गरज नाही).");
 if (qaBtn) qaBtn.textContent = this.tr("Save / Sign In", "सेव / साइन-इन", "सेव्ह / साईन-इन");
+const pApkT = JM.Utils.el("profDownloadApkTitle");
+const pApkS = JM.Utils.el("profDownloadApkSub");
+const gApkB = JM.Utils.el("lblPwaGuideApkBtn");
+const fApkL = JM.Utils.el("footerDownloadApkLabel");
+if (pApkT) pApkT.textContent = this.tr("Download Android APK", "Android APK डाउनलोड करें", "Android APK डाउनलोड करा");
+if (pApkS) pApkS.textContent = this.tr("Direct Android APK file & installation guide", "सीधा Android APK फ़ाइल और इंस्टॉल गाइड", "थेट Android APK फाइल व इंस्टॉल मार्गदर्शक");
+if (gApkB) gApkB.textContent = this.tr("Download Android APK (v1.0.0)", "Android APK डाउनलोड करें (v1.0.0)", "Android APK डाउनलोड करा (v1.0.0)");
+if (fApkL) fApkL.textContent = this.tr("Download Android APK", "Android APK डाउनलोड करें", "Android APK डाउनलोड करा");
 /* v2.1 Restored & Upgraded UI Localization Hooks */
 setTxt("secTitleRecentlyViewed", "secRecentlyViewed");
 setTxt("btnClearRecentlyViewed", "clear");
@@ -13731,6 +13739,21 @@ if (inAppBox) inAppBox.style.display = JM.Utils.isInAppBrowser() ? "flex" : "non
 },
 openInstallGuide: function () {
 this.syncInstalledStatusUI();
+const apkBtn = JM.Utils.el("btnPwaGuideApkDownload");
+if (apkBtn && global.fetch && !apkBtn.dataset.jmChecked) {
+apkBtn.dataset.jmChecked = "1";
+global.fetch("/app/JantaMart-v1.0.0.apk", { method: "HEAD", cache: "no-store" })
+.then(function (r) {
+if (!r || !r.ok) {
+apkBtn.href = "/download-app.html";
+apkBtn.removeAttribute("download");
+}
+})
+.catch(function () {
+apkBtn.href = "/download-app.html";
+apkBtn.removeAttribute("download");
+});
+}
 JM.UI.openModal("pwaInstallGuideModal");
 },
 handleAppLaunchParams: function () {
@@ -16008,8 +16031,8 @@ Boolean(JM.Utils.el("profQuickAcctForm") && typeof JM.Profile.saveQuickAccount =
 assert("95. v113 PWA: Home Screen Shortcut Deep-Link Handler Active",
 typeof JM.PWA.handleAppLaunchParams === "function",
 "?open=magic|orders|cart + ?install=1");
-assert("96. v113 PWA: App Version Matches v113.0",
-JM.Config.APP_VERSION === "2.13.0-v113-0-pwa",
+assert("96. v113.3 PWA+APK: Version & Direct APK Buttons Present",
+JM.Config.APP_VERSION === "2.13.3-v113-3-pwa-apk" && Boolean(JM.Utils.el("profDownloadApkRow") && JM.Utils.el("btnPwaGuideApkDownload")),
 JM.Config.APP_VERSION);
 if (global.console && global.console.table) global.console.table(checks);
 return checks;
