@@ -15,8 +15,8 @@ When left blank, JantaMart runs seamlessly on the verified built-in catalog.
 ======================================================================
 == */
 JM.Config = {
-APP_VERSION: "2.9.0-v109-0-phase12",
-CACHE_VERSION: "jm_v2_9_109_0_3sheet",
+APP_VERSION: "2.10.0-v110-0-phase3",
+CACHE_VERSION: "jm_v2_10_110_0_3sheet",
 CACHE_TTL_MS: 2 * 60 * 1000,
 API_TIMEOUT_MS: 14000,
 ORDER_COOLDOWN_MS: 10000,
@@ -39,6 +39,7 @@ RECENTLY_VIEWED: "jantamart_recently_viewed",
 ATTRIBUTION: "jantamart_attribution_v1",
 WA_OPTIN: "jantamart_wa_rate_optin",
 WELCOME_DISMISSED: "jantamart_welcome_dismissed",
+CART_RECOVERY_DISMISSED: "jantamart_cart_recovery_dismissed",
 SCHEMA_VER: "jantamart_catalog_schema_ver",
 CUSTOMER_REF: "jantamart_customer_ref_id_v1",
 CATALOG_ETAG: "jantamart_live_catalog_etag"
@@ -107,8 +108,10 @@ GRIEVANCE_OFFICER: "Arjun Kamble", /* Controlled via Sheet 1 Settings:
 grievance_officer */
 GBP_URL: "", /* Optional verified Google Business Profile Maps URL
 (Updated via Sheet) */
-HERO_IMAGES: ["", "", ""] /* Optional Slide 1-3 URLs from Settings (hero_img_1,
-hero_img_2, hero_img_3) */
+HERO_IMAGES: ["", "", ""], /* Optional Slide 1-3 URLs from Settings (hero_img_1, hero_img_2, hero_img_3) */
+TODAY_SPECIAL_IDS: [], /* Controlled via Sheet 1 Settings: today_special_ids */
+SEASONAL_PICK_IDS: [], /* Controlled via Sheet 1 Settings: seasonal_pick_ids */
+VERIFIED_REVIEWS: [] /* Controlled via Sheet 1 Settings: verified_reviews_json (Zero Fake Reviews) */
 },
 /* Dual Retail & B2B Billing Rules (Central Source — Overridable via Settings &
 Delivery_Areas) */
@@ -206,6 +209,8 @@ recommendationsMap: {},
 combosBom: [],
 catalogPage: 1,
 catalogPageSize: 24,
+cartRestoredOnBoot: false,
+basketBuilder: { tier: 5, filterCat: "all", selectedIds: [] },
 sheetSynced: false,
 sheetSyncSource: "fallback",
 syncStatus: "idle",
@@ -1979,6 +1984,17 @@ setTxt("btnConfirmClearData", "profClearConfirm");
 /* Modal 10: Policy */
 setTxt("policyModalTitle", "policyTitle");
 setTxt("policyModalCloseBtn", "close");
+const cbTitle = JM.Utils.el("lblCustomBasketTitle");
+const cbSub = JM.Utils.el("lblCustomBasketSub");
+const cbBtn = JM.Utils.el("lblBtnBuildBasket");
+const bmTitle = JM.Utils.el("basketModalTitle");
+const bmIntro = JM.Utils.el("basketModalIntro");
+if (cbTitle) cbTitle.textContent = this.tr("🧺Build Your Own Weekly Veggie Basket", "🧺अपनी साप्ताहिक सब्ज़ी बास्केट खुद बनाएँ", "🧺स्वतःची साप्ताहिक भाजी बास्केट बनवा");
+if (cbSub) cbSub.textContent = this.tr("Pick 5 or 8 fresh veggies at live mandi rates — 1-tap add to cart!", "लाइव मंडी दरों पर 5 या 8 ताज़ी सब्ज़ियाँ चुनें — 1-टैप में कार्ट में जोड़ें!", "लाईव्ह मंडई दरांत 5 किंवा 8 ताज्या भाज्या निवडा — 1-टॅपमध्ये कार्टमध्ये जोडा!");
+if (cbBtn) cbBtn.textContent = this.tr("Build Basket", "बास्केट बनाएँ", "बास्केट बनवा");
+if (bmTitle) bmTitle.textContent = this.tr("🧺Build Your Weekly Basket", "🧺अपनी साप्ताहिक बास्केट बनाएँ", "🧺तुमची साप्ताहिक बास्केट बनवा");
+if (bmIntro) bmIntro.textContent = this.tr("Choose your target basket size and pick fresh vegetables & fruits at live Sheet mandi rates.", "बास्केट का आकार चुनें और लाइव मंडी दरों पर अपनी पसंद की ताज़ी सब्ज़ियाँ व फल चुनें।", "बास्केटचा आकार निवडा आणि आजच्या लाईव्ह मंडई दरांत आवडीच्या ताज्या भाज्या व फळे निवडा.");
+if (JM.State.activeModalId === "basketBuilderModal" && JM.BasketBuilder) JM.BasketBuilder.renderModal();
 /* v2.1 Restored & Upgraded UI Localization Hooks */
 setTxt("secTitleRecentlyViewed", "secRecentlyViewed");
 setTxt("btnClearRecentlyViewed", "clear");
@@ -4641,7 +4657,7 @@ const clearableKeys = [
 "fssai_no", "fssai_reg_number", "fssai_business_name", "fssai_valid_upto",
 "fssai_certificate_url",
 "shop_address", "verified_business_address", "grievance_officer",
-"gbp_url", "google_maps_url", "hero_img_1", "hero_img_2", "hero_img_3"
+"gbp_url", "google_maps_url", "hero_img_1", "hero_img_2", "hero_img_3", "today_special_ids", "seasonal_pick_ids", "verified_reviews_json"
 ];
 (rows || []).forEach(function (r) {
 const key = String(r.key || r.setting_key || r.name || "").trim().toLowerCase();
@@ -4709,6 +4725,15 @@ store.GBP_URL = val ? JM.Utils.sanitizeUrl(val) : "";
 } else if (key === "hero_img_1" || key === "hero_img_2" || key === "hero_img_3") {
 const hIdx = Number(key.slice(-1)) - 1;
 store.HERO_IMAGES[hIdx] = (val && JM.Media.isValidImageUrl(val)) ? val : "";
+} else if (key === "today_special_ids") {
+store.TODAY_SPECIAL_IDS = val ? val.split(/[,;|\s]+/).map(function (x) { return Number(x.trim()); }).filter(function (n) { return Number.isFinite(n) && n > 0; }) : [];
+} else if (key === "seasonal_pick_ids") {
+store.SEASONAL_PICK_IDS = val ? val.split(/[,;|\s]+/).map(function (x) { return Number(x.trim()); }).filter(function (n) { return Number.isFinite(n) && n > 0; }) : [];
+} else if (key === "verified_reviews_json") {
+const parsedRev = val ? JM.Utils.safeJsonParse(val, []) : [];
+store.VERIFIED_REVIEWS = Array.isArray(parsedRev) ? parsedRev.filter(function (rv) {
+return rv && typeof rv === "object" && String(rv.name || "").trim() && String(rv.comment || "").trim();
+}).slice(0, 12) : [];
 } else if (key === "open_time_ist") {
 store.OPEN_MINUTES_IST = JM.Slots.parseTimeToMinutes(val);
 } else if (key === "close_time_ist") {
@@ -6898,10 +6923,74 @@ const proceedBtn = JM.Utils.el("btnProceedToDelivery");
 if (proceedBtn) {
 proceedBtn.disabled = !sum.canCheckout;
 }
+this.renderFreeDeliveryUpsell(sum);
 this.renderCartItems(sum);
 this.renderDiscoveryRows(sum);
 JM.UI.renderHomeCartRecs(sum);
+if (JM.UI && JM.UI.renderAbandonedCartBanner) JM.UI.renderAbandonedCartBanner(sum);
 if (JM.Payment && JM.Payment.refreshQrIfOpen) JM.Payment.refreshQrIfOpen(sum);
+},
+renderFreeDeliveryUpsell: function (sum) {
+const wrap = JM.Utils.el("cartFreeDelUpsellWrap");
+const list = JM.Utils.el("cartFreeDelUpsellList");
+const lbl = JM.Utils.el("lblCartFreeDelUpsell");
+if (!wrap || !list) return;
+if (!sum || sum.sellingSubtotal <= 0 || sum.qualifiesForFreeDelivery || sum.amountForFree <= 0) {
+wrap.style.display = "none";
+list.innerHTML = "";
+return;
+}
+const inCart = JM.Recommendations.getCartProductIdSet();
+const gap = sum.amountForFree;
+const candidates = JM.Catalog.getActiveCatalog().filter(function (p) {
+if (!p || inCart[p.id]) return false;
+if (sum.hasB2b ? !p.isB2b : p.isB2b) return false;
+const opts = JM.Catalog.getWeightOptions(p);
+const defIdx = JM.Catalog.getDefaultWeightIndex(p);
+const opt = opts[defIdx] || opts[0];
+return Boolean(opt && opt.available !== false && opt.price > 0);
+}).map(function (p) {
+const opts = JM.Catalog.getWeightOptions(p);
+const defIdx = JM.Catalog.getDefaultWeightIndex(p);
+const opt = opts[defIdx] || opts[0];
+const diff = Math.abs(opt.price - gap);
+const idealBonus = (opt.price >= Math.max(8, gap * 0.4) && opt.price <= gap + 45) ? -200 : 0;
+return { prod: p, opt: opt, wIdx: defIdx, score: diff + idealBonus };
+}).sort(function (a, b) {
+return a.score - b.score;
+}).slice(0, 4);
+if (!candidates.length) {
+wrap.style.display = "none";
+list.innerHTML = "";
+return;
+}
+if (lbl) {
+lbl.textContent = JM.I18n.tr(
+"⚡Quick Add to Unlock FREE " + (sum.hasB2b ? "Transport" : "Delivery") + " (₹" + gap + " left):",
+"⚡मुफ़्त डिलीवरी के लिए झटपट जोड़ें (₹" + gap + " बाकी):",
+"⚡मोफत डिलिव्हरीसाठी झटपट जोडा (₹" + gap + " बाकी):"
+);
+}
+wrap.style.display = "block";
+list.innerHTML = candidates.map(function (c) {
+const p = c.prod;
+const opt = c.opt;
+const name = JM.I18n.getProductName(p);
+const unitLbl = JM.I18n.formatUnit(opt.label || p.unit || "1 Pack");
+const imgSrc = JM.Media.resolveProductImage(p, "thumb");
+return (
+'<div class="jm-fd-upsell-card">' +
+'<img src="' + JM.Utils.escapeAttr(imgSrc) + '" alt="' + JM.Utils.escapeAttr(name) + '" loading="lazy" decoding="async" />' +
+'<div class="jm-fd-upsell-info">' +
+'<div class="jm-fd-upsell-name">' + JM.Utils.sanitizeText(name) + "</div>" +
+'<div class="jm-fd-upsell-meta">' +
+"<span>" + JM.Utils.sanitizeText(unitLbl) + " • <strong>₹" + opt.price + "</strong></span>" +
+'<button type="button" class="jm-fd-upsell-btn" data-action="cart-addon-add" data-pid="' + p.id + '">+ ' + JM.Utils.sanitizeText(JM.I18n.t("addBtn")) + "</button>" +
+"</div>" +
+"</div>" +
+"</div>"
+);
+}).join("");
 },
 renderCartItems: function (sum) {
 const list = JM.Utils.el("cartItemsList");
@@ -7765,9 +7854,11 @@ return;
 if (sec) sec.style.display = "block";
 grid.innerHTML = items.map(function (p) { return self.createCardHTML(p); }).join("");
 };
+this.renderAbandonedCartBanner();
 fillGrid("secWrapBuyAgain", "buyAgainHomeGrid",
 JM.Recommendations.getFrequentBuyAgain(6));
 this.renderRecentlyViewedSection();
+this.renderTodaySpecialsSection();
 fillGrid("secWrapVeggies", "freshVeggiesHomeGrid",
 JM.Catalog.getStorefrontBySuperCat("veggies", true).slice(0, 12));
 fillGrid("secWrapCombos", "combosHomeGrid",
@@ -7789,6 +7880,134 @@ JM.Catalog.getDiscountPercent(oa.price, oa.mrp);
 .slice(0, 6);
 fillGrid("secWrapBestDeals", "bestDealsHomeGrid", bestDeals);
 this.renderPromoCampaigns();
+this.renderB2bRepeatBar();
+this.renderVerifiedFeedbackSection();
+},
+renderAbandonedCartBanner: function (passedSum) {
+const bar = JM.Utils.el("abandonedCartBanner");
+const txt = JM.Utils.el("abandonedCartText");
+const btn = JM.Utils.el("btnAbandonedOpenCart");
+if (!bar || !txt) return;
+const dismissed = Boolean(JM.Utils.sessionGet(JM.Config.STORAGE_KEYS.CART_RECOVERY_DISMISSED, false));
+const sum = passedSum || (JM.Cart && JM.Cart.calculateSummary ? JM.Cart.calculateSummary() : null);
+if (dismissed || !JM.State.cartRestoredOnBoot || !sum || sum.totalUnits <= 0) {
+bar.style.display = "none";
+return;
+}
+bar.style.display = "flex";
+txt.textContent = JM.I18n.tr(
+"Welcome back! " + sum.totalUnits + " item(s) (₹" + sum.sellingSubtotal + ") waiting in your cart.",
+"वापसी पर स्वागत! आपके कार्ट में " + sum.totalUnits + " आइटम (₹" + sum.sellingSubtotal + ") तैयार हैं।",
+"पुन्हा स्वागत! तुमच्या कार्टमध्ये " + sum.totalUnits + " वस्तू (₹" + sum.sellingSubtotal + ") प्रतीक्षेत आहेत."
+);
+if (btn) btn.textContent = JM.I18n.t("viewCart");
+},
+renderTodaySpecialsSection: function () {
+const sec = JM.Utils.el("secWrapTodaySpecials");
+const grid = JM.Utils.el("todaySpecialsHomeGrid");
+const titleEl = JM.Utils.el("secTitleTodaySpecials");
+if (!sec || !grid) return;
+if (titleEl) {
+titleEl.textContent = JM.I18n.tr(
+"🌿Today's Fresh & Seasonal Picks",
+"🌿आज की ताज़ी व मौसमी ख़ास उपज",
+"🌿आजच्या ताज्या व हंगामी खास भाज्या-फळे"
+);
+}
+const active = JM.Catalog.getActiveCatalog().filter(function (p) { return !p.isB2b; });
+if (!active.length) {
+sec.style.display = "none";
+grid.innerHTML = "";
+return;
+}
+const sheetIds = (JM.Config.STORE.TODAY_SPECIAL_IDS || []).concat(JM.Config.STORE.SEASONAL_PICK_IDS || []);
+let picks = [];
+const used = {};
+if (sheetIds.length > 0) {
+sheetIds.forEach(function (id) {
+if (picks.length >= 6 || used[id]) return;
+const p = JM.Catalog.getAnyProductById(id);
+if (p && !p.isB2b && JM.Catalog.isProductActiveAndApproved(p)) {
+used[p.id] = true;
+picks.push(p);
+}
+});
+}
+if (!picks.length) {
+const preferred = active.filter(function (p) {
+return p.perishability_tier === "LEAFY" || p.category === "Seasonal & Citrus" || p.quality === "Premium";
+});
+picks = (preferred.length >= 3 ? preferred : active).slice(0, 6);
+}
+if (!picks.length) {
+sec.style.display = "none";
+grid.innerHTML = "";
+return;
+}
+sec.style.display = "block";
+grid.innerHTML = picks.map(function (p, idx) { return JM.UI.createCardHTML(p, idx); }).join("");
+},
+renderB2bRepeatBar: function () {
+const bar = JM.Utils.el("b2bRepeatOrderBar");
+const txt = JM.Utils.el("b2bRepeatOrderText");
+const btnLbl = JM.Utils.el("lblBtnB2bRepeat");
+if (!bar || !txt) return;
+const lastB2b = (JM.State.orders || []).find(function (o) {
+return o && o.isB2b && Array.isArray(o.items) && o.items.length > 0 && o.orderStatus !== "Cancelled";
+});
+if (!lastB2b) {
+bar.style.display = "none";
+return;
+}
+bar.style.display = "flex";
+const count = lastB2b.items.reduce(function (acc, it) { return acc + (Number(it.qty) || 1); }, 0);
+txt.textContent = JM.I18n.tr(
+"🔁Last B2B Order (" + lastB2b.orderId + " • " + count + " packs • ₹" + lastB2b.grandTotal + ") ready to repeat!",
+"🔁पिछला B2B ऑर्डर (" + lastB2b.orderId + " • " + count + " पैक • ₹" + lastB2b.grandTotal + ") 1-टैप में दोहराएँ!",
+"🔁मागील B2B ऑर्डर (" + lastB2b.orderId + " • " + count + " पॅक • ₹" + lastB2b.grandTotal + ") 1-टॅपमध्ये पुन्हा मागवा!"
+);
+if (btnLbl) {
+btnLbl.textContent = JM.I18n.tr("Repeat Last B2B", "B2B दोहराएँ", "B2B पुन्हा मागवा");
+}
+},
+renderVerifiedFeedbackSection: function () {
+const sec = JM.Utils.el("secWrapVerifiedFeedback");
+const grid = JM.Utils.el("verifiedFeedbackGrid");
+const titleEl = JM.Utils.el("secTitleVerifiedFeedback");
+const shareBtn = JM.Utils.el("btnShareVerifiedFeedback");
+if (!sec || !grid) return;
+const reviews = Array.isArray(JM.Config.STORE.VERIFIED_REVIEWS) ? JM.Config.STORE.VERIFIED_REVIEWS : [];
+if (!reviews.length) {
+sec.style.display = "none";
+grid.innerHTML = "";
+return;
+}
+if (titleEl) {
+titleEl.textContent = JM.I18n.tr(
+"⭐Verified Local Customer Feedback",
+"⭐सत्यापित स्थानीय ग्राहक अनुभव",
+"⭐स्थानिक ग्राहकांचे खरे अभिप्राय"
+);
+}
+if (shareBtn) {
+shareBtn.textContent = JM.I18n.tr("Share Feedback", "फ़ीडबैक दें", "अभिप्राय द्या");
+}
+sec.style.display = "block";
+grid.innerHTML = reviews.map(function (rv) {
+const starsNum = Math.max(1, Math.min(5, Math.round(Number(rv.rating) || 5)));
+const starsStr = "★".repeat(starsNum) + "☆".repeat(5 - starsNum);
+const area = String(rv.area || "Mumbai").trim();
+return (
+'<article class="jm-review-card">' +
+'<div class="jm-review-stars" aria-label="' + starsNum + ' out of 5 stars">' + starsStr + "</div>" +
+'<p class="jm-review-text">“' + JM.Utils.sanitizeText(String(rv.comment || "").slice(0, 220)) + '”</p>' +
+'<div class="jm-review-author">' +
+"<span>" + JM.Utils.sanitizeText(String(rv.name || "Customer").slice(0, 36)) + " • " + JM.Utils.sanitizeText(area) + "</span>" +
+'<span class="jm-tag green">✓ Verified</span>' +
+"</div>" +
+"</article>"
+);
+}).join("");
 },
 renderRecentlyViewedSection: function () {
 const sec = JM.Utils.el("secWrapRecentlyViewed");
@@ -13328,6 +13547,213 @@ MODULE 24: JM.Events — CENTRALIZED DELEGATED EVENT ROUTER (ZERO
 INLINE JS)
 ======================================================================
 == */
+/*
+======================================================================
+==
+MODULE 23B: JM.BasketBuilder — CUSTOM WEEKLY VEGGIE BASKET BUILDER (v110.0)
+(100% Honest Live Sheet Pricing — Zero Server Price Mismatch Risk)
+======================================================================
+== */
+JM.BasketBuilder = {
+getEligibleProducts: function () {
+return JM.Catalog.getActiveCatalog().filter(function (p) {
+if (!p || p.isB2b) return false;
+if (p.superCategory !== "veggies" && p.superCategory !== "fruits") return false;
+const opts = JM.Catalog.getWeightOptions(p);
+const defIdx = JM.Catalog.getDefaultWeightIndex(p);
+const opt = opts[defIdx] || opts[0];
+return Boolean(opt && opt.available !== false && opt.price > 0);
+});
+},
+openModal: function () {
+if (!JM.State.basketBuilder) {
+JM.State.basketBuilder = { tier: 5, filterCat: "all", selectedIds: [] };
+}
+const eligMap = {};
+this.getEligibleProducts().forEach(function (p) { eligMap[p.id] = true; });
+JM.State.basketBuilder.selectedIds = (JM.State.basketBuilder.selectedIds || []).filter(function (id) {
+return Boolean(eligMap[id]);
+});
+this.renderModal();
+JM.UI.openModal("basketBuilderModal");
+},
+setTier: function (tierNum) {
+const t = Number(tierNum) === 8 ? 8 : 5;
+JM.State.basketBuilder.tier = t;
+this.renderModal();
+},
+setFilter: function (cat) {
+JM.State.basketBuilder.filterCat = cat || "all";
+this.renderModal();
+},
+toggleItem: function (prodId) {
+const pid = Number(prodId);
+if (!pid) return;
+const list = JM.State.basketBuilder.selectedIds || [];
+const idx = list.indexOf(pid);
+if (idx >= 0) {
+list.splice(idx, 1);
+} else {
+const maxCap = Math.max(12, (JM.State.basketBuilder.tier || 5) + 4);
+if (list.length >= maxCap) {
+JM.Utils.showToast(JM.I18n.tr(
+"Max " + maxCap + " items per custom basket.",
+"एक कस्टम बास्केट में अधिकतम " + maxCap + " आइटम।",
+"एका कस्टम बास्केटमध्ये कमाल " + maxCap + " वस्तू निवडता येतात."
+));
+return;
+}
+list.push(pid);
+JM.Utils.playPopSound();
+}
+JM.State.basketBuilder.selectedIds = list;
+this.renderModal();
+},
+autoFillPopular: function () {
+const tier = JM.State.basketBuilder.tier || 5;
+const preferredIds = tier === 8
+? [1, 2, 3, 4, 18, 7, 9, 10, 5, 6, 11, 201]
+: [1, 2, 3, 7, 9, 4, 18, 10];
+const elig = this.getEligibleProducts();
+const eligById = {};
+elig.forEach(function (p) { eligById[p.id] = p; });
+const picked = [];
+preferredIds.forEach(function (id) {
+if (picked.length < tier && eligById[id] && picked.indexOf(id) < 0) picked.push(id);
+});
+elig.forEach(function (p) {
+if (picked.length < tier && picked.indexOf(p.id) < 0) picked.push(p.id);
+});
+JM.State.basketBuilder.selectedIds = picked;
+JM.Utils.playPopSound();
+this.renderModal();
+},
+clearSelection: function () {
+JM.State.basketBuilder.selectedIds = [];
+this.renderModal();
+},
+renderModal: function () {
+const st = JM.State.basketBuilder || { tier: 5, filterCat: "all", selectedIds: [] };
+const tier = st.tier === 8 ? 8 : 5;
+const selIds = st.selectedIds || [];
+const elig = this.getEligibleProducts();
+const eligById = {};
+elig.forEach(function (p) { eligById[p.id] = p; });
+let totalRs = 0;
+selIds.forEach(function (id) {
+const p = eligById[id];
+if (!p) return;
+const opts = JM.Catalog.getWeightOptions(p);
+const opt = opts[JM.Catalog.getDefaultWeightIndex(p)] || opts[0];
+if (opt && opt.price > 0) totalRs += opt.price;
+});
+const t5 = JM.Utils.el("basketTier5");
+const t8 = JM.Utils.el("basketTier8");
+if (t5) {
+t5.classList.toggle("active", tier === 5);
+t5.innerHTML = JM.I18n.tr(
+"🧺Mini Basket (5 Items)<br /><small>Ideal for 2–3 days</small>",
+"🧺मिनी बास्केट (5 आइटम)<br /><small>2–3 दिनों के लिए श्रेष्ठ</small>",
+"🧺मिनी बास्केट (5 वस्तू)<br /><small>2–3 दिवसांसाठी उत्तम</small>"
+);
+}
+if (t8) {
+t8.classList.toggle("active", tier === 8);
+t8.innerHTML = JM.I18n.tr(
+"🧺Family Weekly (8 Items)<br /><small>Ideal for 5–7 days</small>",
+"🧺फैमिली साप्ताहिक (8 आइटम)<br /><small>5–7 दिनों के लिए श्रेष्ठ</small>",
+"🧺फॅमिली साप्ताहिक (8 वस्तू)<br /><small>5–7 दिवसांसाठी उत्तम</small>"
+);
+}
+["all", "veggies", "leafy", "fruits"].forEach(function (k) {
+const btn = JM.Utils.el("basketCat_" + k);
+if (btn) btn.classList.toggle("active", (st.filterCat || "all") === k);
+});
+const pTxt = JM.Utils.el("basketProgressText");
+const pBar = JM.Utils.el("basketProgressBar");
+if (pTxt) {
+const freeHint = totalRs >= JM.Config.BILLING.MIN_FREE_DELIVERY
+? (" • 🎉" + JM.I18n.t("freeWord") + " Delivery!")
+: "";
+pTxt.textContent = JM.I18n.tr(
+selIds.length + " / " + tier + " selected • ₹" + totalRs + freeHint,
+selIds.length + " / " + tier + " चुने गए • ₹" + totalRs + freeHint,
+selIds.length + " / " + tier + " निवडले • ₹" + totalRs + freeHint
+);
+}
+if (pBar) {
+pBar.style.width = Math.min(100, Math.round((selIds.length / tier) * 100)) + "%";
+}
+const filtered = elig.filter(function (p) {
+const fc = st.filterCat || "all";
+if (fc === "all") return true;
+if (fc === "fruits") return p.superCategory === "fruits";
+if (fc === "leafy") return p.perishability_tier === "LEAFY" || p.category === "Leafy Greens" || p.category === "Tadka & Roots";
+return p.superCategory === "veggies" && p.perishability_tier !== "LEAFY";
+});
+const grid = JM.Utils.el("basketItemsGrid");
+if (grid) {
+if (!filtered.length) {
+grid.innerHTML = '<div class="jm-empty-card"><div class="jm-empty-title">' +
+JM.Utils.sanitizeText(JM.I18n.tr("No active items in this filter.", "इस फ़िल्टर में कोई सक्रिय आइटम नहीं।", "या फिल्टरमध्ये सध्या कोणतीही वस्तू नाही.")) +
+"</div></div>";
+} else {
+grid.innerHTML = filtered.map(function (p) {
+const opts = JM.Catalog.getWeightOptions(p);
+const defIdx = JM.Catalog.getDefaultWeightIndex(p);
+const opt = opts[defIdx] || opts[0];
+const isSel = selIds.indexOf(p.id) >= 0;
+const name = JM.I18n.getProductName(p);
+const unitLbl = JM.I18n.formatUnit(opt.label || p.unit || "1 Pack");
+const imgSrc = JM.Media.resolveProductImage(p, "thumb");
+return (
+'<button type="button" class="jm-basket-item' + (isSel ? " selected" : "") + '" data-action="basket-toggle-item" data-pid="' + p.id + '" aria-pressed="' + String(isSel) + '">' +
+'<div class="jm-basket-item-top">' +
+'<img src="' + JM.Utils.escapeAttr(imgSrc) + '" alt="' + JM.Utils.escapeAttr(name) + '" loading="lazy" decoding="async" />' +
+'<div class="jm-basket-item-name">' + JM.Utils.sanitizeText(name) + "</div>" +
+"</div>" +
+'<div style="font-size:0.65rem; color:var(--text-muted); font-weight:700;">' + JM.Utils.sanitizeText(unitLbl) + "</div>" +
+'<div class="jm-basket-item-foot">' +
+"<span>₹" + opt.price + "</span>" +
+'<span class="jm-basket-check-pill">' + (isSel ? "✓" : "+") + "</span>" +
+"</div>" +
+"</button>"
+);
+}).join("");
+}
+}
+const addBtn = JM.Utils.el("btnBasketAddToCart");
+if (addBtn) {
+addBtn.disabled = selIds.length === 0;
+addBtn.textContent = selIds.length > 0
+? JM.I18n.tr(
+"Add Basket to Cart (" + selIds.length + " Items • ₹" + totalRs + ")",
+"बास्केट कार्ट में जोड़ें (" + selIds.length + " आइटम • ₹" + totalRs + ")",
+"बास्केट कार्टमध्ये जोडा (" + selIds.length + " वस्तू • ₹" + totalRs + ")"
+)
+: JM.I18n.tr("Select Items to Build Basket", "बास्केट के लिए आइटम चुनें", "बास्केटसाठी भाज्या निवडा");
+}
+},
+addToCart: function () {
+const selIds = (JM.State.basketBuilder && JM.State.basketBuilder.selectedIds) || [];
+if (!selIds.length) return;
+const entries = [];
+selIds.forEach(function (id) {
+const p = JM.Catalog.getAnyProductById(id);
+if (!p || !JM.Catalog.isProductActiveAndApproved(p)) return;
+entries.push({ prodId: p.id, weightIdx: JM.Catalog.getDefaultWeightIndex(p), qty: 1 });
+});
+if (!entries.length) return;
+const res = JM.Cart.batchAdd(entries, false);
+JM.UI.closeModal("basketBuilderModal");
+JM.Utils.showToast(JM.I18n.tr(
+"🧺Custom Basket added (" + res.addedCount + " fresh items)!",
+"🧺कस्टम बास्केट जोड़ी गई (" + res.addedCount + " ताज़े आइटम)!",
+"🧺तुमची कस्टम बास्केट कार्टमध्ये जोडली (" + res.addedCount + " ताज्या वस्तू)!"
+), 3500);
+JM.UI.openModal("cartModal");
+}
+};
 JM.Events = {
 _bound: false,
 bindAll: function () {
@@ -14236,6 +14662,50 @@ break;
 case "b2b-quote":
 JM.WhatsApp.requestB2bRateCard();
 break;
+case "b2b-repeat-last": {
+const lastB2b = (JM.State.orders || []).find(function (o) {
+return o && o.isB2b && Array.isArray(o.items) && o.items.length > 0 && o.orderStatus !== "Cancelled";
+});
+if (lastB2b) {
+JM.Orders.reorder(lastB2b.orderId);
+} else {
+JM.Utils.showToast(JM.I18n.tr("No previous B2B order found.", "कोई पिछला B2B ऑर्डर नहीं मिला।", "मागील B2B ऑर्डर सापडली नाही."));
+}
+break;
+}
+case "dismiss-cart-recovery": {
+const rBar = JM.Utils.el("abandonedCartBanner");
+if (rBar) rBar.style.display = "none";
+JM.Utils.sessionSet(JM.Config.STORAGE_KEYS.CART_RECOVERY_DISMISSED, true);
+break;
+}
+case "open-basket-builder":
+JM.BasketBuilder.openModal();
+break;
+case "basket-set-tier":
+JM.BasketBuilder.setTier(d.tier);
+break;
+case "basket-filter":
+JM.BasketBuilder.setFilter(d.bcat);
+break;
+case "basket-toggle-item":
+JM.BasketBuilder.toggleItem(d.pid);
+break;
+case "basket-autofill":
+JM.BasketBuilder.autoFillPopular();
+break;
+case "basket-clear":
+JM.BasketBuilder.clearSelection();
+break;
+case "basket-add-to-cart":
+JM.BasketBuilder.addToCart();
+break;
+case "open-feedback-wa": {
+const fbMsg = "Hello JantaMart, I would like to share verified feedback about my fresh order:";
+const fbUrl = "https://api.whatsapp.com/send?phone=" + encodeURIComponent(JM.Config.STORE.BUSINESS_PHONE) + "&text=" + encodeURIComponent(fbMsg);
+global.open(fbUrl, "_blank", "noopener,noreferrer");
+break;
+}
 case "share-app":
 JM.WhatsApp.shareStoreApp();
 break;
@@ -14389,6 +14859,7 @@ JM.Catalog.migrateLegacyStorageIfNeeded();
 JM.Orders.load();
 JM.Address.load();
 JM.Cart.load();
+JM.State.cartRestoredOnBoot = Object.keys(JM.State.cart || {}).length > 0;
 JM.UI.loadWishlist();
 JM.Search.loadRecentSearches();
 JM.Recommendations.loadRecentlyViewed();
@@ -15090,7 +15561,7 @@ customer: { name: "Customer A", phone: "9876543210", locality: "Dharavi", pincod
 const zeroPiiInBiz108 = !piiSplit108.businessOrder.customerName && !
 piiSplit108.businessOrder.mobileNumber && !piiSplit108.businessOrder.fullDeliveryAddress;
 assert("89. v108: Business Order Payload Strictly Free of Customer Name/Phone/Address", zeroPiiInBiz108, "Zero PII leak in Layer 1 payload");
-const verOk108 = /^2\.[89]\.[0-9]+-v10[89]/.test(JM.Config.APP_VERSION);
+const verOk108 = /^2\.(?:[89]|1[0-9])\.[0-9]+-v1(?:0[89]|1[0-9])/.test(JM.Config.APP_VERSION);
 assert("90. v108: Master 3-Sheet Release Version Active", verOk108,
 JM.Config.APP_VERSION);
 if (global.console && global.console.table) global.console.table(checks);

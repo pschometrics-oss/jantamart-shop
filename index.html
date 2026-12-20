@@ -128,7 +128,7 @@ at deploy) -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&display=swap" />
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
 </noscript>
-<link rel="stylesheet" href="/app.css?v=109" />
+<link rel="stylesheet" href="/app.css?v=110" />
 </head>
 <!-- === END OF PART 9B — PASTE PART 9C DIRECTLY BELOW THIS LINE === -->
 <body>
@@ -331,6 +331,25 @@ refund.</span>
 <span id="homeWelcomeText"></span>
 <button type="button" class="jm-strip-close-btn" id="homeWelcomeDismissBtn" data-action="dismiss-welcome" aria-label="Dismiss welcome notice">&times;</button>
 </div>
+<!-- 3.0A2 Abandoned Cart Recovery Banner (Phase 3 — Shown for Returning Visitors With Saved Cart) -->
+<div class="jm-cart-recovery-bar" id="abandonedCartBanner" style="display:none;" role="region" aria-label="Saved cart reminder">
+<div class="jm-cart-recovery-left">
+<i class="fa-solid fa-basket-shopping" aria-hidden="true"></i>
+<span id="abandonedCartText">You have saved items waiting in your cart.</span>
+</div>
+<div class="jm-cart-recovery-actions">
+<button type="button" class="jm-btn-sm brand" id="btnAbandonedOpenCart" data-action="open-cart">View Cart</button>
+<button type="button" class="jm-strip-close-btn" id="btnDismissCartRecovery" data-action="dismiss-cart-recovery" aria-label="Dismiss cart reminder">&times;</button>
+</div>
+</div>
+<!-- 3.0D Today's Fresh Specials & Seasonal Picks (Phase 3 — Controlled via Sheet 1 Settings) -->
+<section class="jm-section" id="secWrapTodaySpecials" style="display:none;" aria-labelledby="secTitleTodaySpecials">
+<div class="jm-section-head">
+<h2 class="jm-section-title" id="secTitleTodaySpecials">🌿Today's Fresh &amp; Seasonal Picks</h2>
+<button type="button" class="jm-view-all-btn" data-action="switch-supercat" data-cat="veggies">View All</button>
+</div>
+<div class="jm-grid-3" id="todaySpecialsHomeGrid"></div>
+</section>
 <!-- 3.0B Personalized Repeat Buying (Auto-Hidden for First-Time Visitors) -->
 <section class="jm-section" id="secWrapBuyAgain" style="display:none;" aria-labelledby="secTitleBuyAgain">
 <div class="jm-section-head">
@@ -363,6 +382,17 @@ Picks)</h2>
 <button type="button" class="jm-view-all-btn" data-action="switch-supercat" data-cat="veggie_combo">View All</button>
 </div>
 <div class="jm-grid-3" id="combosHomeGrid"></div>
+<!-- Phase 3: Custom Weekly Veggie Basket Builder Banner -->
+<div class="jm-custom-basket-cta" id="customBasketPromoCard">
+<div class="jm-custom-basket-copy">
+<strong id="lblCustomBasketTitle">🧺Build Your Own Weekly Veggie Basket</strong>
+<span id="lblCustomBasketSub">Pick 5 or 8 fresh veggies at live mandi rates — 1-tap add to cart!</span>
+</div>
+<button type="button" class="jm-promo-cta" id="btnOpenBasketBuilder" data-action="open-basket-builder">
+<i class="fa-solid fa-basket-shopping" aria-hidden="true"></i>
+<span id="lblBtnBuildBasket">Build Basket</span>
+</button>
+</div>
 </section>
 <!-- 3.3 Primary Category 3: Fresh Fruits -->
 <section class="jm-section" id="secWrapFruits" aria-labelledby="secTitleFruits">
@@ -443,6 +473,14 @@ Stalls)</h2>
 Separate B2B Terms: Min Order ₹500 • Free Transport on ₹1,500+ (₹40 below
 ₹1,500) • Zero-Credit Policy (Cash / Direct UPI on Dispatch).
 </p>
+<!-- Phase 3: B2B 1-Tap Repeat Last Bulk Order Bar (Auto-Shown for Repeat B2B Buyers) -->
+<div class="jm-b2b-repeat-bar" id="b2bRepeatOrderBar" style="display:none;">
+<span id="b2bRepeatOrderText">🔁Repeat your last B2B bulk order in 1 tap</span>
+<button type="button" class="jm-btn-sm brand" id="btnB2bRepeatLast" data-action="b2b-repeat-last">
+<i class="fa-solid fa-rotate-right" aria-hidden="true"></i>
+<span id="lblBtnB2bRepeat">Repeat Last B2B</span>
+</button>
+</div>
 <div class="jm-grid-3" id="b2bHomeGrid"></div>
 <div class="jm-b2b-quote-bar">
 <span id="b2bQuoteBannerTxt">
@@ -538,6 +576,14 @@ your kitchen</span>
 <!-- 6. TRUST BENEFITS STRIP -->
 <!--
 ==================================================================== -->
+<!-- 5B. Verified Customer Feedback (Phase 3 — 100% Sheet 1 Controlled, Zero Fake Reviews) -->
+<section class="jm-section" id="secWrapVerifiedFeedback" style="display:none;" aria-labelledby="secTitleVerifiedFeedback">
+<div class="jm-section-head">
+<h2 class="jm-section-title" id="secTitleVerifiedFeedback">⭐Verified Local Customer Feedback</h2>
+<button type="button" class="jm-view-all-btn" id="btnShareVerifiedFeedback" data-action="open-feedback-wa">Share Feedback</button>
+</div>
+<div class="jm-reviews-scroll" id="verifiedFeedbackGrid"></div>
+</section>
 <section class="jm-trust-strip" aria-label="JantaMart service guarantees">
 <div class="jm-trust-item">
 <i class="fa-solid fa-seedling" aria-hidden="true"></i>
@@ -846,6 +892,10 @@ B2B Sacks (Keep Retail Only)</span>
 <div id="freeDeliveryAlert"></div>
 <div class="jm-fd-bar-bg">
 <div class="jm-fd-bar-fill" id="freeDeliveryProgressBar" style="width:0%;"></div>
+</div>
+<div class="jm-fd-upsell-wrap" id="cartFreeDelUpsellWrap" style="display:none;">
+<div class="jm-fd-upsell-head" id="lblCartFreeDelUpsell">⚡Quick Add to Unlock FREE Delivery:</div>
+<div class="jm-fd-upsell-scroll" id="cartFreeDelUpsellList"></div>
 </div>
 </div>
 <!-- Total Savings Badge -->
@@ -2045,7 +2095,60 @@ from this browser (including all form fields).
 </div>
 </div>
 </div>
+<!--
+======================================================================
+-->
+<!-- MODAL 11 (PHASE 3): CUSTOM WEEKLY VEGGIE BASKET BUILDER -->
+<!--
+======================================================================
+-->
+<div class="jm-modal" id="basketBuilderModal" role="dialog" aria-modal="true" aria-labelledby="basketModalTitle">
+<div class="jm-sheet">
+<div class="jm-grab-handle" aria-hidden="true"></div>
+<div class="jm-sheet-head">
+<span class="jm-sheet-title" id="basketModalTitle">🧺Build Your Weekly Basket</span>
+<button type="button" class="jm-close-btn" data-action="close-modal" data-modal="basketBuilderModal" aria-label="Close basket builder">&times;</button>
+</div>
+<div class="jm-sheet-body">
+<p id="basketModalIntro" style="font-size:0.76rem; color:var(--text-muted); margin-bottom:10px; line-height:1.45;">
+Choose your target basket size and pick fresh vegetables &amp; fruits at live Sheet mandi rates.
+</p>
+<div class="jm-basket-tier-row" role="group" aria-label="Basket size">
+<button type="button" class="jm-pay-btn active" id="basketTier5" data-action="basket-set-tier" data-tier="5">
+🧺Mini Basket (5 Items)<br /><small>Ideal for 2–3 days</small>
+</button>
+<button type="button" class="jm-pay-btn" id="basketTier8" data-action="basket-set-tier" data-tier="8">
+🧺Family Weekly (8 Items)<br /><small>Ideal for 5–7 days</small>
+</button>
+</div>
+<div class="jm-fd-progress" id="basketProgressBox" style="margin-bottom:10px;">
+<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+<span id="basketProgressText">0 / 5 selected • ₹0</span>
+<div style="display:flex; gap:6px;">
+<button type="button" class="jm-btn-sm brand" id="btnBasketAutoFill" data-action="basket-autofill">✨Auto-Fill</button>
+<button type="button" class="jm-btn-sm danger" id="btnBasketClear" data-action="basket-clear">Clear</button>
+</div>
+</div>
+<div class="jm-fd-bar-bg">
+<div class="jm-fd-bar-fill" id="basketProgressBar" style="width:0%;"></div>
+</div>
+</div>
+<div class="jm-chips-wrap" id="basketFilterRow" style="margin-bottom:10px;" role="group" aria-label="Filter basket items">
+<button type="button" class="jm-chip active" id="basketCat_all" data-action="basket-filter" data-bcat="all">All Fresh</button>
+<button type="button" class="jm-chip" id="basketCat_veggies" data-action="basket-filter" data-bcat="veggies">🥬Veggies</button>
+<button type="button" class="jm-chip" id="basketCat_leafy" data-action="basket-filter" data-bcat="leafy">🌿Leafy &amp; Tadka</button>
+<button type="button" class="jm-chip" id="basketCat_fruits" data-action="basket-filter" data-bcat="fruits">🍎Fruits</button>
+</div>
+<div class="jm-basket-grid" id="basketItemsGrid"></div>
+</div>
+<div class="jm-sheet-foot">
+<button type="button" class="jm-btn-primary" id="btnBasketAddToCart" data-action="basket-add-to-cart" disabled>
+Add Custom Basket to Cart
+</button>
+</div>
+</div>
+</div>
 <!-- === END OF PART 9C — PASTE PART 9D DIRECTLY BELOW THIS LINE === -->
-<script defer src="/app.js?v=109"></script>
+<script defer src="/app.js?v=110"></script>
 </body>
 </html>
