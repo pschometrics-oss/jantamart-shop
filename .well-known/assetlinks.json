@@ -1,1 +1,8 @@
-
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "shop.jantamart.twa",
+        "sha256_cert_fingerprints": ["1D:BA:4A:1C:61:3E:B6:92:30:FC:CE:98:63:FB:0D:E0:00:0D:37:67:A2:3E:F2:8B:36:D2:09:28:23:F2:4B:3E"]
+      }
+    }]
