@@ -1,6 +1,6 @@
-/* JantaMart.shop Service Worker — v108.1 Production (Zero-Stale API + Zero-PII Cache Safe) */
-const JM_SW_CACHE = "jantamart-static-v108-1";
-const PRECACHE_URLS = ["/", "/index.html", "/manifest.json"];
+/* JantaMart.shop Service Worker — v109.0 Production (Split Assets + Zero-Stale API + Zero-PII Cache) */
+const JM_SW_CACHE = "jantamart-static-v109-0";
+const PRECACHE_URLS = ["/", "/index.html", "/app.css?v=109", "/app.js?v=109", "/manifest.json"];
 
 self.addEventListener("install", function (event) {
   event.waitUntil(
@@ -54,7 +54,7 @@ self.addEventListener("fetch", function (event) {
     return;
   }
 
-  /* SW-001: Network-First for manifest.json so PWA updates propagate cleanly */
+  /* Network-First for manifest.json */
   if (url.origin === self.location.origin && url.pathname === "/manifest.json") {
     event.respondWith(
       fetch(req).then(function (res) {
@@ -72,8 +72,9 @@ self.addEventListener("fetch", function (event) {
     return;
   }
 
-  /* SW-003: Stale-While-Revalidate for /assets/ with valid 503 offline fallback */
-  if (url.origin === self.location.origin && url.pathname.indexOf("/assets/") === 0) {
+  /* Stale-While-Revalidate for versioned /app.css, /app.js & /assets/ with 503 offline fallback */
+  if (url.origin === self.location.origin &&
+      (url.pathname === "/app.css" || url.pathname === "/app.js" || url.pathname.indexOf("/assets/") === 0)) {
     event.respondWith(
       caches.match(req).then(function (cached) {
         const netFetch = fetch(req).then(function (res) {
