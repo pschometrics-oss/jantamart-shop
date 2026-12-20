@@ -4448,3 +4448,120 @@ color: var(--brand-primary);
   .jm-splash-bar span { animation: none; width: 100%; }
   .jm-app-splash { transition: none; }
 }
+/* ======================================================================
+   v114.0: MANDATORY GPS, DUAL UPI PROOF & 3-STATE WHATSAPP BILL ACTIVATION
+   ====================================================================== */
+.jm-gps-req-box {
+  background: #F8FAFC;
+  border: 1.5px solid #CBD5E1;
+  border-radius: 13px;
+  padding: 10px 11px;
+  margin-bottom: 10px;
+}
+.jm-gps-req-box.is-verified {
+  background: #F0FDF4;
+  border-color: #86EFAC;
+}
+.jm-gps-req-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 7px;
+}
+.jm-gps-preview-card {
+  background: #FFFFFF;
+  border: 1px solid #BBF7D0;
+  border-radius: 10px;
+  padding: 9px 10px;
+}
+.jm-gps-coords-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 7px;
+}
+.jm-gps-verify-actions {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.jm-proof-subcard {
+  background: #FFFFFF;
+  border: 1px solid #CFE3F0;
+  border-radius: 10px;
+  padding: 9px 10px;
+}
+.jm-bill-flow-banner {
+  background: #ECFDF5;
+  border: 1.5px solid #86EFAC;
+  border-radius: 13px;
+  padding: 11px 12px;
+  margin-bottom: 11px;
+}
+.jm-bill-flow-title {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: #14532D;
+  margin-bottom: 6px;
+}
+.jm-bill-status-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.jm-wa-step-card {
+  background: #F0FDF4;
+  border: 1.5px solid #22C55E;
+  border-radius: 13px;
+  padding: 12px;
+  margin-bottom: 11px;
+}
+.jm-wa-preview-pre {
+  background: #FFFFFF;
+  border: 1px dashed #86EFAC;
+  border-radius: 10px;
+  padding: 10px;
+  margin-bottom: 10px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.7rem;
+  line-height: 1.5;
+  color: #1E293B;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 220px;
+  overflow-y: auto;
+}
+.jm-wa-confirm-card {
+  background: #FFFBEB;
+  border: 1.5px solid #F59E0B;
+  border-radius: 13px;
+  padding: 12px;
+  margin-bottom: 11px;
+}
+.jm-bill-locked-box {
+  background: #F8FAFC;
+  border: 1.5px dashed #94A3B8;
+  border-radius: 12px;
+  padding: 16px 12px;
+  text-align: center;
+  margin-bottom: 12px;
+}
+.jm-grid-3-actions {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+@media (min-width: 440px) {
+  .jm-grid-3-actions {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+.jm-grid-3-actions button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  border-color: #CBD5E1;
+  color: #94A3B8;
+}

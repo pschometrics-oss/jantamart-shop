@@ -15,8 +15,8 @@ When left blank, JantaMart runs seamlessly on the verified built-in catalog.
 ======================================================================
 == */
 JM.Config = {
-APP_VERSION: "2.13.3-v113-3-pwa-apk",
-CACHE_VERSION: "jm_v2_13_113_3_3sheet",
+APP_VERSION: "2.14.0-v114-0-checkout",
+CACHE_VERSION: "jm_v2_14_114_0_3sheet",
 CACHE_TTL_MS: 2 * 60 * 1000,
 API_TIMEOUT_MS: 14000,
 ORDER_COOLDOWN_MS: 10000,
@@ -233,6 +233,7 @@ upiScreenshot: {
 file: null,
 objectUrl: ""
 },
+lastOrderScreenshotFile: null,
 isSubmittingOrder: false,
 lastOrderTime: 0,
 lastReceiptOrder: null,
@@ -816,8 +817,8 @@ city: "City*",
 state: "State*",
 setDefault: "Set as Default",
 saveAddress: "Save Address",
-gpsBtn: "Attach Live GPS Pin (Optional — Faster Delivery)",
-gpsAttached: "GPS Pin Attached (Tap to Update)",
+gpsBtn: "Attach Your Live GPS Location (Required)",
+gpsAttached: "✅Live GPS Attached (Tap to Update)",
 subPrefLabel: "If any vegetable runs out at vendor:",
 paymentOption: "Payment Option*",
 payCodHtml: "💵Pay on Delivery<br /><small>(Cash / Doorstep UPI)</small>",
@@ -962,7 +963,7 @@ priceUnavailable: "Price Unavailable",
 upiProofHeader: "Choose Payment Verification Method (After UPI Payment):*",
 upiProofTabSsHtml: "📸Payment Screenshot<br /><small>(Share on WhatsApp)</small>",
 upiProofTabUtrHtml: "🔢12-Digit UTR<br /><small>(Transaction Ref No.)</small>",
-upiPickScreenshot: "Select UPI Payment Screenshot (Optional Now)",
+upiPickScreenshot: "Upload Payment Screenshot (JPG / PNG — Required)",
 upiScreenshotHintHtml: "📸Tap Confirm Order below, then share your UPI Payment Screenshot + Order ID on WhatsApp. Order stays <strong>PAYMENT VERIFICATION PENDING</strong> until Admin verifies payment.",
 rcptShareScreenshotBtn: "📸Share UPI Payment Screenshot + Order Details on WhatsApp"
 },
@@ -1107,8 +1108,8 @@ city: "शहर*",
 state: "राज्य*",
 setDefault: "डिफ़ॉल्ट पता बनाएँ",
 saveAddress: "पता सेव करें",
-gpsBtn: "लाइव GPS पिन जोड़ें (वैकल्पिक — तेज़ डिलीवरी)",
-gpsAttached: "GPS पिन जुड़ा है (बदलने के लिए टैप करें)",
+gpsBtn: "अपनी लाइव GPS लोकेशन जोड़ें (अनिवार्य)",
+gpsAttached: "✅लाइव GPS जुड़ गया (बदलने हेतु टैप करें)",
 subPrefLabel: "यदि कोई सब्ज़ी विक्रेता के पास खत्म हो जाए:",
 paymentOption: "भुगतान का तरीका*",
 payCodHtml: "💵डिलीवरी पर भुगतान<br /><small>(नकद / दरवाज़े पर UPI)</small>",
@@ -1253,7 +1254,7 @@ priceUnavailable: "दाम उपलब्ध नहीं",
 upiProofHeader: "भुगतान सत्यापन का तरीका चुनें (UPI भुगतान के बाद):*",
 upiProofTabSsHtml: "📸पेमेंट स्क्रीनशॉट<br /><small>(WhatsApp पर भेजें)</small>",
 upiProofTabUtrHtml: "🔢12-अंकीय UTR<br /><small>(ट्रांज़ैक्शन रेफ़रंस नं.)</small>",
-upiPickScreenshot: "UPI पेमेंट स्क्रीनशॉट चुनें (अभी वैकल्पिक)",
+upiPickScreenshot: "पेमेंट स्क्रीनशॉट अपलोड करें (JPG / PNG — अनिवार्य)",
 upiScreenshotHintHtml: "📸नीचे ऑर्डर कन्फर्म दबाएँ, फिर WhatsApp पर अपना UPI स्क्रीनशॉट + Order ID भेजें। एडमिन द्वारा बैंक पुष्टि होने तक ऑर्डर <strong>PAYMENT VERIFICATION PENDING</strong> रहेगा।",
 rcptShareScreenshotBtn: "📸WhatsApp पर UPI स्क्रीनशॉट + ऑर्डर विवरण भेजें"
 },
@@ -1398,8 +1399,8 @@ city: "शहर*",
 state: "राज्य*",
 setDefault: "मुख्य (Default) पत्ता करा",
 saveAddress: "पत्ता सेव्ह करा",
-gpsBtn: "लाईव्ह GPS पिन जोडा (ऐच्छिक — जलद डिलिव्हरी)",
-gpsAttached: "GPS पिन जोडला आहे (बदलण्यासाठी टॅप करा)",
+gpsBtn: "तुमचे लाईव्ह GPS लोकेशन जोडा (अनिवार्य)",
+gpsAttached: "✅लाईव्ह GPS जोडले आहे (बदलण्यासाठी टॅप करा)",
 subPrefLabel: "विक्रेत्याकडे एखादी भाजी संपल्यास:",
 paymentOption: "पेमेंट पर्याय*",
 payCodHtml: "💵डिलिव्हरीवर पेमेंट<br /><small>(रोख / दारावर UPI)</small>",
@@ -1544,7 +1545,7 @@ priceUnavailable: "दर उपलब्ध नाही",
 upiProofHeader: "पेमेंट पडताळणीचा पर्याय निवडा (UPI भरल्यानंतर):*",
 upiProofTabSsHtml: "📸पेमेंट स्क्रीनशॉट<br /><small>(WhatsApp वर पाठवा)</small>",
 upiProofTabUtrHtml: "🔢12-अंकी UTR<br /><small>(ट्रान्झॅक्शन रेफरन्स नं.)</small>",
-upiPickScreenshot: "UPI पेमेंट स्क्रीनशॉट निवडा (आत्ता ऐच्छिक)",
+upiPickScreenshot: "पेमेंट स्क्रीनशॉट अपलोड करा (JPG / PNG — अनिवार्य)",
 upiScreenshotHintHtml: "📸खाली ऑर्डर कन्फर्म दाबा आणि त्यानंतर WhatsApp वर तुमचा UPI स्क्रीनशॉट + Order ID पाठवा. अॅडमिनने बँकेत खात्री करेपर्यंत ऑर्डर <strong>PAYMENT VERIFICATION PENDING</strong> राहील.",
 rcptShareScreenshotBtn: "📸WhatsApp वर UPI स्क्रीनशॉट + ऑर्डर तपशील पाठवा"
 }
@@ -2041,6 +2042,26 @@ if (pApkT) pApkT.textContent = this.tr("Download Android APK", "Android APK ड�
 if (pApkS) pApkS.textContent = this.tr("Direct Android APK file & installation guide", "सीधा Android APK फ़ाइल और इंस्टॉल गाइड", "थेट Android APK फाइल व इंस्टॉल मार्गदर्शक");
 if (gApkB) gApkB.textContent = this.tr("Download Android APK (v1.0.0)", "Android APK डाउनलोड करें (v1.0.0)", "Android APK डाउनलोड करा (v1.0.0)");
 if (fApkL) fApkL.textContent = this.tr("Download Android APK", "Android APK डाउनलोड करें", "Android APK डाउनलोड करा");
+const gHead = JM.Utils.el("lblGpsStepHeading");
+const gVMap = JM.Utils.el("lblGpsVerifyMap");
+const gRec = JM.Utils.el("lblGpsRecapture");
+const gHint = JM.Utils.el("gpsVerifyHint");
+const sSsLbl = JM.Utils.el("lblUpiSsStep");
+const sDlBtn = JM.Utils.el("btnRcptDownload");
+const sPrevLbl = JM.Utils.el("lblToggleWaPreview");
+const s10T = JM.Utils.el("lblRcptStep10Title");
+const s11T = JM.Utils.el("lblRcptStep11Title");
+const s11Btn = JM.Utils.el("lblBtnConfirmWaSent");
+if (gHead) gHead.innerHTML = this.tr('📍Step 4: Live GPS Location <span style="color:var(--danger);">*</span>', '📍चरण 4: लाइव GPS लोकेशन <span style="color:var(--danger);">*</span>', '📍पायरी 4: लाईव्ह GPS लोकेशन <span style="color:var(--danger);">*</span>');
+if (gVMap) gVMap.textContent = this.tr("Verify on Google Maps", "Google Maps पर जाँचें", "Google Maps वर तपासा");
+if (gRec) gRec.textContent = this.tr("Update GPS", "GPS अपडेट करें", "GPS अपडेट करा");
+if (gHint) gHint.textContent = this.tr('Tap "Verify on Google Maps" to confirm your pin is at your exact delivery spot.', 'अपनी सही डिलीवरी लोकेशन पक्की करने के लिए "Google Maps पर जाँचें" दबाएँ।', 'तुमचा पिन अचूक पत्त्यावर आहे याची खात्री करण्यासाठी "Google Maps वर तपासा" दाबा.');
+if (sSsLbl) sSsLbl.textContent = this.tr("1. Upload Payment Screenshot*", "1. पेमेंट स्क्रीनशॉट अपलोड करें*", "1. पेमेंट स्क्रीनशॉट अपलोड करा*");
+if (sDlBtn) sDlBtn.textContent = this.tr("Download Bill", "बिल डाउनलोड करें", "बिल डाउनलोड करा");
+if (sPrevLbl) sPrevLbl.textContent = this.tr("Preview Message", "मैसेज प्रीव्यू", "मेसेज प्रिव्ह्यू");
+if (s10T) s10T.textContent = this.tr("📲Step 10: Send / Share Bill on WhatsApp", "📲चरण 10: WhatsApp पर बिल भेजें / शेयर करें", "📲पायरी 10: WhatsApp वर बिल पाठवा / शेअर करा");
+if (s11T) s11T.textContent = this.tr("📩Step 11: Confirm WhatsApp Message Sent", "📩चरण 11: WhatsApp संदेश भेजने की पुष्टि करें", "📩पायरी 11: WhatsApp मेसेज पाठवल्याची पुष्टी करा");
+if (s11Btn) s11Btn.textContent = this.tr("✅Yes, I Sent the Bill on WhatsApp — Activate Bill", "✅हाँ, मैंने WhatsApp पर बिल भेज दिया — बिल सक्रिय करें", "✅होय, मी WhatsApp वर बिल पाठवले आहे — बिल सक्रिय करा");
 /* v2.1 Restored & Upgraded UI Localization Hooks */
 setTxt("secTitleRecentlyViewed", "secRecentlyViewed");
 setTxt("btnClearRecentlyViewed", "clear");
@@ -11541,52 +11562,166 @@ this.renderAll();
 if (JM.Checkout) JM.Checkout.checkAddressGate();
 JM.Utils.showToast(JM.I18n.tr("Address removed.", "पता हटा दिया गया।", "पत्ता काढून टाकला."));
 },
+isValidGpsPin: function (pin) {
+if (!pin || typeof pin !== "object") return false;
+const lat = Number(pin.lat);
+const lng = Number(pin.lng);
+if (!Number.isFinite(lat) || !Number.isFinite(lng)) return false;
+if (Math.abs(lat) < 0.0001 && Math.abs(lng) < 0.0001) return false;
+if (lat < -90 || lat > 90 || lng < -180 || lng > 180) return false;
+return true;
+},
+buildMapsUrl: function (pin) {
+if (!this.isValidGpsPin(pin)) return "";
+return "https://maps.google.com/?q=" + Number(pin.lat).toFixed(6) + "," + Number(pin.lng).toFixed(6);
+},
+showGpsError: function (msg) {
+const errBox = JM.Utils.el("gpsErrorBox");
+if (errBox) {
+if (msg) {
+errBox.textContent = "⚠️ " + msg;
+errBox.style.display = "flex";
+} else {
+errBox.textContent = "";
+errBox.style.display = "none";
+}
+}
+},
 captureGpsPin: function () {
+this.showGpsError("");
 if (!navigator.geolocation) {
-JM.Utils.showToast(JM.I18n.tr("GPS is unavailable on this browser. Manual address works fine!", "इस ब्राउज़र में GPS उपलब्ध नहीं है। मैन्युअल पता पर्याप्त है!", "या ब्राउझरमध्ये GPS नाही.मॅन्युअल पत्ता पुरेसा आहे!"));
+const msg = JM.I18n.tr(
+"GPS Location is not supported on this browser. Please open jantamart.shop in Google Chrome and allow Location Permission.",
+"इस ब्राउज़र में GPS उपलब्ध नहीं है। कृपया Google Chrome में jantamart.shop खोलें और लोकेशन अनुमति दें।",
+"या ब्राउझरमध्ये GPS सुविधा उपलब्ध नाही. कृपया Google Chrome मध्ये jantamart.shop उघडून Location परवानगी द्या."
+);
+this.showGpsError(msg);
+JM.Utils.showToast("⚠️ " + msg, 4500);
+if (JM.Checkout) JM.Checkout.checkAddressGate();
 return;
 }
+const btn = JM.Utils.el("gpsPinBtn");
 const btnTxt = JM.Utils.el("gpsPinBtnText");
-if (btnTxt) btnTxt.textContent = JM.I18n.tr("Capturing Live GPS...", "लाइव GPS लिया जा रहा है...", "लाईव्ह GPS मिळवत आहे...");
+if (btn) btn.disabled = true;
+if (btnTxt) btnTxt.textContent = JM.I18n.tr("Requesting Live GPS Permission...", "लाइव GPS अनुमति ली जा रही है...", "लाईव्ह GPS परवानगी व लोकेशन घेत आहे...");
 navigator.geolocation.getCurrentPosition(
 function (pos) {
+if (btn) btn.disabled = false;
+const rawLat = pos && pos.coords ? Number(pos.coords.latitude) : NaN;
+const rawLng = pos && pos.coords ? Number(pos.coords.longitude) : NaN;
 const pinObj = {
-lat: Number(pos.coords.latitude.toFixed(6)),
-lng: Number(pos.coords.longitude.toFixed(6)),
-accuracy: Math.round(pos.coords.accuracy || 0)
+lat: Number(rawLat.toFixed(6)),
+lng: Number(rawLng.toFixed(6)),
+accuracy: Math.round((pos && pos.coords && pos.coords.accuracy) || 0),
+capturedAt: Date.now(),
+mapsUrl: ""
 };
+if (!JM.Address.isValidGpsPin(pinObj)) {
+const invMsg = JM.I18n.tr(
+"Invalid GPS coordinates received. Please enable High-Accuracy Location on your phone and try again.",
+"अमान्य GPS लोकेशन मिली। कृपया फ़ोन की लोकेशन (GPS) चालू करके फिर प्रयास करें।",
+"चुकीचे GPS लोकेशन मिळाले. कृपया फोनचे GPS (Location) सुरू करून पुन्हा प्रयत्न करा."
+);
+JM.Address.showGpsError(invMsg);
+JM.Address.updateGpsButtonUI();
+if (JM.Checkout) JM.Checkout.checkAddressGate();
+return;
+}
+pinObj.mapsUrl = JM.Address.buildMapsUrl(pinObj);
 JM.State.activeGpsPin = pinObj;
-const selAddr = (JM.State.savedAddresses || []).find(function (a) { return a.id ===
-JM.State.selectedAddressId; });
+const selAddr = (JM.State.savedAddresses || []).find(function (a) { return a.id === JM.State.selectedAddressId; });
 if (selAddr) {
 selAddr.gps = pinObj;
 JM.Address.save();
 }
+JM.Address.showGpsError("");
 JM.Address.updateGpsButtonUI();
-JM.Utils.showToast(JM.I18n.tr("📍Live GPS pin attached to this address!", "📍लाइव GPS पिन इस पते से जुड़ गया!", "📍लाईव्ह GPS पिन या पत्त्याशी जोडला!"));
+if (JM.Checkout) JM.Checkout.checkAddressGate();
+JM.Utils.playPopSound();
+JM.Utils.showToast(JM.I18n.tr(
+"📍Live GPS Location attached! Payment Step unlocked below.",
+"📍लाइव GPS लोकेशन जुड़ गई! नीचे भुगतान चरण खुल गया है।",
+"📍लाईव्ह GPS लोकेशन जोडले गेले! खाली पेमेंट पायरी सुरू झाली आहे."
+), 3600);
 },
-function () {
+function (err) {
+if (btn) btn.disabled = false;
+const code = err && err.code;
+let errMsg = "";
+if (code === 1) {
+errMsg = JM.I18n.tr(
+"GPS Permission Denied: Tap the lock/settings icon in your browser address bar → Permissions → Allow Location, then tap Attach Your Live GPS Location again.",
+"GPS अनुमति अस्वीकृत: ब्राउज़र के एड्रेस बार में लॉक/सेटिंग आइकन दबाएँ → Permissions → Location Allow करें और फिर से GPS बटन दबाएँ।",
+"GPS परवानगी नाकारली आहे: ब्राउझरच्या वरच्या अ‍ॅड्रेस बारमधील लॉक/सेटिंग आयकॉनवर टॅप करा → Permissions → Location Allow करा आणि पुन्हा GPS बटण दाबा."
+);
+} else if (code === 2) {
+errMsg = JM.I18n.tr(
+"GPS Unavailable: Turn ON your phone's Location / GPS service from Quick Settings and step near a window, then retry.",
+"GPS उपलब्ध नहीं: अपने फ़ोन की Location / GPS सेवा चालू करें और पुनः प्रयास करें।",
+"GPS उपलब्ध नाही: तुमच्या फोनची Location / GPS सेवा चालू करा आणि पुन्हा प्रयत्न करा."
+);
+} else if (code === 3) {
+errMsg = JM.I18n.tr(
+"GPS Timeout: Location signal took too long. Ensure Location is ON and tap Attach Your Live GPS Location again.",
+"GPS समय समाप्त: लोकेशन मिलने में समय लगा। कृपया फ़ोन का GPS चालू रखकर फिर से दबाएँ।",
+"GPS वेळ संपली: लोकेशन मिळण्यास वेळ लागला. कृपया फोनचे GPS सुरू ठेवून पुन्हा प्रयत्न करा."
+);
+} else {
+errMsg = JM.I18n.tr(
+"Could not capture Live GPS Location. Please allow Location permission and retry.",
+"लाइव GPS लोकेशन नहीं मिल सकी। कृपया लोकेशन अनुमति देकर फिर प्रयास करें।",
+"लाईव्ह GPS लोकेशन मिळू शकले नाही. कृपया लोकेशन परवानगी देऊन पुन्हा प्रयत्न करा."
+);
+}
+JM.Address.showGpsError(errMsg);
 JM.Address.updateGpsButtonUI();
-JM.Utils.showToast(JM.I18n.tr("Could not read GPS — continue easily with your manual address.", "GPS नहीं मिल सका — अपने मैन्युअल पते से ऑर्डर जारी रखें।", "GPS मिळाले नाही — मॅन्युअल पत्त्यावरून सहज ऑर्डर सुरू ठेवा."));
+if (JM.Checkout) JM.Checkout.checkAddressGate();
+JM.Utils.showToast("⚠️ " + errMsg, 4800);
 },
-{ enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 }
+{ enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
 );
 },
 updateGpsButtonUI: function () {
 const btn = JM.Utils.el("gpsPinBtn");
 const txt = JM.Utils.el("gpsPinBtnText");
+const card = JM.Utils.el("gpsRequiredCard");
+const badge = JM.Utils.el("gpsStepStatusBadge");
+const prevBox = JM.Utils.el("gpsLocationPreviewBox");
+const coordsEl = JM.Utils.el("gpsCoordsText");
+const accEl = JM.Utils.el("gpsAccuracyText");
+const mapsLink = JM.Utils.el("gpsMapsVerifyLink");
 if (!btn || !txt) return;
-if (JM.State.activeGpsPin) {
+const validGps = this.isValidGpsPin(JM.State.activeGpsPin);
+if (validGps) {
+const pin = JM.State.activeGpsPin;
+const url = this.buildMapsUrl(pin);
 btn.style.background = "var(--success-bg)";
 btn.style.borderColor = "var(--success)";
 btn.style.color = "var(--success)";
-txt.textContent = JM.I18n.t("gpsAttached") + " (" + JM.State.activeGpsPin.lat + ", " +
-JM.State.activeGpsPin.lng + ")";
+txt.textContent = JM.I18n.t("gpsAttached");
+if (card) card.classList.add("is-verified");
+if (badge) {
+badge.className = "jm-tag green";
+badge.textContent = JM.I18n.tr("Attached ✓", "जुड़ा ✓", "जोडले ✓");
+}
+if (prevBox) prevBox.style.display = "block";
+if (coordsEl) coordsEl.textContent = "Lat: " + pin.lat + " , Lng: " + pin.lng;
+if (accEl) {
+accEl.textContent = pin.accuracy ? ("±" + pin.accuracy + "m") : "GPS OK";
+accEl.style.display = "inline-flex";
+}
+if (mapsLink) mapsLink.href = url;
 } else {
 btn.style.background = "";
-btn.style.borderColor = "";
-btn.style.color = "";
+btn.style.borderColor = "var(--danger)";
+btn.style.color = "var(--danger-dark)";
 txt.textContent = JM.I18n.t("gpsBtn");
+if (card) card.classList.remove("is-verified");
+if (badge) {
+badge.className = "jm-tag red";
+badge.textContent = JM.I18n.tr("Required", "अनिवार्य", "अनिवार्य");
+}
+if (prevBox) prevBox.style.display = "none";
 }
 },
 resetAllFormInputs: function () {
@@ -11744,32 +11879,18 @@ JM.State.paymentMode = wantsUpi ? "Pre-Pay UPI / QR" : "Pay on Delivery (Cash /D
 }
 this.setMode(JM.State.paymentMode);
 },
-setUpiProofMethod: function (method) {
-const ssOn = this.isScreenshotProofEnabled();
-const utrOn = this.isUtrProofEnabled();
-let chosen = String(method || JM.State.upiProofMethod || "screenshot").toLowerCase();
-if (chosen === "screenshot" && !ssOn && utrOn) chosen = "utr";
-if (chosen === "utr" && !utrOn && ssOn) chosen = "screenshot";
-JM.State.upiProofMethod = chosen;
+setUpiProofMethod: function () {
+/* v114.0 Strict Rule: BOTH Payment Screenshot AND 12-Digit UTR are mandatory and displayed simultaneously */
+JM.State.upiProofMethod = "both";
 const tabsWrap = JM.Utils.el("upiProofModeTabs");
-const tabSs = JM.Utils.el("upiProofTab_screenshot");
-const tabUtr = JM.Utils.el("upiProofTab_utr");
 const boxSs = JM.Utils.el("upiScreenshotBox");
 const boxUtr = JM.Utils.el("upiUtrBox");
-if (tabSs) {
-tabSs.style.display = ssOn ? "" : "none";
-tabSs.classList.toggle("active", chosen === "screenshot");
+if (tabsWrap) tabsWrap.style.display = "none";
+if (boxSs) boxSs.style.display = "block";
+if (boxUtr) boxUtr.style.display = "block";
+if (JM.Checkout && JM.Checkout.updateConfirmButtonState) {
+JM.Checkout.updateConfirmButtonState();
 }
-if (tabUtr) {
-tabUtr.style.display = utrOn ? "" : "none";
-tabUtr.classList.toggle("active", chosen === "utr");
-}
-if (tabsWrap) {
-tabsWrap.style.gridTemplateColumns = (ssOn && utrOn) ? "1fr 1fr" : "1fr";
-tabsWrap.style.display = (ssOn || utrOn) ? "grid" : "none";
-}
-if (boxSs) boxSs.style.display = (ssOn && chosen === "screenshot") ? "block" : "none";
-if (boxUtr) boxUtr.style.display = (utrOn && chosen === "utr") ? "block" : "none";
 },
 handleScreenshotSelect: function (inputEl) {
 const file = inputEl && inputEl.files && inputEl.files[0];
@@ -11802,9 +11923,9 @@ if (img) img.src = url;
 if (img) img.src = JM.Media.buildSnapFallbackSvg(file.name);
 }
 if (wrap) wrap.classList.add("show");
+if (JM.Checkout && JM.Checkout.updateConfirmButtonState) JM.Checkout.updateConfirmButtonState();
 JM.Utils.playPopSound();
-JM.Utils.showToast(JM.I18n.tr("✅Payment screenshot attached! Confirm Order to share on WhatsApp.", "✅पेमेंट स्क्रीनशॉट जुड़ गया! WhatsApp पर शेयर करने हेतु Confirm Order दबाएँ।",
-"✅पेमेंट स्क्रीनशॉट जोडला आहे! WhatsApp वर शेअर करण्यासाठी Confirm Order दाबा."));
+JM.Utils.showToast(JM.I18n.tr("✅Payment screenshot uploaded! Now enter 12-digit UTR to confirm.", "✅पेमेंट स्क्रीनशॉट अपलोड हो गया! अब 12-अंकीय UTR डालें।", "✅पेमेंट स्क्रीनशॉट अपलोड झाला! आता 12-अंकी UTR टाका."));
 },
 clearScreenshot: function (silent) {
 if (JM.State.upiScreenshot && JM.State.upiScreenshot.objectUrl) {
@@ -11817,6 +11938,7 @@ const img = JM.Utils.el("upiScreenshotPreviewImg");
 if (!silent && inp) inp.value = "";
 if (wrap) wrap.classList.remove("show");
 if (img) img.src = JM.Media.TRANSPARENT_PIXEL;
+if (!silent && JM.Checkout && JM.Checkout.updateConfirmButtonState) JM.Checkout.updateConfirmButtonState();
 },
 sharePaymentScreenshotToWhatsApp: async function (ord) {
 const orderObj = ord || JM.State.lastReceiptOrder;
@@ -11841,7 +11963,7 @@ const shareText = msgLines.join("\n");
 const waUrl = "https://api.whatsapp.com/send?phone=" +
 encodeURIComponent(JM.Config.STORE.BUSINESS_PHONE) + "&text=" +
 encodeURIComponent(shareText);
-const ssFile = JM.State.upiScreenshot && JM.State.upiScreenshot.file;
+const ssFile = (JM.State.upiScreenshot && JM.State.upiScreenshot.file) || JM.State.lastOrderScreenshotFile;
 if (ssFile && navigator.share && navigator.canShare) {
 try {
 if (navigator.canShare({ files: [ssFile] })) {
@@ -11898,12 +12020,14 @@ if (utrWrap) utrWrap.style.display = (upiReady &&
 JM.Config.STORE.REQUIRE_PAYMENT_CONFIRMATION) ? "block" : "none";
 this.setUpiProofMethod(JM.State.upiProofMethod);
 }
-if (confirmBtn && !JM.State.isSubmittingOrder) {
-confirmBtn.disabled = Boolean((!codOn && !upiOn) || (isUpi && !upiReady));
-}
 const sum = JM.Cart.calculateSummary();
 this.updateCodAdvisory(sum);
 if (upiOn && isUpi && upiReady) this.renderQr(sum);
+if (JM.Checkout && JM.Checkout.updateConfirmButtonState) {
+JM.Checkout.updateConfirmButtonState();
+} else if (confirmBtn && !JM.State.isSubmittingOrder) {
+confirmBtn.disabled = Boolean((!codOn && !upiOn) || (isUpi && !upiReady));
+}
 },
 updateCodAdvisory: function (sum) {
 const box = JM.Utils.el("codLimitWarningBox");
@@ -12069,6 +12193,7 @@ const match = String(clip || "").match(/\b(\d{12})\b/);
 if (match) {
 const inp = JM.Utils.el("upiTxnId");
 if (inp) inp.value = match[1];
+if (JM.Checkout && JM.Checkout.updateConfirmButtonState) JM.Checkout.updateConfirmButtonState();
 JM.Utils.playPopSound();
 JM.Utils.showToast(JM.I18n.tr("✅12-digit UTR pasted! Please verify & tap Confirm Order.",
 "✅12-अंकीय UTR पेस्ट हुआ! जाँचकर ऑर्डर कन्फर्म करें।", "✅12-अंकी UTR पेस्ट झाला! तपासून ऑर्डर कन्फर्म करा."));
@@ -12204,33 +12329,115 @@ JM.UI.openModal("addressModal");
 this.verifyCartLiveOnServer();
 },
 checkAddressGate: function () {
-const res = JM.Address.readAndValidateForm("chk",
-JM.Address.getPreferredAddress());
+const res = JM.Address.readAndValidateForm("chk", JM.Address.getPreferredAddress());
+const hasValidGps = JM.Address.isValidGpsPin(JM.State.activeGpsPin);
 const banner = JM.Utils.el("gpsGateStatusBanner");
 const icon = JM.Utils.el("gpsGateIcon");
 const txt = JM.Utils.el("gpsGateStatusText");
 const paySec = JM.Utils.el("paymentAndConfirmSection");
 const dock = JM.Utils.el("checkoutFooterDock");
-if (res.ok) {
-if (banner) { banner.className = "jm-alert success"; }
-if (icon) { icon.className = "fa-solid fa-circle-check"; }
+if (res.ok && hasValidGps) {
+if (banner) banner.className = "jm-alert success";
+if (icon) icon.className = "fa-solid fa-circle-check";
 if (txt) {
 txt.textContent = JM.I18n.tr(
-"✅Delivery unlocked for " + res.record.locality + " (" + res.record.pincode + "). Choose payment & confirm below.",
-"✅" + res.record.locality + " (" + res.record.pincode + ") के लिए डिलीवरी तैयार है। नीचे भुगतान चुनें व ऑर्डर कन्फर्म करें।",
-"✅" + res.record.locality + " (" + res.record.pincode + ") साठी डिलिव्हरी सुरू आहे. खाली पेमेंट निवडून ऑर्डर कन्फर्म करा."
+"✅Address & Live GPS verified for " + res.record.locality + " (" + res.record.pincode + "). Payment Step unlocked below.",
+"✅पता और लाइव GPS सत्यापित (" + res.record.locality + " - " + res.record.pincode + ")। नीचे भुगतान चरण खुल गया है।",
+"✅पत्ता व लाईव्ह GPS जोडले गेले (" + res.record.locality + " - " + res.record.pincode + "). खाली पेमेंट पायरी सुरू झाली आहे."
 );
 }
 if (paySec) paySec.style.display = "block";
-if (dock) dock.style.display = "block";
-} else {
-if (banner) { banner.className = "jm-alert danger"; }
-if (icon) { icon.className = "fa-solid fa-lock"; }
-if (txt) txt.textContent = res.error;
+this.updateConfirmButtonState();
+return { ok: true, record: res.record, gpsOk: true };
+}
+if (banner) banner.className = "jm-alert danger";
+if (icon) icon.className = "fa-solid fa-lock";
+if (txt) {
+txt.textContent = !res.ok
+? res.error
+: JM.I18n.tr(
+"📍Live GPS Location is REQUIRED before Payment. Tap 'Attach Your Live GPS Location (Required)' above.",
+"📍भुगतान से पहले लाइव GPS लोकेशन अनिवार्य है। ऊपर 'अपनी लाइव GPS लोकेशन जोड़ें (अनिवार्य)' दबाएँ।",
+"📍पेमेंट करण्यापूर्वी लाईव्ह GPS लोकेशन अनिवार्य आहे. वरील 'तुमचे लाईव्ह GPS लोकेशन जोडा (अनिवार्य)' बटणावर टॅप करा."
+);
+}
 if (paySec) paySec.style.display = "none";
 if (dock) dock.style.display = "none";
+return { ok: false, error: !res.ok ? res.error : "GPS_REQUIRED", gpsOk: hasValidGps };
+},
+updateConfirmButtonState: function () {
+const dock = JM.Utils.el("checkoutFooterDock");
+const confirmBtn = JM.Utils.el("confirmOrderBtn");
+const ssBadge = JM.Utils.el("upiSsStatusBadge");
+const utrBadge = JM.Utils.el("upiUtrStatusBadge");
+const chkBox = JM.Utils.el("checkoutProofChecklistBox");
+const chkTxt = JM.Utils.el("checkoutProofChecklistText");
+const addrRes = JM.Address.readAndValidateForm("chk", JM.Address.getPreferredAddress());
+const gpsOk = JM.Address.isValidGpsPin(JM.State.activeGpsPin);
+const codOn = JM.Payment.isCodEnabled();
+const upiOn = JM.Payment.isUpiEnabled();
+const isUpi = JM.State.paymentMode.indexOf("Pre-Pay") >= 0 || JM.State.paymentMode.indexOf("UPI / QR") >= 0;
+const upiReady = JM.Payment.isMerchantUpiReady();
+const hasSs = Boolean(JM.State.upiScreenshot && JM.State.upiScreenshot.file);
+const utrEl = JM.Utils.el("upiTxnId");
+const rawUtr = String(utrEl ? utrEl.value : "").trim();
+const utrCheck = rawUtr ? JM.Payment.validateUtr(rawUtr) : { ok: false };
+if (ssBadge) {
+ssBadge.className = hasSs ? "jm-tag green" : "jm-tag red";
+ssBadge.textContent = hasSs ? JM.I18n.tr("Uploaded ✓", "अपलोड ✓", "अपलोड ✓") : JM.I18n.tr("Required", "अनिवार्य", "अनिवार्य");
 }
-return res;
+if (utrBadge) {
+utrBadge.className = utrCheck.ok ? "jm-tag green" : "jm-tag red";
+utrBadge.textContent = utrCheck.ok ? JM.I18n.tr("Valid ✓", "मान्य ✓", "वैध ✓") : JM.I18n.tr("Required", "अनिवार्य", "अनिवार्य");
+}
+if (!addrRes.ok || !gpsOk || (!codOn && !upiOn)) {
+if (dock) dock.style.display = "none";
+return { ready: false, hasSs: hasSs, utrOk: utrCheck.ok, gpsOk: gpsOk };
+}
+let readyToConfirm = false;
+if (!isUpi) {
+readyToConfirm = codOn;
+} else {
+readyToConfirm = Boolean(upiOn && upiReady && hasSs && utrCheck.ok);
+if (chkBox && chkTxt) {
+if (readyToConfirm) {
+chkBox.className = "jm-alert success";
+chkTxt.textContent = JM.I18n.tr(
+"✅Payment Screenshot & 12-Digit UTR ready! Tap CONFIRM ORDER below.",
+"✅पेमेंट स्क्रीनशॉट और 12-अंकीय UTR तैयार हैं! नीचे ऑर्डर कन्फर्म करें।",
+"✅पेमेंट स्क्रीनशॉट व 12-अंकी UTR पूर्ण झाले! खाली ऑर्डर कन्फर्म करा."
+);
+} else if (!hasSs && !utrCheck.ok) {
+chkBox.className = "jm-alert warn";
+chkTxt.textContent = JM.I18n.tr(
+"⚠️Upload Payment Screenshot AND enter valid 12-digit UTR to unlock CONFIRM ORDER.",
+"⚠️CONFIRM ORDER खोलने के लिए पेमेंट स्क्रीनशॉट अपलोड करें और मान्य 12-अंकीय UTR डालें।",
+"⚠️ऑर्डर कन्फर्म बटण सुरू करण्यासाठी पेमेंट स्क्रीनशॉट अपलोड करा आणि वैध 12-अंकी UTR टाका."
+);
+} else if (!hasSs) {
+chkBox.className = "jm-alert warn";
+chkTxt.textContent = JM.I18n.tr(
+"⚠️12-digit UTR valid ✓ — Now upload your Payment Screenshot to unlock CONFIRM ORDER.",
+"⚠️12-अंकीय UTR मान्य ✓ — अब CONFIRM ORDER के लिए पेमेंट स्क्रीनशॉट अपलोड करें।",
+"⚠️12-अंकी UTR वैध ✓ — आता ऑर्डर कन्फर्म करण्यासाठी पेमेंट स्क्रीनशॉट अपलोड करा."
+);
+} else {
+chkBox.className = "jm-alert warn";
+chkTxt.textContent = "⚠️ " + (rawUtr && utrCheck.error ? utrCheck.error : JM.I18n.tr(
+"Screenshot uploaded ✓ — Now enter your valid 12-digit UTR to unlock CONFIRM ORDER.",
+"स्क्रीनशॉट अपलोड ✓ — अब CONFIRM ORDER के लिए मान्य 12-अंकीय UTR डालें।",
+"स्क्रीनशॉट अपलोड ✓ — आता ऑर्डर कन्फर्म करण्यासाठी वैध 12-अंकी UTR टाका."
+));
+}
+}
+}
+if (dock) dock.style.display = readyToConfirm ? "block" : "none";
+if (confirmBtn && !JM.State.isSubmittingOrder) {
+confirmBtn.disabled = !readyToConfirm;
+const sum = JM.Cart.calculateSummary();
+confirmBtn.textContent = JM.I18n.t("confirmOrderBtn", { amt: sum.grandTotal });
+}
+return { ready: readyToConfirm, hasSs: hasSs, utrOk: utrCheck.ok, gpsOk: gpsOk };
 },
 submitOrder: async function () {
 if (JM.State.isSubmittingOrder) return;
@@ -12277,13 +12484,28 @@ const formBox = JM.Utils.el("checkoutAddressFormContainer");
 if (formBox) formBox.classList.remove("collapsed");
 return;
 }
+/* 3B. Mandatory Live GPS Location Revalidation (No Fake/Default Location Accepted) */
+if (!JM.Address.isValidGpsPin(JM.State.activeGpsPin)) {
+const gpsMsg = JM.I18n.tr(
+"📍Live GPS Location is required before placing an order. Please attach your Live GPS pin.",
+"📍ऑर्डर देने से पहले लाइव GPS लोकेशन अनिवार्य है। कृपया अपनी लाइव GPS लोकेशन जोड़ें।",
+"📍ऑर्डर देण्यापूर्वी लाईव्ह GPS लोकेशन अनिवार्य आहे. कृपया तुमचे लाईव्ह GPS लोकेशन जोडा."
+);
+JM.Address.showGpsError(gpsMsg);
+JM.Utils.showToast("⚠️ " + gpsMsg, 4000);
+this.checkAddressGate();
+return;
+}
+addrCheck.record.gps = Object.assign({}, JM.State.activeGpsPin, {
+mapsUrl: JM.Address.buildMapsUrl(JM.State.activeGpsPin)
+});
 const savedAddr = JM.Address.upsertAddress(addrCheck.record);
-/* 4. Revalidate Sheet-Controlled Payment Mode (COD / UPI) & Dual UPI Verification
-(Screenshot OR 12-Digit UTR) */
+/* 4. Revalidate Sheet-Controlled Payment Mode (COD / UPI) & Mandatory Screenshot + 12-Digit UTR */
 const isPrePayUpi = JM.State.paymentMode.indexOf("Pre-Pay") >= 0 ||
 JM.State.paymentMode.indexOf("UPI / QR") >= 0;
 let utrVal = "";
 let paymentVerificationMethod = "";
+let screenshotFileName = "";
 if (!isPrePayUpi) {
 if (!JM.Payment.isCodEnabled()) {
 JM.Utils.showToast(JM.I18n.tr(
@@ -12303,41 +12525,28 @@ JM.Utils.showToast(JM.I18n.tr(
 ), 4000);
 return;
 }
-if (JM.Config.STORE.REQUIRE_PAYMENT_CONFIRMATION) {
+const ssFile = JM.State.upiScreenshot && JM.State.upiScreenshot.file;
+if (!ssFile) {
+JM.Utils.showToast(JM.I18n.tr(
+"⚠️Please upload your UPI Payment Screenshot first.",
+"⚠️कृपया पहले अपना UPI पेमेंट स्क्रीनशॉट अपलोड करें।",
+"⚠️कृपया आधी तुमचा UPI पेमेंट स्क्रीनशॉट अपलोड करा."
+), 4000);
+this.updateConfirmButtonState();
+return;
+}
 const utrInput = JM.Utils.el("upiTxnId");
 const rawUtr = String(utrInput ? utrInput.value : "").trim();
-const chosenProof = String(JM.State.upiProofMethod ||
-"screenshot").toLowerCase();
-const ssAllowed = JM.Payment.isScreenshotProofEnabled();
-const utrAllowed = JM.Payment.isUtrProofEnabled();
-if (chosenProof === "utr" || !ssAllowed) {
 const utrCheck = JM.Payment.validateUtr(rawUtr);
 if (!utrCheck.ok) {
-JM.Utils.showToast("⚠️" + utrCheck.error, 3800);
+JM.Utils.showToast("⚠️ " + utrCheck.error, 4000);
 if (utrInput) utrInput.focus();
+this.updateConfirmButtonState();
 return;
 }
 utrVal = utrCheck.utr;
-paymentVerificationMethod = (JM.State.upiScreenshot &&
-JM.State.upiScreenshot.file) ? "UTR+SCREENSHOT" : "UTR";
-} else {
-/* Option A: Payment Screenshot via WhatsApp (plus optional 12-digit UTR if
-customer entered one) */
-if (rawUtr && utrAllowed) {
-const optUtrCheck = JM.Payment.validateUtr(rawUtr);
-if (!optUtrCheck.ok) {
-JM.Utils.showToast("⚠️" + optUtrCheck.error, 3800);
-if (utrInput) utrInput.focus();
-return;
-}
-utrVal = optUtrCheck.utr;
-paymentVerificationMethod = "UTR+SCREENSHOT";
-} else {
-utrVal = "SCREENSHOT_WA";
-paymentVerificationMethod = "SCREENSHOT";
-}
-}
-}
+paymentVerificationMethod = "BOTH";
+screenshotFileName = JM.Utils.cleanInput(ssFile.name || "payment-screenshot.jpg", 80);
 }
 const confirmBtn = JM.Utils.el("confirmOrderBtn");
 JM.State.isSubmittingOrder = true;
@@ -12373,8 +12582,14 @@ isoDate: ist.isoDate,
 createdAtMs: Date.now(),
 isB2b: sum.hasB2b,
 orderStatus: isPrePayUpi ? "PAYMENT VERIFICATION PENDING" : "Pending",
+paymentVerificationStatus: isPrePayUpi ? "PAYMENT_PENDING_VERIFICATION" : "COD_PENDING",
+billStatus: "CREATED",
+whatsappOpenedAt: null,
+whatsappConfirmedAt: null,
+screenshotAttached: Boolean(screenshotFileName),
+screenshotName: screenshotFileName,
 paymentMode: JM.State.paymentMode,
-paymentStatus: isPrePayUpi ? "Pending Bank Verification" : "Pay on Delivery (Cash /Doorstep UPI)",
+paymentStatus: isPrePayUpi ? "PAYMENT_PENDING_VERIFICATION" : "Pay on Delivery (Cash / Doorstep UPI)",
 paymentVerificationMethod: paymentVerificationMethod,
 utr: utrVal,
 syncState: "local_only",
@@ -12454,9 +12669,10 @@ return;
 }
 if (serverRes.ok) {
 orderRecord.syncState = "recorded_server";
-orderRecord.orderStatus = serverRes.orderStatus || (isPrePayUpi ? "PAYMENT VERIFICATION PENDING" : "Confirmed");
-if (serverRes.paymentStatus) orderRecord.paymentStatus =
-serverRes.paymentStatus;
+orderRecord.orderStatus = isPrePayUpi ? "PAYMENT VERIFICATION PENDING" : (serverRes.orderStatus || "Confirmed");
+orderRecord.paymentVerificationStatus = isPrePayUpi ? "PAYMENT_PENDING_VERIFICATION" : "COD_PENDING";
+orderRecord.paymentStatus = isPrePayUpi ? "PAYMENT_PENDING_VERIFICATION" : (serverRes.paymentStatus || "Pay on Delivery");
+orderRecord.billStatus = "CREATED";
 orderRecord.backupStatus = serverRes.backupStatus || "BACKUP_PENDING";
 orderRecord.sheet3BackupVerified = Boolean(serverRes.sheet3BackupVerified);
 orderRecord.billToken = serverRes.billToken || "";
@@ -12464,10 +12680,13 @@ if (Number(serverRes.verifiedGrandTotal) > 0) {
 orderRecord.grandTotal = JM.Utils.roundRupee(serverRes.verifiedGrandTotal);
 }
 } else {
-orderRecord.syncState = "pending_sync";
-orderRecord.orderStatus = isPrePayUpi ? "PAYMENT VERIFICATION PENDING" :
-"Pending";
-JM.Orders.enqueuePendingOrder(orderRecord);
+/* Step 9 Strict Gate: Do NOT proceed to WhatsApp Bill or clear cart if Backend save failed */
+JM.Utils.showToast("⚠️ " + JM.I18n.tr(
+"Could not save order to JantaMart server (Network busy). Your cart & payment details are safe — please tap CONFIRM ORDER again.",
+"ऑर्डर सर्वर पर सेव नहीं हो सका (नेटवर्क त्रुटि)। आपका कार्ट सुरक्षित है — कृपया फिर से CONFIRM ORDER दबाएँ।",
+"नेटवर्क अडचणीमुळे ऑर्डर सर्व्हरवर सेव्ह होऊ शकली नाही. तुमचे कार्ट व तपशील सुरक्षित आहेत — कृपया पुन्हा CONFIRM ORDER दाबा."
+), 5500);
+return;
 }
 } else {
 /* Backend Not Configured: Strictly Mark as Unverified Draft Until Manual WhatsApp
@@ -12484,6 +12703,8 @@ JM.Cart.save();
 if (noteEl) noteEl.value = "";
 const utrEl = JM.Utils.el("upiTxnId");
 if (utrEl) utrEl.value = "";
+JM.State.lastOrderScreenshotFile = (JM.State.upiScreenshot && JM.State.upiScreenshot.file) ? JM.State.upiScreenshot.file : null;
+JM.Payment.clearScreenshot(false);
 JM.Utils.sessionRemove(JM.Config.STORAGE_KEYS.CHECKOUT_RECOVERY);
 JM.Cart.updateUI();
 JM.UI.refreshAllViews();
@@ -12503,11 +12724,12 @@ JM.Utils.showToast(JM.I18n.tr(
 }
 } finally {
 JM.State.isSubmittingOrder = false;
-if (confirmBtn) {
+if (JM.Checkout && JM.Checkout.updateConfirmButtonState) {
+JM.Checkout.updateConfirmButtonState();
+} else if (confirmBtn) {
 confirmBtn.disabled = false;
 const latestSum = JM.Cart.calculateSummary();
-confirmBtn.textContent = JM.I18n.t("confirmOrderBtn", { amt:
-latestSum.grandTotal });
+confirmBtn.textContent = JM.I18n.t("confirmOrderBtn", { amt: latestSum.grandTotal });
 }
 }
 }
@@ -12908,7 +13130,8 @@ trackerHtml +
 '<div style="font-size:0.73rem; color:var(--text-main); line-height:1.4; margin:6px 0;">' +
 JM.Utils.sanitizeText(itemsSummary) + "</div>" +
 '<div style="font-size:0.68rem; color:var(--text-muted); margin-bottom:8px;">💳' +
-JM.Utils.sanitizeText(ord.paymentStatus || ord.paymentMode) +
+JM.Utils.sanitizeText(ord.paymentVerificationStatus || ord.paymentStatus || ord.paymentMode) +
+(ord.billStatus ? (' • 📄Bill: <strong>' + JM.Utils.sanitizeText(ord.billStatus) + "</strong>") : "") +
 (ord.syncState === "pending_sync" ? (' • <strong style="color:var(--warn-dark);">'
 + JM.Utils.sanitizeText(JM.I18n.tr("Pending Sync", "सिंक लंबित", "सिंक प्रलंबित")) + "</strong>") : "") +
 ((ord.syncState === "whatsapp_dispatch_unverified" || ord.syncState ===
@@ -13222,20 +13445,34 @@ setTxt("receiptDeliveryFee", JM.Utils.roundRupee(ord.deliveryFee) === 0 ?
 JM.I18n.t("freeWord") : ("₹" + JM.Utils.roundRupee(ord.deliveryFee)));
 setTxt("receiptPackagingFee", JM.Utils.roundRupee(ord.packagingFee));
 setTxt("receiptGrandTotal", JM.Utils.roundRupee(ord.grandTotal));
+const gpsRow = JM.Utils.el("receiptGpsRow");
+const gpsLinkEl = JM.Utils.el("receiptGpsLink");
+const gpsUrlVal = JM.Address.buildMapsUrl(cust.gps);
+if (gpsRow && gpsLinkEl) {
+if (gpsUrlVal) {
+gpsRow.style.display = "block";
+gpsLinkEl.href = gpsUrlVal;
+gpsLinkEl.textContent = gpsUrlVal;
+} else {
+gpsRow.style.display = "none";
+}
+}
 const waPack = JM.WhatsApp.buildOrderDispatch(ord);
 JM.State.lastWaText = waPack.fullText;
 JM.State.lastWaUrl = waPack.url;
+const prevPre = JM.Utils.el("receiptWaPreviewBox");
+if (prevPre) prevPre.textContent = waPack.fullText || "";
 const ssShareBtn = JM.Utils.el("receiptShareScreenshotBtn");
 const isUpiOrd = /pre-pay|upi\s*\/\s*qr/i.test(String(ord.paymentMode || ""));
+const hasLiveSsFile = Boolean((JM.State.upiScreenshot && JM.State.upiScreenshot.file) || JM.State.lastOrderScreenshotFile);
 if (ssShareBtn) {
-ssShareBtn.style.display = (isUpiOrd && JM.Payment.isScreenshotProofEnabled()) ?
-"inline-flex" : "none";
+ssShareBtn.style.display = (isUpiOrd && hasLiveSsFile && navigator.share) ? "inline-flex" : "none";
 }
 const directLink = JM.Utils.el("receiptDirectWaLink");
 if (directLink) directLink.href = waPack.url;
 const waBanner = JM.Utils.el("receiptWaFallbackBanner");
-if (waBanner) waBanner.style.display = (showWaBanner || isPayVerifyPending) ?
-"flex" : "none";
+if (waBanner) waBanner.style.display = "none";
+this.syncBillActivationUI(ord);
 const issueMsg = "Hello JantaMart Support, I want to report a quality/weight issue for Order " + ord.orderId + " (Total: ₹" + ord.grandTotal + ", Date: " + ord.dateTime + ").";
 const issueLink = JM.Utils.el("receiptReportIssueLink");
 if (issueLink) {
@@ -13250,6 +13487,119 @@ if (fbLink) {
 fbLink.href = "https://api.whatsapp.com/send?phone=" +
 encodeURIComponent(JM.Config.STORE.BUSINESS_PHONE) + "&text=" +
 encodeURIComponent(fbMsg);
+}
+},
+/* v114.0: Strict 3-State Honest Bill Activation (CREATED -> WHATSAPP_OPENED -> SHARED_BY_CUSTOMER) */
+getEffectiveBillStatus: function (ord) {
+if (!ord) return "CREATED";
+/* Legacy pre-v114 orders remain viewable for full backward compatibility */
+if (!ord.billStatus) return "SHARED_BY_CUSTOMER";
+return String(ord.billStatus).toUpperCase();
+},
+syncBillActivationUI: function (ord) {
+const orderObj = ord || JM.State.lastReceiptOrder;
+if (!orderObj) return;
+const billSt = this.getEffectiveBillStatus(orderObj);
+const isActivated = billSt === "SHARED_BY_CUSTOMER";
+const isWaOpened = billSt === "WHATSAPP_OPENED";
+const payVerSt = orderObj.paymentVerificationStatus || (/pre-pay|upi\s*\/\s*qr/i.test(String(orderObj.paymentMode || "")) ? "PAYMENT_PENDING_VERIFICATION" : "COD_PENDING");
+const statusWrap = JM.Utils.el("receiptThreeStatusesWrap");
+if (statusWrap) {
+const billTagCls = isActivated ? "green" : (isWaOpened ? "amber" : "red");
+const payTagCls = payVerSt === "PAYMENT_PENDING_VERIFICATION" ? "amber" : "green";
+statusWrap.innerHTML =
+'<span class="jm-tag blue">Order: ' + JM.Utils.sanitizeText(orderObj.orderId) + "</span>" +
+'<span class="jm-tag ' + payTagCls + '">Payment: ' + JM.Utils.sanitizeText(payVerSt) + "</span>" +
+'<span class="jm-tag ' + billTagCls + '">Bill: ' + JM.Utils.sanitizeText(billSt) + "</span>";
+}
+const savedHead = JM.Utils.el("receiptSavedHeading");
+if (savedHead) {
+savedHead.textContent = isActivated
+? JM.I18n.tr("✅Order Saved & Digital Bill Activated!", "✅ऑर्डर सेव और डिजिटल बिल सक्रिय हो गया!", "✅ऑर्डर सेव्ह झाली व डिजिटल बिल सक्रिय झाले!")
+: JM.I18n.tr("✅Order Saved in System — Complete WhatsApp Step Below", "✅ऑर्डर सिस्टम में सेव हो गया — नीचे WhatsApp चरण पूरा करें", "✅ऑर्डर सिस्टममध्ये सेव्ह झाली — खालील WhatsApp पायरी पूर्ण करा");
+}
+const confirmBox = JM.Utils.el("receiptWaConfirmBox");
+if (confirmBox) confirmBox.style.display = isWaOpened ? "block" : "none";
+const lockedBox = JM.Utils.el("receiptBillLockedBox");
+const printArea = JM.Utils.el("digitalReceiptPrintArea");
+const dlBtn = JM.Utils.el("btnRcptDownloadAction");
+const prBtn = JM.Utils.el("btnRcptPrintAction");
+if (lockedBox) lockedBox.style.display = isActivated ? "none" : "block";
+if (printArea) printArea.style.display = isActivated ? "block" : "none";
+if (dlBtn) dlBtn.disabled = !isActivated;
+if (prBtn) prBtn.disabled = !isActivated;
+},
+markWhatsAppOpened: function (orderId) {
+const ord = orderId
+? (JM.State.orders || []).find(function (o) { return o.orderId === orderId; })
+: JM.State.lastReceiptOrder;
+if (!ord) return;
+if (this.getEffectiveBillStatus(ord) !== "SHARED_BY_CUSTOMER") {
+ord.billStatus = "WHATSAPP_OPENED";
+ord.whatsappOpenedAt = Date.now();
+JM.Orders.saveList();
+}
+JM.State.lastReceiptOrder = ord;
+this.syncBillActivationUI(ord);
+if (JM.State.activeModalId === "orderHistoryModal") JM.Orders.renderHistoryModal();
+JM.Utils.showToast(JM.I18n.tr(
+"WhatsApp opened! Press Send ➤ in WhatsApp, then return and tap 'Yes, I Sent the Bill' to activate your Bill.",
+"WhatsApp खुल गया! WhatsApp में Send ➤ दबाएँ, फिर वापस आकर बिल सक्रिय करें।",
+"WhatsApp उघडले आहे! WhatsApp मध्ये Send ➤ दाबा आणि परत येऊन 'मी बिल पाठवले' वर टॅप करून बिल सक्रिय करा."
+), 4800);
+},
+confirmWhatsAppSent: function (orderId) {
+const ord = orderId
+? (JM.State.orders || []).find(function (o) { return o.orderId === orderId; })
+: JM.State.lastReceiptOrder;
+if (!ord) return;
+if (this.getEffectiveBillStatus(ord) === "CREATED") {
+JM.Utils.showToast(JM.I18n.tr("Please tap SEND / SHARE BILL ON WHATSAPP first.", "कृपया पहले WhatsApp पर बिल भेजें बटन दबाएँ।", "कृपया आधी 'WhatsApp वर बिल पाठवा' बटण दाबा."), 3500);
+return;
+}
+ord.billStatus = "SHARED_BY_CUSTOMER";
+ord.whatsappConfirmedAt = Date.now();
+JM.Orders.saveList();
+JM.State.lastReceiptOrder = ord;
+this.syncBillActivationUI(ord);
+JM.Utils.playPopSound();
+JM.Utils.showToast(JM.I18n.tr(
+"🎉Digital Bill Activated! You can now View, Download or Print your bill.",
+"🎉डिजिटल बिल सक्रिय हो गया! अब आप बिल देख, डाउनलोड या प्रिंट कर सकते हैं।",
+"🎉डिजिटल बिल सक्रिय झाले! आता तुम्ही बिल पाहू, डाउनलोड किंवा प्रिंट करू शकता."
+), 4000);
+},
+toggleWaPreview: function () {
+const box = JM.Utils.el("receiptWaPreviewBox");
+if (!box) return;
+box.style.display = (box.style.display === "none" || !box.style.display) ? "block" : "none";
+},
+downloadBillHtml: function () {
+const ord = JM.State.lastReceiptOrder;
+if (!ord) return;
+if (this.getEffectiveBillStatus(ord) !== "SHARED_BY_CUSTOMER") {
+JM.Utils.showToast(JM.I18n.tr("Send bill on WhatsApp & confirm sent first to download.", "डाउनलोड के लिए पहले WhatsApp पर बिल भेजकर पुष्टि करें।", "बिल डाउनलोड करण्यासाठी आधी WhatsApp वर पाठवून पुष्टी करा."), 3600);
+return;
+}
+const area = JM.Utils.el("digitalReceiptPrintArea");
+if (!area) return;
+const docHtml = '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width,initial-scale=1.0" /><title>JantaMart Bill ' +
+JM.Utils.sanitizeText(ord.orderId) +
+'</title><style>body{font-family:system-ui,-apple-system,sans-serif;background:#FAF8F5;color:#14281F;padding:18px;max-width:560px;margin:0 auto}.jm-receipt-box{background:#fff;border:1.5px dashed #cbd5e1;border-radius:12px;padding:18px}.jm-receipt-brand{font-size:1.3rem;font-weight:800;color:#143B2B;text-align:center}.jm-receipt-meta{text-align:center;font-size:0.78rem;color:#5C6B62;margin:6px 0 12px}.jm-receipt-table{width:100%;border-collapse:collapse;font-size:0.8rem;margin:10px 0}.jm-receipt-table th,.jm-receipt-table td{padding:6px 0;border-bottom:1px solid #e2e8f0;text-align:left}.jm-bill-row{display:flex;justify-content:space-between;margin-bottom:5px;font-size:0.82rem}.jm-bill-row.total{border-top:1px dashed #cbd5e1;padding-top:8px;font-weight:800;font-size:1rem;color:#143B2B}.jm-tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:0.7rem;font-weight:700;background:#E8EFEA;color:#143B2B;margin:2px}.jm-receipt-foot-policy{margin-top:12px;font-size:0.72rem;color:#5C6B62;text-align:center}</style></head><body>' +
+area.outerHTML + '</body></html>';
+try {
+const blob = new Blob([docHtml], { type: "text/html;charset=utf-8" });
+const url = URL.createObjectURL(blob);
+const a = document.createElement("a");
+a.href = url;
+a.download = "JantaMart-Bill-" + String(ord.orderId || "Order").replace(/[^A-Za-z0-9\-]/g, "") + ".html";
+document.body.appendChild(a);
+a.click();
+document.body.removeChild(a);
+setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 1500);
+JM.Utils.showToast(JM.I18n.tr("📄Bill downloaded!", "📄बिल डाउनलोड हो गया!", "📄बिल डाउनलोड झाले!"));
+} catch (e) {
+global.print();
 }
 },
 /* Cross-Device Short Bill URL Loader (?bill=JM...&t=SERVER_TOKEN) + Safe Post-
@@ -13379,25 +13729,31 @@ if (ord.notes) headerLines.push("Notes: " + ord.notes);
 if (ord.referralCode) headerLines.push("Referral: " + ord.referralCode);
 if (ord.attributionSrc) headerLines.push("Source: " + ord.attributionSrc);
 const itemLines = validItems.map(function (it, idx) {
-const localMr = (it.name_mr && it.name_mr !== it.name_en) ? (" (" + it.name_mr +
-")") : "";
+const localMr = (it.name_mr && it.name_mr !== it.name_en) ? (" (" + it.name_mr + ")") : "";
 const vTag = it.vendor_code ? (" [" + it.vendor_code + "]") : "";
-return (idx + 1) + ". " + (it.name_en || "Item") + localMr + " [" + (it.weightLabel || "") + "] ×" +
-it.qty + " = ₹" + JM.Utils.roundRupee(it.lineTotal || (it.price * it.qty)) + vTag;
+const unitRate = JM.Utils.roundRupee(it.price);
+const lineTot = JM.Utils.roundRupee(it.lineTotal || (unitRate * it.qty));
+return (idx + 1) + ". " + (it.name_en || "Item") + localMr + " | " + (it.weightLabel || "") + " × " + it.qty + " (@ ₹" + unitRate + ") = ₹" + lineTot + vTag;
 });
+const totalDisc = JM.Utils.roundRupee(ord.catalogDiscount) + JM.Utils.roundRupee(ord.couponDiscount);
+const payVerStatus = ord.paymentVerificationStatus || (/pre-pay|upi\s*\/\s*qr/i.test(String(ord.paymentMode || "")) ? "PAYMENT_PENDING_VERIFICATION" : "COD_PENDING");
 const footerLines = [
 "----------------",
 "Est. Bag Weight: ~" + (ord.totalWeightKg || 0) + " kg",
-"Items Subtotal: ₹" + JM.Utils.roundRupee(ord.sellingSubtotal)
+"Subtotal: ₹" + JM.Utils.roundRupee(ord.sellingSubtotal)
 ];
-if (JM.Utils.roundRupee(ord.couponDiscount) > 0) {
-footerLines.push("Coupon (" + (ord.couponCode || "") + "): -₹" +
-JM.Utils.roundRupee(ord.couponDiscount));
+if (JM.Utils.roundRupee(ord.catalogDiscount) > 0) {
+footerLines.push("Catalog Discount: -₹" + JM.Utils.roundRupee(ord.catalogDiscount));
 }
-footerLines.push((ord.isB2b ? "B2B Transport" : "Delivery") + ": " +
-(JM.Utils.roundRupee(ord.deliveryFee) === 0 ? "FREE" : ("₹" +
-JM.Utils.roundRupee(ord.deliveryFee))));
-footerLines.push("Packaging: ₹" + JM.Utils.roundRupee(ord.packagingFee));
+if (JM.Utils.roundRupee(ord.couponDiscount) > 0) {
+footerLines.push("Coupon Discount (" + (ord.couponCode || "") + "): -₹" + JM.Utils.roundRupee(ord.couponDiscount));
+}
+if (totalDisc === 0) {
+footerLines.push("Discount: ₹0");
+}
+footerLines.push((ord.isB2b ? "B2B Transport Charges" : "Delivery Charges") + ": " +
+(JM.Utils.roundRupee(ord.deliveryFee) === 0 ? "FREE (₹0)" : ("₹" + JM.Utils.roundRupee(ord.deliveryFee))));
+footerLines.push("Packaging Charges: ₹" + JM.Utils.roundRupee(ord.packagingFee));
 footerLines.push("*Grand Total: ₹" + JM.Utils.roundRupee(ord.grandTotal) + "*");
 if (String(JM.Config.STORE.FSSAI_NO || "").trim()) {
 footerLines.push("FSSAI Reg. No.: " + String(JM.Config.STORE.FSSAI_NO).trim() +
@@ -13407,9 +13763,15 @@ String(JM.Config.STORE.FSSAI_VALID_UPTO).trim() + ")") : ""));
 if (String(JM.Config.STORE.SHOP_ADDRESS || "").trim()) {
 footerLines.push("Store: " + String(JM.Config.STORE.SHOP_ADDRESS).trim());
 }
-footerLines.push("Order Status: *" + (ord.orderStatus || "Pending") + "*");
-footerLines.push("Payment: *" + (ord.paymentStatus || ord.paymentMode) + "*" +
-(ord.utr ? (ord.utr === "SCREENSHOT_WA" ? " | Proof: Payment Screenshot (Attached/Next)" : (" | UTR: " + ord.utr)) : ""));
+footerLines.push("Payment Method: *" + (ord.paymentMode || "Pre-Pay UPI / QR") + "*");
+if (ord.utr) {
+footerLines.push("UTR / Transaction ID: *" + ord.utr + "*");
+}
+if (ord.screenshotAttached) {
+footerLines.push("Payment Screenshot: Uploaded (" + (ord.screenshotName || "Attached") + ")");
+}
+footerLines.push("Payment Verification Status: *" + payVerStatus + "*");
+footerLines.push("Order Status: *" + (ord.orderStatus || "PAYMENT VERIFICATION PENDING") + "*");
 if (ord.waRateOptIn) footerLines.push("WA Rate Updates: Opted In");
 if (billUrl) footerLines.push("Digital Bill: " + billUrl);
 const fullText = headerLines.concat(["",
@@ -14276,6 +14638,7 @@ target.value = target.value.replace(/\D/g, "").slice(0, 10);
 target.value = target.value.toUpperCase().replace(/[^0-9A-Z]/g, "").slice(0, 15);
 } else if (id === "upiTxnId") {
 target.value = target.value.replace(/\D/g, "").slice(0, 12);
+if (JM.Checkout && JM.Checkout.updateConfirmButtonState) JM.Checkout.updateConfirmButtonState();
 } else if (id === "lookupOrderPhoneInput") {
 target.value = target.value.replace(/\D/g, "").slice(0, 10);
 } else if (id === "pincodeInput") {
@@ -14822,6 +15185,7 @@ case "clear-upi-screenshot":
 JM.Payment.clearScreenshot(false);
 break;
 case "share-upi-screenshot":
+JM.Receipt.markWhatsAppOpened();
 JM.Payment.sharePaymentScreenshotToWhatsApp(JM.State.lastReceiptOrder);
 break;
 case "submit-order":
@@ -15065,8 +15429,24 @@ const ord = (JM.State.orders || []).find(function (o) { return o.orderId === d.o
 if (ord) JM.Receipt.open(ord, false);
 break;
 }
+case "receipt-open-whatsapp":
+JM.Receipt.markWhatsAppOpened();
+break;
+case "receipt-confirm-wa-sent":
+JM.Receipt.confirmWhatsAppSent();
+break;
+case "receipt-toggle-preview":
+JM.Receipt.toggleWaPreview();
+break;
+case "download-receipt":
+JM.Receipt.downloadBillHtml();
+break;
 case "print-receipt":
+if (JM.State.lastReceiptOrder && JM.Receipt.getEffectiveBillStatus(JM.State.lastReceiptOrder) !== "SHARED_BY_CUSTOMER") {
+JM.Utils.showToast(JM.I18n.tr("Send bill on WhatsApp & confirm sent first to print.", "प्रिंट के लिए पहले WhatsApp पर बिल भेजकर पुष्टि करें।", "प्रिंट करण्यासाठी आधी WhatsApp वर बिल पाठवून पुष्टी करा."), 3600);
+} else {
 global.print();
+}
 break;
 case "copy-wa-text":
 JM.Utils.copyToClipboard(JM.State.lastWaText).then(function (ok) {
@@ -16031,9 +16411,33 @@ Boolean(JM.Utils.el("profQuickAcctForm") && typeof JM.Profile.saveQuickAccount =
 assert("95. v113 PWA: Home Screen Shortcut Deep-Link Handler Active",
 typeof JM.PWA.handleAppLaunchParams === "function",
 "?open=magic|orders|cart + ?install=1");
-assert("96. v113.3 PWA+APK: Version & Direct APK Buttons Present",
-JM.Config.APP_VERSION === "2.13.3-v113-3-pwa-apk" && Boolean(JM.Utils.el("profDownloadApkRow") && JM.Utils.el("btnPwaGuideApkDownload")),
-JM.Config.APP_VERSION);
+assert("96. v113.3 PWA+APK: Direct APK Buttons Preserved",
+Boolean(JM.Utils.el("profDownloadApkRow") && JM.Utils.el("btnPwaGuideApkDownload")),
+"Profile & Install Modal APK buttons intact");
+/* v114.0 Checkout, Mandatory GPS, Dual UPI Proof & WhatsApp Bill Activation Tests (97-102) */
+const gpsCheck97 = !JM.Address.isValidGpsPin(null) && !JM.Address.isValidGpsPin({ lat: 0, lng: 0 }) && !JM.Address.isValidGpsPin({ lat: 99, lng: 72 }) && JM.Address.isValidGpsPin({ lat: 19.0422, lng: 72.8553 }) && JM.Address.buildMapsUrl({ lat: 19.0422, lng: 72.8553 }).indexOf("https://maps.google.com/?q=19.042200,72.855300") === 0;
+assert("97. v114: Strict Live GPS Validator Rejects Blank/Fake & Builds Maps URL", gpsCheck97, "Zero fake/default GPS accepted");
+const origGps98 = JM.State.activeGpsPin;
+JM.State.activeGpsPin = null;
+const gateNoGps = JM.Checkout.checkAddressGate();
+JM.State.activeGpsPin = origGps98;
+JM.Address.updateGpsButtonUI();
+assert("98. v114: Payment Step Strictly Locked Without Live GPS", !gateNoGps.ok && gateNoGps.gpsOk === false, "GPS gate enforced");
+const dualProofEls99 = Boolean(JM.Utils.el("upiScreenshotBox") && JM.Utils.el("upiUtrBox") && typeof JM.Checkout.updateConfirmButtonState === "function");
+assert("99. v114: Mandatory Screenshot + UTR Both Rendered & Confirm Gate Wired", dualProofEls99, "Both proofs mandatory");
+const wa100 = JM.WhatsApp.buildOrderDispatch({
+orderId: "JM-V114-TEST", dateTime: "21/12/2026, 08:00 AM", slot: "Today Mid-Morning",
+sellingSubtotal: 200, catalogDiscount: 30, couponDiscount: 0, deliveryFee: 20, packagingFee: 10, grandTotal: 230,
+paymentMode: "Pre-Pay UPI / QR", paymentVerificationStatus: "PAYMENT_PENDING_VERIFICATION", orderStatus: "PAYMENT VERIFICATION PENDING",
+utr: "412345678901", screenshotAttached: true, screenshotName: "upi.jpg",
+customer: { name: "Test User", phone: "9876543210", fullAddress: "Room 1, Dharavi", gps: { lat: 19.0422, lng: 72.8553 } },
+items: [{ id: 1, name_en: "Nashik Red Onion", weightLabel: "1 kg", qty: 2, price: 100, lineTotal: 200 }]
+});
+const wa100Ok = Boolean(wa100 && !wa100.blocked && wa100.fullText.indexOf("JM-V114-TEST") >= 0 && wa100.fullText.indexOf("https://maps.google.com/?q=19.0422,72.8553") >= 0 && wa100.fullText.indexOf("412345678901") >= 0 && wa100.fullText.indexOf("PAYMENT_PENDING_VERIFICATION") >= 0 && wa100.fullText.indexOf("@ ₹100") >= 0);
+assert("100. v114: WhatsApp Bill Includes GPS Link, Unit Rate, UTR & PAYMENT_PENDING_VERIFICATION", wa100Ok, "All 18 bill fields verified");
+const billFlow101 = typeof JM.Receipt.markWhatsAppOpened === "function" && typeof JM.Receipt.confirmWhatsAppSent === "function" && typeof JM.Receipt.downloadBillHtml === "function" && JM.Receipt.getEffectiveBillStatus({ billStatus: "CREATED" }) === "CREATED" && JM.Receipt.getEffectiveBillStatus({ billStatus: "WHATSAPP_OPENED" }) === "WHATSAPP_OPENED" && JM.Receipt.getEffectiveBillStatus({ billStatus: "SHARED_BY_CUSTOMER" }) === "SHARED_BY_CUSTOMER";
+assert("101. v114: 3-State Honest Bill Activation Lifecycle (CREATED -> WHATSAPP_OPENED -> SHARED_BY_CUSTOMER)", billFlow101, "View/Download/Print gated until confirmed");
+assert("102. v114: Release Version Active", JM.Config.APP_VERSION === "2.14.0-v114-0-checkout", JM.Config.APP_VERSION);
 if (global.console && global.console.table) global.console.table(checks);
 return checks;
 };

@@ -128,7 +128,7 @@ at deploy) -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&display=swap" />
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
 </noscript>
-<link rel="stylesheet" href="/app.css?v=113" />
+<link rel="stylesheet" href="/app.css?v=114" />
 </head>
 <!-- === END OF PART 9B — PASTE PART 9C DIRECTLY BELOW THIS LINE === -->
 <body>
@@ -1153,15 +1153,40 @@ Name (Optional)</label>
 </button>
 </div>
 </form>
-<!-- Optional Live GPS Pinpoint (Stored Per Address; Manual Address Always Works) -->
-<button type="button" class="jm-btn-secondary" id="gpsPinBtn" data-action="capture-gps" style="width:100%; margin-bottom:10px;">
+<!-- STEP 4: Mandatory Live GPS Location (Required Before Payment) -->
+<div class="jm-gps-req-box" id="gpsRequiredCard">
+<div class="jm-gps-req-head">
+<span id="lblGpsStepHeading" style="font-size:0.78rem; font-weight:800; color:var(--brand-dark);">📍Step 4: Live GPS Location <span style="color:var(--danger);">*</span></span>
+<span class="jm-tag red" id="gpsStepStatusBadge">Required</span>
+</div>
+<button type="button" class="jm-btn-secondary" id="gpsPinBtn" data-action="capture-gps" style="width:100%; margin-bottom:8px;">
 <i class="fa-solid fa-location-crosshairs" aria-hidden="true"></i>
-<span id="gpsPinBtnText">Attach Live GPS Pin (Optional — Faster Delivery)</span>
+<span id="gpsPinBtnText">Attach Your Live GPS Location (Required)</span>
 </button>
+<div class="jm-alert danger" id="gpsErrorBox" style="display:none; margin-bottom:8px;" role="alert"></div>
+<div class="jm-gps-preview-card" id="gpsLocationPreviewBox" style="display:none;">
+<div class="jm-gps-coords-row">
+<span id="gpsCoordsText" style="font-size:0.73rem; font-weight:800; color:var(--brand-dark);">Lat: --, Lng: --</span>
+<span id="gpsAccuracyText" class="jm-tag green" style="font-size:0.64rem;"></span>
+</div>
+<div class="jm-gps-verify-actions">
+<a id="gpsMapsVerifyLink" href="#" target="_blank" rel="noopener noreferrer" class="jm-btn-sm brand" style="text-decoration:none;">
+<i class="fa-solid fa-map-location-dot" aria-hidden="true"></i>
+<span id="lblGpsVerifyMap">Verify on Google Maps</span>
+</a>
+<button type="button" class="jm-btn-sm" data-action="capture-gps" id="btnGpsRecapture">
+<i class="fa-solid fa-rotate" aria-hidden="true"></i>
+<span id="lblGpsRecapture">Update GPS</span>
+</button>
+</div>
+<div id="gpsVerifyHint" style="font-size:0.67rem; color:var(--text-muted); font-weight:600; margin-top:5px;">
+Tap "Verify on Google Maps" to confirm your pin is at your exact delivery spot.
+</div>
+</div>
+</div>
 <div class="jm-alert danger" id="gpsGateStatusBanner">
 <i class="fa-solid fa-lock" id="gpsGateIcon" aria-hidden="true"></i>
-<span id="gpsGateStatusText">Complete required (*) address fields in Dharavi
-(400017), Sion (400022) or Matunga (400019) to unlock Payment.</span>
+<span id="gpsGateStatusText">Complete delivery address &amp; attach your Live GPS Location (Required) to unlock Payment.</span>
 </div>
 <!-- Step 3: Unlocked Immediately When Address Is Serviceable -->
 <div id="paymentAndConfirmSection" style="display:none; padding-top:10px; border-top:2px solid var(--success-border);">
@@ -1254,61 +1279,64 @@ PhonePe or Paytm
 <span id="btnUpiDirectText">Pay via UPI App (GPay / PhonePe)</span>
 </button>
 <div class="jm-utr-box" id="paymentConfirmationWrapper">
-<div id="upiProofModeHeader" style="font-size:0.74rem; font-weight:800; color:var(--brand-dark); margin-bottom:6px;">
-Choose Payment Verification Method (After UPI Payment):*
+<div id="upiProofModeHeader" style="font-size:0.76rem; font-weight:800; color:var(--brand-dark); margin-bottom:8px;">
+Step 7: Submit BOTH Payment Proof Details (Required):*
 </div>
-<div class="jm-pay-toggle-row" id="upiProofModeTabs" style="margin-bottom:8px;" role="group" aria-label="UPI Verification Method">
-<button type="button" class="jm-pay-btn active" id="upiProofTab_screenshot" style="min-height:38px; padding:7px 6px; font-size:0.72rem;" data-action="set-upi-proof" data-proof="screenshot">
-📸Payment Screenshot<br /><small>(Share on WhatsApp)</small>
-</button>
-<button type="button" class="jm-pay-btn upi" id="upiProofTab_utr" style="min-height:38px;padding:7px 6px; font-size:0.72rem;" data-action="set-upi-proof" data-proof="utr">
-🔢12-Digit UTR<br /><small>(Transaction Ref No.)</small>
-</button>
+<!-- Legacy toggle IDs preserved cleanly in DOM (both fields now mandatory & shown together) -->
+<div class="jm-pay-toggle-row" id="upiProofModeTabs" style="display:none;" role="group" aria-label="UPI Verification Method">
+<button type="button" class="jm-pay-btn active" id="upiProofTab_screenshot" data-action="set-upi-proof" data-proof="screenshot">Screenshot</button>
+<button type="button" class="jm-pay-btn upi" id="upiProofTab_utr" data-action="set-upi-proof" data-proof="utr">12-Digit UTR</button>
 </div>
-<!-- Option A: Payment Screenshot via WhatsApp -->
-<div id="upiScreenshotBox">
+<!-- Step 7A: Upload Payment Screenshot (Required) -->
+<div id="upiScreenshotBox" class="jm-proof-subcard">
+<div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
+<strong id="lblUpiSsStep" style="font-size:0.74rem; color:var(--brand-dark);">1. Upload Payment Screenshot*</strong>
+<span class="jm-tag red" id="upiSsStatusBadge">Required</span>
+</div>
 <label for="upiScreenshotInput" class="jm-btn-secondary" style="width:100%; margin-bottom:6px; border-style:dashed; cursor:pointer; font-size:0.76rem;">
-<i class="fa-solid fa-image" aria-hidden="true"></i>
-<span id="lblPickUpiScreenshot">Select UPI Payment Screenshot (Optional
-Now)</span>
+<i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i>
+<span id="lblPickUpiScreenshot">Upload Payment Screenshot (JPG / PNG — Required)</span>
 </label>
 <input type="file" id="upiScreenshotInput" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" style="display:none;" />
 <div class="jm-snap-preview-card" id="upiScreenshotPreviewWrap" style="margin-bottom:6px;">
 <div style="display:flex; align-items:center; gap:9px; min-width:0;">
-<img id="upiScreenshotPreviewImg" class="jm-snap-preview-img" style="width:48px;height:48px;" src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%221%22%20height%3D%221%22%2F%3E" alt="UPI payment screenshot preview" />
+<img id="upiScreenshotPreviewImg" class="jm-snap-preview-img" style="width:52px;height:52px;" src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%221%22%20height%3D%221%22%2F%3E" alt="UPI payment screenshot preview" />
 <div style="min-width:0;">
-<strong id="upiScreenshotReadyTxt" style="font-size:0.74rem; color:var(--brand-dark);display:block;">✅Screenshot ready to share</strong>
+<strong id="upiScreenshotReadyTxt" style="font-size:0.74rem; color:var(--success);display:block;">✅Payment Screenshot Uploaded</strong>
 <span id="upiScreenshotMetaTxt" style="font-size:0.66rem; color:var(--text-muted);display:block;"></span>
 </div>
 </div>
 <button type="button" class="jm-btn-sm danger" data-action="clear-upi-screenshot" aria-label="Remove screenshot">✕</button>
 </div>
-<div id="upiScreenshotHint" style="font-size:0.69rem; color:var(--info); font-weight:700; line-height:1.4;">
-📸Tap Confirm Order below, then share your UPI Payment Screenshot + Order
-ID on WhatsApp. Order stays <strong>PAYMENT VERIFICATION PENDING</strong> until
-Admin verifies payment.
+<div id="upiScreenshotHint" style="font-size:0.68rem; color:var(--text-muted); font-weight:600; line-height:1.4;">
+Accepted: JPG, JPEG, PNG, WEBP. Screenshot is required before confirming order.
 </div>
 </div>
-<!-- Option B: 12-Digit UTR / Transaction Reference Number -->
-<div id="upiUtrBox" style="display:none;">
+<!-- Step 7B: Enter 12-Digit UTR / Transaction ID (Required) -->
+<div id="upiUtrBox" class="jm-proof-subcard" style="display:block; margin-top:9px;">
 <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px; flex-wrap:wrap;">
-<label for="upiTxnId" id="lblUpiUtr" style="font-size:0.74rem; font-weight:800; color:var(--info); margin:0;">
-12-Digit UTR / Transaction Reference:*
+<label for="upiTxnId" id="lblUpiUtr" style="font-size:0.74rem; font-weight:800; color:var(--brand-dark); margin:0;">
+2. Enter 12-Digit UTR / Transaction ID*
 </label>
+<div style="display:inline-flex; align-items:center; gap:6px;">
+<span class="jm-tag red" id="upiUtrStatusBadge">Required</span>
 <button type="button" class="jm-btn-sm brand" data-action="paste-utr" style="background:#0284C7; border-color:#0284C7;">
 <i class="fa-solid fa-paste" aria-hidden="true"></i>
 <span id="btnPasteUtrText">Auto-Paste UTR</span>
 </button>
 </div>
-<input type="tel" id="upiTxnId" class="jm-input" inputmode="numeric" maxlength="12" placeholder="Enter or Paste 12-digit Bank UTR" autocomplete="off" />
-<div id="upiAutoPlaceHint" style="font-size:0.7rem; color:var(--info); font-weight:700; margin-top:5px;">
-✅Enter your 12-digit Bank UTR, double-check digits, then tap Confirm Order
-below.
+</div>
+<input type="tel" id="upiTxnId" class="jm-input" inputmode="numeric" maxlength="12" placeholder="Enter or Paste 12-digit Bank UTR / Transaction ID" autocomplete="off" />
+<div id="upiAutoPlaceHint" style="font-size:0.69rem; color:var(--info); font-weight:700; margin-top:5px;">
+Enter your real 12-digit UPI UTR / Transaction ID to unlock CONFIRM ORDER.
 </div>
 </div>
-<div id="upiVerificationNote" style="font-size:0.66rem; color:var(--danger); margin-top:6px;font-weight:700;">
-* Order Status stays "PAYMENT VERIFICATION PENDING" until Admin verifies
-credit in bank account. Never marked Paid or Confirmed automatically.
+<!-- Live Gate Status Before Confirm Order -->
+<div class="jm-alert warn" id="checkoutProofChecklistBox" style="margin-top:8px; margin-bottom:4px; font-size:0.72rem;" role="status" aria-live="polite">
+<span id="checkoutProofChecklistText">⚠️Upload Payment Screenshot and enter valid 12-digit UTR to unlock CONFIRM ORDER.</span>
+</div>
+<div id="upiVerificationNote" style="font-size:0.66rem; color:var(--danger); margin-top:4px;font-weight:700;">
+* Submitting Screenshot &amp; UTR does NOT auto-verify payment. Order remains <strong>PAYMENT_PENDING_VERIFICATION</strong> until Admin verifies bank credit.
 </div>
 </div>
 </div>
@@ -1694,6 +1722,63 @@ LOOKUP -->
 <button type="button" class="jm-close-btn" data-action="close-modal" data-modal="receiptModal" aria-label="Close receipt">&times;</button>
 </div>
 <div class="jm-sheet-body">
+<!-- STEP 9/10/11/12 Order Saved + 3-Status Independent Tracker -->
+<div class="jm-bill-flow-banner" id="receiptFlowStatusCard">
+<div class="jm-bill-flow-title" id="receiptSavedHeading">✅Order Saved Successfully!</div>
+<div class="jm-bill-status-pills" id="receiptThreeStatusesWrap"></div>
+</div>
+<!-- STEP 10: WhatsApp Bill Preview & Send/Share Action -->
+<div class="jm-wa-step-card" id="receiptWaStepCard">
+<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px; flex-wrap:wrap;">
+<strong id="lblRcptStep10Title" style="font-size:0.82rem; color:var(--brand-dark);">📲Step 10: Send / Share Bill on WhatsApp</strong>
+<button type="button" class="jm-btn-sm" id="btnToggleWaPreview" data-action="receipt-toggle-preview">
+<i class="fa-regular fa-eye" aria-hidden="true"></i>
+<span id="lblToggleWaPreview">Preview Message</span>
+</button>
+</div>
+<div id="receiptWaStepDesc" style="font-size:0.73rem; color:var(--text-muted); margin-bottom:8px; line-height:1.45;">
+Your order is already safely recorded in our system. Tap the green WhatsApp button below to open WhatsApp with your full bill &amp; GPS pin, then press <strong>Send ➤</strong>.
+</div>
+<pre class="jm-wa-preview-pre" id="receiptWaPreviewBox" style="display:none;"></pre>
+<div style="display:flex; flex-direction:column; gap:7px;">
+<a id="receiptDirectWaLink" href="#" target="_blank" rel="noopener noreferrer" class="jm-btn-wa" data-action="receipt-open-whatsapp">
+<i class="fa-brands fa-whatsapp" style="font-size:1.15rem;" aria-hidden="true"></i>
+<span id="btnRcptShareWa">SEND / SHARE BILL ON WHATSAPP</span>
+</a>
+<button type="button" id="receiptShareScreenshotBtn" class="jm-btn-upi" style="display:none; margin-top:0; background:#0369A1;" data-action="share-upi-screenshot">
+<i class="fa-solid fa-paperclip" aria-hidden="true"></i>
+<span id="btnRcptShareScreenshot">📸Share Payment Screenshot File via Share Sheet</span>
+</button>
+<div id="receiptWaUnavailableFallback" style="font-size:0.69rem; color:var(--text-muted); font-weight:600; text-align:center;">
+WhatsApp not opening? Copy bill text below &amp; send manually to +91 8169917375 (your order stays safely saved).
+</div>
+</div>
+</div>
+<!-- STEP 11: Explicit Customer Confirmation (Honest WhatsApp Sent Gate) -->
+<div class="jm-wa-confirm-card" id="receiptWaConfirmBox" style="display:none;">
+<strong id="lblRcptStep11Title" style="font-size:0.82rem; color:var(--warn-dark); display:block; margin-bottom:4px;">📩Step 11: Confirm WhatsApp Message Sent</strong>
+<p id="lblRcptStep11Desc" style="font-size:0.73rem; color:var(--brand-dark); line-height:1.45; margin-bottom:9px;">
+Opening WhatsApp alone does not send the message. Did you press <strong>Send ➤</strong> inside WhatsApp to send your Order Bill?
+</p>
+<div style="display:flex; flex-direction:column; gap:7px;">
+<button type="button" class="jm-btn-primary" id="btnConfirmWaSent" data-action="receipt-confirm-wa-sent" style="background:#15803D;">
+<i class="fa-solid fa-check-double" aria-hidden="true"></i>
+<span id="lblBtnConfirmWaSent">✅Yes, I Sent the Bill on WhatsApp — Activate Bill</span>
+</button>
+<button type="button" class="jm-btn-secondary" data-action="copy-wa-text" style="min-height:36px; padding:6px 10px; font-size:0.74rem;">
+<i class="fa-solid fa-copy" aria-hidden="true"></i>
+<span id="lblStep11CopyAlt">Copy Bill Text (If WhatsApp Unavailable)</span>
+</button>
+</div>
+</div>
+<!-- STEP 12 Gate: Locked Notice Until Bill Status == SHARED_BY_CUSTOMER -->
+<div class="jm-bill-locked-box" id="receiptBillLockedBox" style="display:none;">
+<i class="fa-solid fa-lock" style="font-size:1.3rem; color:var(--warn-dark); margin-bottom:5px;" aria-hidden="true"></i>
+<strong id="lblBillLockedTitle" style="display:block; font-size:0.82rem; color:var(--brand-dark);">🔒Digital Bill Activation Pending</strong>
+<span id="lblBillLockedDesc" style="display:block; font-size:0.72rem; color:var(--text-muted); margin-top:3px; line-height:1.45;">
+Complete Step 10 (Send Bill on WhatsApp) &amp; Step 11 (Confirm Sent) above to activate <strong>View / Download / Print Bill</strong>.
+</span>
+</div>
 <div id="digitalReceiptPrintArea" class="jm-receipt-box">
 <div class="jm-receipt-brand" id="receiptBrandName">Janta<span>Mart</span>.shop</div>
 <div class="jm-receipt-meta">
@@ -1710,6 +1795,7 @@ Dharavi, Sion &amp; Matunga</div>
 <div><strong id="lblRcptCust">Customer:</strong> <span id="receiptCustomerName"></span> (<span id="receiptCustomerPhone"></span>)</div>
 <div id="receiptGstinRow" style="display:none;"><strong>GSTIN:</strong> <span id="receiptCustomerGstin"></span></div>
 <div><strong id="lblRcptAddr">Address:</strong> <span id="receiptCustomerAddress"></span></div>
+<div id="receiptGpsRow" style="display:none;"><strong id="lblRcptGps">GPS Location:</strong> <a id="receiptGpsLink" href="#" target="_blank" rel="noopener noreferrer" style="color:var(--info); font-weight:700; text-decoration:underline;">Open Google Maps Pin</a></div>
 <div><strong id="lblRcptSlot">Delivery Slot:</strong> <span id="receiptDeliverySlot"></span></div>
 <div id="receiptSubPrefRow" style="display:none;"><strong id="lblRcptSubPref">If
 OOS:</strong> <span id="receiptSubPrefVal"></span></div>
@@ -1766,24 +1852,18 @@ Check apply. Return any non-fresh item at doorstep for instant COD deduction or 
 refund.
 </div>
 </div>
-<!-- Final-Step WhatsApp Sync / Fallback Alert -->
+<!-- Legacy Fallback Banner Preserved -->
 <div class="jm-alert warn" id="receiptWaFallbackBanner" style="display:none;">
 <i class="fa-brands fa-whatsapp" style="color:#16A34A; font-size:1.1rem;" aria-hidden="true"></i>
-<span id="receiptWaFallbackText">Final Step: Tap the green WhatsApp button below
-and press Send ➤ to confirm your order in chat, or copy the bill text.</span>
+<span id="receiptWaFallbackText">Final Step: Tap SEND / SHARE BILL ON WHATSAPP above and press Send ➤ in WhatsApp.</span>
 </div>
 <div style="display:flex; flex-direction:column; gap:8px;">
-<button type="button" id="receiptShareScreenshotBtn" class="jm-btn-upi" style="display:none; margin-top:0; background:#15803D;" data-action="share-upi-screenshot">
-<i class="fa-brands fa-whatsapp" style="font-size:1.1rem;" aria-hidden="true"></i>
-<span id="btnRcptShareScreenshot">📸Share UPI Payment Screenshot + Order
-Details on WhatsApp</span>
+<div class="jm-grid-3-actions" id="receiptBillActivatedActions">
+<button type="button" class="jm-btn-secondary" id="btnRcptDownloadAction" data-action="download-receipt">
+<i class="fa-solid fa-file-arrow-down" aria-hidden="true"></i>
+<span id="btnRcptDownload">Download Bill</span>
 </button>
-<a id="receiptDirectWaLink" href="#" target="_blank" rel="noopener noreferrer" class="jm-btn-wa">
-<i class="fa-brands fa-whatsapp" style="font-size:1.1rem;" aria-hidden="true"></i>
-<span id="btnRcptShareWa">Send / Share Bill on WhatsApp</span>
-</a>
-<div class="jm-grid-2-fields">
-<button type="button" class="jm-btn-secondary" data-action="print-receipt">
+<button type="button" class="jm-btn-secondary" id="btnRcptPrintAction" data-action="print-receipt">
 <i class="fa-solid fa-print" aria-hidden="true"></i>
 <span id="btnRcptPrint">Print Bill</span>
 </button>
@@ -2338,6 +2418,6 @@ Submit Request
 </div>
 </div>
 <!-- === END OF PART 9C — PASTE PART 9D DIRECTLY BELOW THIS LINE === -->
-<script defer src="/app.js?v=1133"></script>
+<script defer src="/app.js?v=114"></script>
 </body>
 </html>
