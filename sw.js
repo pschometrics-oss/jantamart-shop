@@ -1,6 +1,6 @@
-/* JantaMart.shop Service Worker — v110.0 Production (Split Assets + Zero-Stale API + Zero-PII Cache) */
-const JM_SW_CACHE = "jantamart-static-v110-0";
-const PRECACHE_URLS = ["/", "/index.html", "/app.css?v=110", "/app.js?v=110", "/manifest.json"];
+/* JantaMart.shop Service Worker — v111.0 Production (Split Assets + Zero-Stale API + Zero-PII Cache) */
+const JM_SW_CACHE = "jantamart-static-v111-0";
+const PRECACHE_URLS = ["/", "/index.html", "/app.css?v=111", "/app.js?v=111", "/manifest.json"];
 
 self.addEventListener("install", function (event) {
   event.waitUntil(

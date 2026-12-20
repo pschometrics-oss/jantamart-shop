@@ -15,8 +15,8 @@ When left blank, JantaMart runs seamlessly on the verified built-in catalog.
 ======================================================================
 == */
 JM.Config = {
-APP_VERSION: "2.10.0-v110-0-phase3",
-CACHE_VERSION: "jm_v2_10_110_0_3sheet",
+APP_VERSION: "2.11.0-v111-0-phase4",
+CACHE_VERSION: "jm_v2_11_111_0_3sheet",
 CACHE_TTL_MS: 2 * 60 * 1000,
 API_TIMEOUT_MS: 14000,
 ORDER_COOLDOWN_MS: 10000,
@@ -211,6 +211,7 @@ catalogPage: 1,
 catalogPageSize: 24,
 cartRestoredOnBoot: false,
 basketBuilder: { tier: 5, filterCat: "all", selectedIds: [] },
+orderChange: { orderId: "", reqType: "SLOT_CHANGE_REQUEST", submitting: false },
 sheetSynced: false,
 sheetSyncSource: "fallback",
 syncStatus: "idle",
@@ -1995,6 +1996,18 @@ if (cbBtn) cbBtn.textContent = this.tr("Build Basket", "बास्केट �
 if (bmTitle) bmTitle.textContent = this.tr("🧺Build Your Weekly Basket", "🧺अपनी साप्ताहिक बास्केट बनाएँ", "🧺तुमची साप्ताहिक बास्केट बनवा");
 if (bmIntro) bmIntro.textContent = this.tr("Choose your target basket size and pick fresh vegetables & fruits at live Sheet mandi rates.", "बास्केट का आकार चुनें और लाइव मंडी दरों पर अपनी पसंद की ताज़ी सब्ज़ियाँ व फल चुनें।", "बास्केटचा आकार निवडा आणि आजच्या लाईव्ह मंडई दरांत आवडीच्या ताज्या भाज्या व फळे निवडा.");
 if (JM.State.activeModalId === "basketBuilderModal" && JM.BasketBuilder) JM.BasketBuilder.renderModal();
+const refLbl = JM.Utils.el("lblRefreshOrderStatuses");
+const ocTitle = JM.Utils.el("orderChangeModalTitle");
+const ocSlotLbl = JM.Utils.el("lblOrderChangeNewSlot");
+const ocReasonLbl = JM.Utils.el("lblOrderChangeReason");
+const ocPol = JM.Utils.el("orderChangePolicyNote");
+const ocWa = JM.Utils.el("lblOrderChangeWaFallback");
+if (refLbl) refLbl.textContent = this.tr("Refresh", "रिफ्रेश", "रिफ्रेश");
+if (ocTitle) ocTitle.textContent = this.tr("⚡Cancel or Change Slot", "⚡ऑर्डर रद्द या स्लॉट बदलें", "⚡ऑर्डर रद्द किंवा स्लॉट बदला");
+if (ocSlotLbl) ocSlotLbl.textContent = this.tr("Select New Delivery Slot:*", "नया डिलीवरी स्लॉट चुनें:*", "नवीन डिलिव्हरी स्लॉट निवडा:*");
+if (ocReasonLbl) ocReasonLbl.textContent = this.tr("Reason / Note (Optional):", "कारण / टिप्पणी (वैकल्पिक):", "कारण / टीप (ऐच्छिक):");
+if (ocPol) ocPol.textContent = this.tr("ℹ️Available only before packing starts. Owner confirms your request promptly.", "ℹ️केवल पैकिंग शुरू होने से पहले उपलब्ध। हमारी टीम शीघ्र पुष्टि करेगी।", "ℹ️फक्त पॅकिंग सुरू होण्यापूर्वी उपलब्ध. आमची टीम लवकरच पुष्टी करेल.");
+if (ocWa) ocWa.textContent = this.tr("Or Message JantaMart on WhatsApp", "या WhatsApp पर JantaMart को संदेश भेजें", "किंवा WhatsApp वर JantaMart ला मेसेज करा");
 /* v2.1 Restored & Upgraded UI Localization Hooks */
 setTxt("secTitleRecentlyViewed", "secRecentlyViewed");
 setTxt("btnClearRecentlyViewed", "clear");
@@ -4225,7 +4238,7 @@ const slots = this.getConfiguredSlots();
 const morningOnlyInCart = (JM.Cart && JM.Cart.hasMorningOnlyLeafyItems)
 ? JM.Cart.hasMorningOnlyLeafyItems()
 : false;
-["deliverySlot", "snapDeliverySlot"].forEach(function (selectId) {
+["deliverySlot", "snapDeliverySlot", "orderChangeNewSlot"].forEach(function (selectId) {
 const sel = JM.Utils.el(selectId);
 if (!sel) return;
 const prevVal = sel.value;
@@ -12851,10 +12864,14 @@ JM.Utils.escapeAttr(ord.orderId) + '">' +
 JM.Utils.sanitizeText(JM.I18n.tr("View Bill", "बिल देखें", "पावती पहा")) +
 "</button>" +
 (canModify
-? '<a href="' + JM.Utils.escapeAttr(modUrl) + '" target="_blank" rel="noopener noreferrer" class="jm-btn-sm" style="text-decoration:none;">' +
+? ('<button type="button" class="jm-btn-sm" data-action="order-open-change" data-order-id="' + JM.Utils.escapeAttr(ord.orderId) + '">' +
+'<i class="fa-solid fa-sliders" aria-hidden="true"></i> ' +
+JM.Utils.sanitizeText(JM.I18n.tr("Cancel / Change Slot", "स्लॉट बदलें / रद्द", "स्लॉट बदला / रद्द")) +
+"</button>" +
+'<a href="' + JM.Utils.escapeAttr(modUrl) + '" target="_blank" rel="noopener noreferrer" class="jm-btn-sm" style="text-decoration:none;">' +
 '<i class="fa-brands fa-whatsapp" aria-hidden="true"></i> ' +
-JM.Utils.sanitizeText(JM.I18n.tr("Modify / Cancel", "बदलें / रद्द करें", "बदल / रद्द करा")) +
-"</a>"
+JM.Utils.sanitizeText(JM.I18n.tr("WhatsApp Help", "WhatsApp मदद", "WhatsApp मदत")) +
+"</a>")
 : "") +
 "</div>" +
 "</div>"
@@ -12863,6 +12880,97 @@ JM.Utils.sanitizeText(JM.I18n.tr("Modify / Cancel", "बदलें / रद्
 },
 /* Batch 1-Tap Re-Order With Legacy ID Protection & Transparent Daily Mandi Rate
 Comparison */
+openChangeModal: function (orderId) {
+const ord = (JM.State.orders || []).find(function (o) { return String(o.orderId) === String(orderId); });
+if (!ord) return;
+JM.State.orderChange = { orderId: ord.orderId, reqType: "SLOT_CHANGE_REQUEST", submitting: false };
+const idInp = JM.Utils.el("orderChangeOrderId");
+const sumTxt = JM.Utils.el("orderChangeSummaryText");
+const reasonInp = JM.Utils.el("orderChangeReasonInput");
+const waLink = JM.Utils.el("orderChangeWaFallbackLink");
+if (idInp) idInp.value = ord.orderId;
+if (sumTxt) {
+sumTxt.textContent = ord.orderId + " • ₹" + JM.Utils.roundRupee(ord.grandTotal) + " • " + (ord.slot || "");
+}
+if (reasonInp) reasonInp.value = "";
+if (waLink) {
+const msg = "Hello JantaMart, I want to cancel/change slot for Order " + ord.orderId + " (Current Slot: " + (ord.slot || "") + ").";
+waLink.href = "https://api.whatsapp.com/send?phone=" + encodeURIComponent(JM.Config.STORE.BUSINESS_PHONE) + "&text=" + encodeURIComponent(msg);
+}
+if (JM.Slots && JM.Slots.refreshSlotDropdowns) JM.Slots.refreshSlotDropdowns();
+this.setChangeType("SLOT_CHANGE_REQUEST");
+JM.UI.openModal("orderChangeModal", { returnTo: "orderHistoryModal" });
+},
+setChangeType: function (reqType) {
+const mode = reqType === "CANCEL_REQUEST" ? "CANCEL_REQUEST" : "SLOT_CHANGE_REQUEST";
+JM.State.orderChange.reqType = mode;
+const tSlot = JM.Utils.el("chgTabSlot");
+const tCan = JM.Utils.el("chgTabCancel");
+const sGrp = JM.Utils.el("orderChangeSlotGroup");
+const btn = JM.Utils.el("btnSubmitOrderChange");
+if (tSlot) tSlot.classList.toggle("active", mode === "SLOT_CHANGE_REQUEST");
+if (tCan) tCan.classList.toggle("active", mode === "CANCEL_REQUEST");
+if (sGrp) sGrp.style.display = mode === "SLOT_CHANGE_REQUEST" ? "block" : "none";
+if (btn) {
+btn.textContent = mode === "CANCEL_REQUEST"
+? JM.I18n.tr("Submit Cancellation Request", "रद्द करने का अनुरोध भेजें", "रद्द करण्याची विनंती पाठवा")
+: JM.I18n.tr("Submit Slot Change Request", "स्लॉट बदलाव अनुरोध भेजें", "स्लॉट बदलण्याची विनंती पाठवा");
+}
+},
+submitOrderChangeRequest: async function () {
+if (JM.State.orderChange.submitting) return;
+const orderId = JM.State.orderChange.orderId;
+const reqType = JM.State.orderChange.reqType;
+const ord = (JM.State.orders || []).find(function (o) { return String(o.orderId) === String(orderId); });
+if (!ord) return;
+const slotEl = JM.Utils.el("orderChangeNewSlot");
+const reasonEl = JM.Utils.el("orderChangeReasonInput");
+const requestedSlot = (reqType === "SLOT_CHANGE_REQUEST" && slotEl) ? String(slotEl.value || "").trim() : "";
+const reason = JM.Utils.cleanInput(reasonEl ? reasonEl.value : "", 160);
+const apiUrl = JM.Config.SHEETS.JSON_API_URL;
+if (!apiUrl || !navigator.onLine) {
+JM.Utils.showToast(JM.I18n.tr("Offline — tap WhatsApp button below to notify JantaMart.", "ऑफ़लाइन — नीचे WhatsApp बटन से सूचित करें।", "ऑफलाइन — खालील WhatsApp बटणावरून कळवा."), 4000);
+return;
+}
+const btn = JM.Utils.el("btnSubmitOrderChange");
+JM.State.orderChange.submitting = true;
+if (btn) btn.disabled = true;
+try {
+const res = await JM.Sync.fetchWithTimeout(
+apiUrl,
+{
+method: "POST",
+headers: { "Content-Type": "text/plain; charset=utf-8" },
+redirect: "follow",
+body: JSON.stringify({
+action: "request_order_change",
+orderId: ord.orderId,
+phone: String((ord.customer && ord.customer.phone) || "").replace(/\D/g, "").slice(-10),
+billToken: ord.billToken || "",
+requestType: reqType,
+requestedSlot: requestedSlot,
+reason: reason
+})
+},
+12000
+);
+const data = await res.json();
+if (data && data.ok) {
+ord.pendingChangeRequest = data.requestId || reqType;
+this.saveList();
+JM.UI.closeModal("orderChangeModal");
+this.renderHistoryModal();
+JM.Utils.showToast("✅ " + (data.message || JM.I18n.tr("Request submitted!", "अनुरोध दर्ज हो गया!", "विनंती यशस्वीरित्या नोंदवली!")), 4500);
+} else {
+JM.Utils.showToast("⚠️ " + ((data && data.message) || JM.I18n.tr("Could not process automatically — use WhatsApp button below.", "स्वतः प्रक्रिया नहीं हो सकी — नीचे WhatsApp बटन उपयोग करें।", "स्वयंचलित प्रक्रिया होऊ शकली नाही — खालील WhatsApp बटण वापरा.")), 4800);
+}
+} catch (e) {
+JM.Utils.showToast(JM.I18n.tr("Network error — use WhatsApp button below.", "नेटवर्क त्रुटि — नीचे WhatsApp बटन उपयोग करें।", "नेटवर्क अडचण — खालील WhatsApp बटण वापरा."), 4200);
+} finally {
+JM.State.orderChange.submitting = false;
+if (btn) btn.disabled = false;
+}
+},
 reorder: function (orderId) {
 const ord = (JM.State.orders || []).find(function (o) { return o.orderId === orderId; });
 if (!ord || !Array.isArray(ord.items)) return;
@@ -14608,6 +14716,19 @@ break;
 /* Orders & Receipt */
 case "order-reorder":
 JM.Orders.reorder(d.orderId);
+break;
+case "orders-refresh-status":
+JM.Utils.showToast(JM.I18n.tr("Refreshing live order statuses...", "लाइव ऑर्डर स्टेटस अपडेट हो रहा है...", "लाईव्ह ऑर्डर स्टेटस तपासत आहे..."));
+JM.Orders.refreshRecentStatuses();
+break;
+case "order-open-change":
+JM.Orders.openChangeModal(d.orderId);
+break;
+case "order-change-type":
+JM.Orders.setChangeType(d.ctype);
+break;
+case "order-submit-change":
+JM.Orders.submitOrderChangeRequest();
 break;
 case "order-view-bill": {
 const ord = (JM.State.orders || []).find(function (o) { return o.orderId === d.orderId; });

@@ -128,7 +128,7 @@ at deploy) -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&display=swap" />
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
 </noscript>
-<link rel="stylesheet" href="/app.css?v=110" />
+<link rel="stylesheet" href="/app.css?v=111" />
 </head>
 <!-- === END OF PART 9B — PASTE PART 9C DIRECTLY BELOW THIS LINE === -->
 <body>
@@ -1628,7 +1628,13 @@ LOOKUP -->
 <div class="jm-grab-handle" aria-hidden="true"></div>
 <div class="jm-sheet-head">
 <span class="jm-sheet-title" id="orderHistorySheetTitle">Your Orders</span>
+<div class="jm-sheet-head-actions">
+<button type="button" class="jm-btn-sm brand" id="btnRefreshOrderStatuses" data-action="orders-refresh-status">
+<i class="fa-solid fa-rotate" aria-hidden="true"></i>
+<span id="lblRefreshOrderStatuses">Refresh</span>
+</button>
 <button type="button" class="jm-close-btn" data-action="close-modal" data-modal="orderHistoryModal" aria-label="Close orders">&times;</button>
+</div>
 </div>
 <div class="jm-sheet-body">
 <!-- Cross-Browser Order Lookup -->
@@ -2148,7 +2154,58 @@ Add Custom Basket to Cart
 </div>
 </div>
 </div>
+<!--
+======================================================================
+-->
+<!-- MODAL 12 (PHASE 4): PRE-PACKING ORDER CANCEL / SLOT-CHANGE REQUEST -->
+<!--
+======================================================================
+-->
+<div class="jm-modal" id="orderChangeModal" role="dialog" aria-modal="true" aria-labelledby="orderChangeModalTitle">
+<div class="jm-sheet">
+<div class="jm-grab-handle" aria-hidden="true"></div>
+<div class="jm-sheet-head">
+<span class="jm-sheet-title" id="orderChangeModalTitle">⚡Cancel or Change Slot</span>
+<button type="button" class="jm-close-btn" data-action="close-modal" data-modal="orderChangeModal" aria-label="Close order change">&times;</button>
+</div>
+<div class="jm-sheet-body">
+<div class="jm-alert info" id="orderChangeSummaryBox" style="margin-bottom:10px;">
+<i class="fa-solid fa-receipt" aria-hidden="true"></i>
+<span id="orderChangeSummaryText">Order ID</span>
+</div>
+<input type="hidden" id="orderChangeOrderId" value="" />
+<div class="jm-pay-toggle-row" role="group" aria-label="Change type">
+<button type="button" class="jm-pay-btn active" id="chgTabSlot" data-action="order-change-type" data-ctype="SLOT_CHANGE_REQUEST">
+🕒Change Delivery Slot<br /><small>(Before Packing)</small>
+</button>
+<button type="button" class="jm-pay-btn" id="chgTabCancel" data-action="order-change-type" data-ctype="CANCEL_REQUEST">
+❌Request Cancel<br /><small>(Before Packing)</small>
+</button>
+</div>
+<div class="jm-form-group" id="orderChangeSlotGroup">
+<label for="orderChangeNewSlot" id="lblOrderChangeNewSlot">Select New Delivery Slot:*</label>
+<select id="orderChangeNewSlot" class="jm-select"></select>
+</div>
+<div class="jm-form-group">
+<label for="orderChangeReasonInput" id="lblOrderChangeReason">Reason / Note (Optional):</label>
+<textarea id="orderChangeReasonInput" class="jm-textarea" rows="2" maxlength="160" placeholder="e.g. Will not be home in morning, please shift to evening slot..."></textarea>
+</div>
+<div class="jm-alert warn" id="orderChangePolicyNote" style="margin-bottom:0;">
+ℹ️Available only before packing starts. Owner confirms your request promptly.
+</div>
+</div>
+<div class="jm-sheet-foot" style="display:flex; flex-direction:column; gap:7px;">
+<button type="button" class="jm-btn-primary" id="btnSubmitOrderChange" data-action="order-submit-change">
+Submit Request
+</button>
+<a id="orderChangeWaFallbackLink" href="#" target="_blank" rel="noopener noreferrer" class="jm-btn-secondary" style="width:100%; min-height:38px; padding:7px 12px; font-size:0.76rem;">
+<i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
+<span id="lblOrderChangeWaFallback">Or Message JantaMart on WhatsApp</span>
+</a>
+</div>
+</div>
+</div>
 <!-- === END OF PART 9C — PASTE PART 9D DIRECTLY BELOW THIS LINE === -->
-<script defer src="/app.js?v=110"></script>
+<script defer src="/app.js?v=111"></script>
 </body>
 </html>
