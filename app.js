@@ -15,8 +15,8 @@ When left blank, JantaMart runs seamlessly on the verified built-in catalog.
 ======================================================================
 == */
 JM.Config = {
-APP_VERSION: "2.11.0-v111-0-phase4",
-CACHE_VERSION: "jm_v2_11_111_0_3sheet",
+APP_VERSION: "2.13.0-v113-0-pwa",
+CACHE_VERSION: "jm_v2_13_113_0_3sheet",
 CACHE_TTL_MS: 2 * 60 * 1000,
 API_TIMEOUT_MS: 14000,
 ORDER_COOLDOWN_MS: 10000,
@@ -67,6 +67,7 @@ recommendations: ""
 /* Dynamic Store Operations (Overridable via Google Sheet Settings Tab) */
 STORE: {
 SITE_URL: "https://jantamart.shop",
+PWA_INSTALL_URL: "https://jantamart.shop/?install=1",
 BUSINESS_PHONE: "918169917375",
 DISPLAY_PHONE: "+91 8169917375",
 SUPPORT_EMAIL: "", /* Controlled via Sheet 1 Settings */
@@ -206,6 +207,7 @@ categories: [],
 coupons: {},
 customSlots: [],
 recommendationsMap: {},
+lastMinuteAddonIds: [],
 combosBom: [],
 catalogPage: 1,
 catalogPageSize: 24,
@@ -284,7 +286,10 @@ bulkCollapsed: false,
 newListType: "Daily"
 },
 pwa: {
-deferredPrompt: null
+deferredPrompt: null,
+waitingWorker: null,
+backExitArmedAt: 0,
+shortcutHandled: false
 },
 recentlyViewed: [],
 attribution: { ref: "", src: "" },
@@ -2008,6 +2013,26 @@ if (ocSlotLbl) ocSlotLbl.textContent = this.tr("Select New Delivery Slot:*", "�
 if (ocReasonLbl) ocReasonLbl.textContent = this.tr("Reason / Note (Optional):", "कारण / टिप्पणी (वैकल्पिक):", "कारण / टीप (ऐच्छिक):");
 if (ocPol) ocPol.textContent = this.tr("ℹ️Available only before packing starts. Owner confirms your request promptly.", "ℹ️केवल पैकिंग शुरू होने से पहले उपलब्ध। हमारी टीम शीघ्र पुष्टि करेगी।", "ℹ️फक्त पॅकिंग सुरू होण्यापूर्वी उपलब्ध. आमची टीम लवकरच पुष्टी करेल.");
 if (ocWa) ocWa.textContent = this.tr("Or Message JantaMart on WhatsApp", "या WhatsApp पर JantaMart को संदेश भेजें", "किंवा WhatsApp वर JantaMart ला मेसेज करा");
+const uBarTxt = JM.Utils.el("pwaUpdateBarText");
+const uBarBtn = JM.Utils.el("btnPwaApplyUpdate");
+const gTitle = JM.Utils.el("pwaGuideModalTitle");
+const gOpenC = JM.Utils.el("lblPwaGuideOpenChrome");
+const gDirBtn = JM.Utils.el("lblPwaGuideDirectBtn");
+const gShareWa = JM.Utils.el("lblPwaGuideShareWa");
+const gCopyL = JM.Utils.el("lblPwaGuideCopyLink");
+const qaTitle = JM.Utils.el("lblQuickAcctTitle");
+const qaSub = JM.Utils.el("lblQuickAcctSub");
+const qaBtn = JM.Utils.el("lblBtnQuickAcctSave");
+if (uBarTxt) uBarTxt.textContent = this.tr("✨New JantaMart App update is ready!", "✨JantaMart ऐप का नया अपडेट तैयार है!", "✨JantaMart अ‍ॅपचे नवीन अपडेट तयार आहे!");
+if (uBarBtn) uBarBtn.textContent = this.tr("Update Now", "अपडेट करें", "आत्ता अपडेट करा");
+if (gTitle) gTitle.textContent = this.tr("📲Install JantaMart Mobile App", "📲JantaMart मोबाइल ऐप इंस्टॉल करें", "📲JantaMart मोबाईल अ‍ॅप इंस्टॉल करा");
+if (gOpenC) gOpenC.textContent = this.tr("Open in Google Chrome & Install", "Google Chrome में खोलें और इंस्टॉल करें", "Google Chrome मध्ये उघडा आणि इंस्टॉल करा");
+if (gDirBtn) gDirBtn.textContent = this.tr("Install JantaMart App Now", "JantaMart ऐप अभी इंस्टॉल करें", "JantaMart अ‍ॅप आत्ता इंस्टॉल करा");
+if (gShareWa) gShareWa.textContent = this.tr("Share App Install Link on WhatsApp", "WhatsApp पर ऐप इंस्टॉल लिंक शेयर करें", "WhatsApp वर अ‍ॅप इंस्टॉल लिंक शेअर करा");
+if (gCopyL) gCopyL.textContent = this.tr("Copy App Install Link (jantamart.shop/?install=1)", "ऐप इंस्टॉल लिंक कॉपी करें (jantamart.shop/?install=1)", "अ‍ॅप इंस्टॉल लिंक कॉपी करा (jantamart.shop/?install=1)");
+if (qaTitle) qaTitle.textContent = this.tr("👤Quick Customer Registration / Sign-In", "👤त्वरित ग्राहक रजिस्ट्रेशन / साइन-इन", "👤झटपट ग्राहक नोंदणी / साईन-इन");
+if (qaSub) qaSub.textContent = this.tr("Save Name, 10-digit WhatsApp & Area once for instant 1-tap checkout & order tracking (₹0, No password needed).", "तेज़ 1-टैप चेकआउट और ऑर्डर ट्रैकिंग हेतु नाम, WhatsApp नंबर व इलाका एक बार सेव करें (बिना पासवर्ड)।", "जलद 1-टॅप चेकआउट व ऑर्डर ट्रॅकिंगसाठी नाव, WhatsApp नंबर व परिसर एकदा सेव्ह करा (पासवर्डची गरज नाही).");
+if (qaBtn) qaBtn.textContent = this.tr("Save / Sign In", "सेव / साइन-इन", "सेव्ह / साईन-इन");
 /* v2.1 Restored & Upgraded UI Localization Hooks */
 setTxt("secTitleRecentlyViewed", "secRecentlyViewed");
 setTxt("btnClearRecentlyViewed", "clear");
@@ -2184,7 +2209,19 @@ t.bg1 + '"/><stop offset="100%" stop-color="' + t.bg2 + '"/></linearGradient></d
 '</svg>';
 return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
 },
+normalizeDirectImageUrl: function (rawUrl) {
+const s = String(rawUrl || "").trim();
+if (!s) return "";
+if (/drive\.google\.com/i.test(s)) {
+const m1 = s.match(/\/d\/([a-zA-Z0-9_-]+)/);
+const m2 = s.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+const fid = (m1 && m1[1]) || (m2 && m2[1]) || "";
+if (fid) return "https://lh3.googleusercontent.com/d/" + fid + "=w600";
+}
+return s;
+},
 optimizeImageUrl: function (url, sizeHint) {
+url = this.normalizeDirectImageUrl(url);
 if (!url || !/^https?:\/\//i.test(url)) return url;
 if (/images\.unsplash\.com/i.test(url)) {
 const width = sizeHint === "thumb" ? 140 : (sizeHint === "pdp" ? 640 : 420);
@@ -2281,14 +2318,17 @@ WHL-POT-5K — Indore Potato 5kg Family Pack */
 },
 getConfiguredRawImageUrl: function (prod) {
 if (!prod) return "";
-const sheetDirect = String(prod.image_url || "").trim();
+const sheetDirect = this.normalizeDirectImageUrl(prod.image_url || "");
 if (sheetDirect && sheetDirect.indexOf("/assets/products/") === 0) return sheetDirect;
 if (this.USE_LOCAL_WEBP_ASSETS && prod.sku_code) {
 return this.LOCAL_ASSET_BASE +
 encodeURIComponent(String(prod.sku_code).trim()) + ".webp";
 }
-const direct = prod.img || sheetDirect ||
-this.VERIFIED_PRODUCT_IMAGES[Number(prod.id)] || "";
+if (prod._sheetImageManaged) {
+return sheetDirect || this.normalizeDirectImageUrl(prod.img || "");
+}
+const direct = this.normalizeDirectImageUrl(prod.img || sheetDirect ||
+this.VERIFIED_PRODUCT_IMAGES[Number(prod.id)] || "");
 if (direct) return String(direct).trim();
 return "";
 },
@@ -4530,6 +4570,7 @@ handled.products = true;
 if (Array.isArray(jsonData.combos_bom)) { this.applyCombosBomRows(jsonData.combos_bom); handled.combos_bom = true; }
 if (Array.isArray(jsonData.variants)) { this.applyVariantsRows(jsonData.variants); handled.variants = true; }
 if (Array.isArray(jsonData.recommendations)) { this.applyRecommendationsRows(jsonData.recommendations); handled.recommendations = true; }
+if (Array.isArray(jsonData.last_minute_addons)) { this.applyLastMinuteAddonsRows(jsonData.last_minute_addons); handled.last_minute_addons = true; }
 JM.State.sheetSyncSource = "apps_script_json";
 }
 return handled;
@@ -4694,7 +4735,7 @@ store.UPI_ENABLED = /^(yes|true|1|on)$/i.test(val);
 } else if (key === "upi_id") {
 store.UPI_ID = val;
 } else if (key === "upi_qr_url") {
-store.UPI_QR_URL = (val && JM.Media.isValidImageUrl(val)) ? val : "";
+const normQr = JM.Media.normalizeDirectImageUrl(val); store.UPI_QR_URL = (normQr && JM.Media.isValidImageUrl(normQr)) ? normQr : "";
 } else if (key === "upi_direct_intent_enabled") {
 store.UPI_DIRECT_INTENT_ENABLED = !/^(no|false|0|off)$/i.test(val);
 } else if (key === "upi_verification_mode") {
@@ -4737,7 +4778,7 @@ JM.Media.USE_LOCAL_WEBP_ASSETS = /^(yes|true|1|on)$/i.test(val);
 store.GBP_URL = val ? JM.Utils.sanitizeUrl(val) : "";
 } else if (key === "hero_img_1" || key === "hero_img_2" || key === "hero_img_3") {
 const hIdx = Number(key.slice(-1)) - 1;
-store.HERO_IMAGES[hIdx] = (val && JM.Media.isValidImageUrl(val)) ? val : "";
+const normHero = JM.Media.normalizeDirectImageUrl(val); store.HERO_IMAGES[hIdx] = (normHero && JM.Media.isValidImageUrl(normHero)) ? normHero : "";
 } else if (key === "today_special_ids") {
 store.TODAY_SPECIAL_IDS = val ? val.split(/[,;|\s]+/).map(function (x) { return Number(x.trim()); }).filter(function (n) { return Number.isFinite(n) && n > 0; }) : [];
 } else if (key === "seasonal_pick_ids") {
@@ -5018,9 +5059,11 @@ const costVerified = !/^(no|false|0)$/i.test(costFlagRaw);
 const compIds = r.component_ids
 ? String(r.component_ids).split(/[,;|]/).map(function (x) { return Number(x.trim()); }).filter(function (n) { return n > 0; })
 : (existing && existing.componentIds ? existing.componentIds : undefined);
-const imgRaw = r.img || r.image_url || "";
-const validImg = JM.Media.isValidImageUrl(imgRaw) ? imgRaw : (existing ?
-existing.img : "");
+const hasSheetImgKey = Object.prototype.hasOwnProperty.call(r, "image_url") || Object.prototype.hasOwnProperty.call(r, "img") || Boolean(isAuthoritativeMaster);
+const imgRaw = JM.Media.normalizeDirectImageUrl(r.image_url !== undefined ? r.image_url : (r.img || ""));
+const validImg = imgRaw
+? (JM.Media.isValidImageUrl(imgRaw) ? imgRaw : "")
+: (hasSheetImgKey ? "" : (existing ? existing.img : ""));
 const merged = Object.assign({}, existing || {}, {
 id: id,
 sku_code: r.sku_code || (existing ? existing.sku_code : ("SKU-" + id)),
@@ -5078,6 +5121,8 @@ Number(r.display_order) : (existing ? existing.display_order : 100),
 iconEmoji: r.icon_emoji || r.iconemoji || (existing ? existing.iconEmoji : ""),
 keywords: r.keywords || (existing ? existing.keywords : ""),
 img: validImg,
+image_url: validImg,
+_sheetImageManaged: Boolean(hasSheetImgKey),
 comboDesc: r.combo_desc || r.combodesc || (existing ? existing.comboDesc : ""),
 comboDesc_hi: r.combo_desc_hi || (existing ? existing.comboDesc_hi : ""),
 comboDesc_mr: r.combo_desc_mr || (existing ? existing.comboDesc_mr : ""),
@@ -5140,6 +5185,16 @@ const targets = String(r.recommended_ids || r.target_ids || "")
 .filter(function (n) { return n > 0; });
 if (targets.length) JM.State.recommendationsMap[pid] = targets;
 });
+},
+applyLastMinuteAddonsRows: function (rows) {
+const ids = [];
+(rows || []).forEach(function (r) {
+const st = String(r.status || "SHOW").trim().toUpperCase();
+if (st === "HIDE" || st === "INACTIVE" || st === "NO") return;
+const pid = Number(r.product_id || r.id);
+if (Number.isFinite(pid) && pid > 0 && ids.indexOf(pid) < 0) ids.push(pid);
+});
+if (ids.length) JM.State.lastMinuteAddonIds = ids;
 }
 };
 /* === END OF PART 9E — PASTE PART 9F DIRECTLY BELOW THIS LINE === */
@@ -7120,7 +7175,7 @@ p.id + '">+ ' + JM.Utils.sanitizeText(JM.I18n.t("addBtn")) + "</button>" +
 }).join("");
 };
 const fbt = JM.Recommendations.getRecommendedProducts({}, 6);
-const tadkaIds = [7, 8, 9, 10, 25, 26, 27];
+const tadkaIds = (Array.isArray(JM.State.lastMinuteAddonIds) && JM.State.lastMinuteAddonIds.length) ? JM.State.lastMinuteAddonIds : [7, 8, 9, 10, 25, 26, 27];
 const tadka = tadkaIds
 .map(function (id) { return JM.Catalog.getAnyProductById(id); })
 .filter(function (p) { return p && !inCart[p.id] &&
@@ -13410,16 +13465,24 @@ if (inp) inp.value = "";
 global.open(url, "_blank", "noopener,noreferrer");
 },
 shareStoreApp: function () {
+const installUrl = JM.Config.STORE.PWA_INSTALL_URL || (JM.Config.STORE.SITE_URL + "/?install=1");
+const shareText = JM.I18n.tr(
+"🌿 Install the JantaMart.shop Mobile App for morning fresh vegetables, fruits & Smart Magic List (Dharavi, Sion & Matunga): " + installUrl,
+"🌿 ताज़ी सब्ज़ियाँ, फल और स्मार्ट मैजिक लिस्ट के लिए JantaMart.shop मोबाइल ऐप इंस्टॉल करें (धारावी, सायन व माटुंगा): " + installUrl,
+"🌿 ताज्या भाज्या, फळे आणि स्मार्ट मॅजिक लिस्टसाठी JantaMart.shop मोबाईल अ‍ॅप इंस्टॉल करा (धारावी, सायन व माटुंगा): " + installUrl
+);
 const shareData = {
-title: "JantaMart.shop — Local Fresh Vegetables & Fruits",
-text: "Order fresh morning vegetables, fruits & combos directly from local vendors in Dharavi, Sion & Matunga with Smart Magic List!",
-url: JM.Config.STORE.SITE_URL
+title: "JantaMart.shop Mobile App",
+text: shareText,
+url: installUrl
 };
 if (navigator.share) {
-navigator.share(shareData).catch(function () {});
+navigator.share(shareData).catch(function () {
+const waFallback = "https://api.whatsapp.com/send?text=" + encodeURIComponent(shareText);
+global.open(waFallback, "_blank", "noopener,noreferrer");
+});
 } else {
-const wa = "https://api.whatsapp.com/send?text=" +
-encodeURIComponent(shareData.text + " " + shareData.url);
+const wa = "https://api.whatsapp.com/send?text=" + encodeURIComponent(shareText);
 global.open(wa, "_blank", "noopener,noreferrer");
 }
 }
@@ -13435,8 +13498,88 @@ JM.Profile = {
 openModal: function () {
 this.resetDrawers();
 JM.Address.renderAll();
+this.syncQuickAccountUI();
+if (JM.PWA && JM.PWA.syncInstalledStatusUI) JM.PWA.syncInstalledStatusUI();
 JM.UI.setActiveBottomNav("profile");
 JM.UI.openModal("profileModal");
+},
+syncQuickAccountUI: function () {
+const pref = JM.Address.getPreferredAddress();
+const nm = JM.Utils.el("quickAcctName");
+const ph = JM.Utils.el("quickAcctPhone");
+const pin = JM.Utils.el("quickAcctPin");
+const badge = JM.Utils.el("profAcctStatusBadge");
+if (pref) {
+if (nm && !nm.value) nm.value = pref.name || "";
+if (ph && !ph.value) ph.value = pref.phone || "";
+if (pin && pref.pincode) pin.value = pref.pincode;
+if (badge) {
+badge.textContent = JM.I18n.tr("Signed In ✓", "लॉगिन ✓", "नोंदणी ✓");
+badge.className = "jm-tag green";
+}
+} else if (badge) {
+badge.textContent = JM.I18n.tr("Guest", "गेस्ट", "अतिथी");
+badge.className = "jm-tag amber";
+}
+},
+saveQuickAccount: function () {
+const nmEl = JM.Utils.el("quickAcctName");
+const phEl = JM.Utils.el("quickAcctPhone");
+const pinEl = JM.Utils.el("quickAcctPin");
+const name = JM.Utils.cleanInput(nmEl ? nmEl.value : "", 70);
+const phone = String(phEl ? phEl.value : "").replace(/\D/g, "").slice(-10);
+const pincode = String(pinEl ? pinEl.value : "400017").replace(/\D/g, "").slice(0, 6);
+if (!name || name.length < 2) {
+JM.Utils.showToast(JM.I18n.tr("Please enter your full name.", "कृपया अपना पूरा नाम लिखें।", "कृपया तुमचे पूर्ण नाव टाका."));
+if (nmEl) nmEl.focus();
+return;
+}
+if (!/^[6-9]\d{9}$/.test(phone)) {
+JM.Utils.showToast(JM.I18n.tr("Enter a valid 10-digit WhatsApp mobile number.", "मान्य 10-अंकीय WhatsApp नंबर दर्ज करें।", "वैध 10-अंकी WhatsApp मोबाईल नंबर टाका."));
+if (phEl) phEl.focus();
+return;
+}
+const areaObj = JM.Config.SERVICEABLE_PINCODES[pincode] || { area: "Dharavi" };
+JM.State.activePincode = pincode;
+JM.Utils.storageSet(JM.Config.STORAGE_KEYS.PINCODE, pincode);
+const pref = JM.Address.getPreferredAddress();
+if (pref) {
+pref.name = name;
+pref.phone = phone;
+pref.pincode = pincode;
+pref.locality = areaObj.area || pref.locality || "Dharavi";
+} else {
+const newId = "addr_" + Date.now();
+JM.State.savedAddresses.push({
+id: newId,
+type: "Home",
+name: name,
+shopName: "",
+gstin: "",
+phone: phone,
+locality: areaObj.area || "Dharavi",
+pincode: pincode,
+house: "",
+building: "",
+landmark: "",
+city: "Mumbai",
+state: "Maharashtra",
+gps: null,
+isDefault: true
+});
+JM.State.selectedAddressId = newId;
+}
+JM.Address.saveList();
+JM.Address.renderAll();
+JM.Address.syncContactAndAreaUI();
+const lookupPhone = JM.Utils.el("lookupOrderPhoneInput");
+if (lookupPhone && !lookupPhone.value) lookupPhone.value = phone;
+this.syncQuickAccountUI();
+JM.Utils.showToast(JM.I18n.tr(
+"✅Welcome " + name + "! Profile saved on this device.",
+"✅स्वागत है " + name + "! प्रोफ़ाइल सेव हो गई।",
+"✅स्वागत आहे " + name + "! तुमची प्रोफाईल या फोनवर सेव्ह झाली."
+));
 },
 resetDrawers: function () {
 ["profAddressDrawer", "profSuggestDrawer",
@@ -13538,6 +13681,7 @@ RESILIENCE
 == */
 JM.PWA = {
 _bound: false,
+_reloadingForUpdate: false,
 isStandaloneInstalled: function () {
 try {
 return Boolean(
@@ -13548,12 +13692,106 @@ global.navigator.standalone === true
 return false;
 }
 },
+hideSplash: function () {
+const sp = JM.Utils.el("jmAppSplash");
+if (!sp || sp.classList.contains("is-hidden")) return;
+sp.classList.add("is-hidden");
+setTimeout(function () {
+if (sp && sp.parentNode) sp.style.display = "none";
+}, 380);
+},
+syncInstalledStatusUI: function () {
+const installed = this.isStandaloneInstalled();
+const btn = JM.Utils.el("pwaInstallBtn");
+const banner = JM.Utils.el("pwaBannerStrip");
+const profBadge = JM.Utils.el("profInstallAppBadge");
+const profTitle = JM.Utils.el("profInstallAppTitle");
+const profSub = JM.Utils.el("profInstallAppSub");
+const alreadyBox = JM.Utils.el("pwaGuideAlreadyInstalledBox");
+const directBtn = JM.Utils.el("btnPwaGuideDirectInstall");
+const inAppBox = JM.Utils.el("pwaGuideInAppBox");
+if (installed) {
+if (btn) btn.style.display = "none";
+if (banner) banner.classList.remove("show");
+if (profBadge) {
+profBadge.textContent = JM.I18n.tr("Installed ✓", "इंस्टॉल ✓", "इंस्टॉल ✓");
+profBadge.className = "jm-tag green";
+}
+if (profTitle) profTitle.textContent = JM.I18n.tr("JantaMart Mobile App Active", "JantaMart ऐप सक्रिय है", "JantaMart अ‍ॅप इंस्टॉल आहे");
+if (profSub) profSub.textContent = JM.I18n.tr("Running in standalone app mode • Share with neighbours", "स्टैंडअलोन ऐप मोड में चालू • पड़ोसियों को शेयर करें", "अ‍ॅप मोडमध्ये सुरू • शेजाऱ्यांना शेअर करा");
+if (alreadyBox) alreadyBox.style.display = "flex";
+if (directBtn) directBtn.style.display = "none";
+if (inAppBox) inAppBox.style.display = "none";
+} else {
+if (alreadyBox) alreadyBox.style.display = "none";
+const hasPrompt = Boolean(JM.State.pwa.deferredPrompt && typeof JM.State.pwa.deferredPrompt.prompt === "function");
+if (directBtn) directBtn.style.display = hasPrompt ? "inline-flex" : "none";
+if (inAppBox) inAppBox.style.display = JM.Utils.isInAppBrowser() ? "flex" : "none";
+}
+},
+openInstallGuide: function () {
+this.syncInstalledStatusUI();
+JM.UI.openModal("pwaInstallGuideModal");
+},
+handleAppLaunchParams: function () {
+if (JM.State.pwa.shortcutHandled) return;
+JM.State.pwa.shortcutHandled = true;
+try {
+const params = new URLSearchParams(global.location.search || "");
+const wantInstall = params.get("install");
+const openTab = String(params.get("open") || "").trim().toLowerCase();
+if (wantInstall === "1" || wantInstall === "true") {
+if (!this.isStandaloneInstalled()) {
+setTimeout(function () { JM.PWA.openInstallGuide(); }, 420);
+}
+params.delete("install");
+}
+if (openTab === "magic" && JM.MagicList) {
+setTimeout(function () { JM.MagicList.openModal(); }, 250);
+params.delete("open");
+} else if (openTab === "orders" && JM.Orders) {
+setTimeout(function () { JM.Orders.openHistoryModal(); }, 250);
+params.delete("open");
+} else if (openTab === "cart") {
+setTimeout(function () {
+JM.Cart.updateUI();
+JM.UI.setActiveBottomNav("cart");
+JM.UI.openModal("cartModal");
+}, 250);
+params.delete("open");
+}
+if (global.history && global.history.replaceState && (wantInstall || openTab)) {
+const qs = params.toString();
+const cleanUrl = global.location.pathname + (qs ? ("?" + qs) : "") + (global.location.hash || "");
+global.history.replaceState(global.history.state || {}, document.title, cleanUrl);
+}
+} catch (e) {}
+},
+showUpdateBar: function (worker) {
+JM.State.pwa.waitingWorker = worker || null;
+const bar = JM.Utils.el("pwaUpdateBar");
+if (bar) bar.classList.add("show");
+},
+applyUpdate: function () {
+const w = JM.State.pwa.waitingWorker;
+const bar = JM.Utils.el("pwaUpdateBar");
+if (bar) bar.classList.remove("show");
+if (w && typeof w.postMessage === "function") {
+try {
+w.postMessage({ type: "SKIP_WAITING" });
+return;
+} catch (e) {}
+}
+global.location.reload();
+},
 init: function () {
 if (this._bound) return;
 this._bound = true;
 const self = this;
-/* 1. Detect WhatsApp / Instagram In-App WebView (Never show inside installed PWA)
-*/
+/* Smoothly hide Splash Screen after initial paint */
+setTimeout(function () { self.hideSplash(); }, 340);
+this.syncInstalledStatusUI();
+/* 1. Detect WhatsApp / Instagram In-App WebView (Never show inside installed PWA) */
 if (!this.isStandaloneInstalled() && JM.Utils.isInAppBrowser()) {
 const strip = JM.Utils.el("inAppBrowserStrip");
 if (strip) strip.classList.add("show");
@@ -13575,51 +13813,65 @@ if (self.isStandaloneInstalled()) return;
 JM.State.pwa.deferredPrompt = evt;
 const btn = JM.Utils.el("pwaInstallBtn");
 if (btn) btn.style.display = "inline-flex";
-const dismissed =
-JM.Utils.sessionGet(JM.Config.STORAGE_KEYS.PWA_DISMISSED, false);
+const dismissed = JM.Utils.sessionGet(JM.Config.STORAGE_KEYS.PWA_DISMISSED, false);
 const banner = JM.Utils.el("pwaBannerStrip");
 if (banner && !dismissed) banner.classList.add("show");
+self.syncInstalledStatusUI();
 JM.UI.syncFixedHeaderHeight();
 });
 global.addEventListener("appinstalled", function () {
 JM.State.pwa.deferredPrompt = null;
-const btn = JM.Utils.el("pwaInstallBtn");
-const banner = JM.Utils.el("pwaBannerStrip");
-if (btn) btn.style.display = "none";
-if (banner) banner.classList.remove("show");
+self.syncInstalledStatusUI();
+JM.UI.closeModal("pwaInstallGuideModal");
 JM.UI.syncFixedHeaderHeight();
-JM.Utils.showToast(JM.I18n.tr("🎉JantaMart App installed on your Home Screen!",
-"🎉JantaMart ऐप होम स्क्रीन पर इंस्टॉल हो गया!", "🎉JantaMart अ‍ॅप होम स्क्रीनवर इंस्टॉल झाले!"));
+JM.Utils.showToast(JM.I18n.tr(
+"🎉JantaMart App installed on your Home Screen!",
+"🎉JantaMart ऐप होम स्क्रीन पर इंस्टॉल हो गया!",
+"🎉JantaMart अ‍ॅप होम स्क्रीनवर इंस्टॉल झाले!"
+));
 });
 /* 3. Online / Offline Recovery */
 global.addEventListener("online", function () {
-JM.Utils.showToast(JM.I18n.tr("🌐Back online — syncing fresh catalog & pending orders...",
-"🌐इंटरनेट चालू — ताज़ा कैटलॉग सिंक हो रहा है...", "🌐इंटरनेट सुरू झाले — ताजे दर सिंक होत आहेत..."));
+JM.Utils.showToast(JM.I18n.tr(
+"🌐Back online — syncing fresh catalog & pending orders...",
+"🌐इंटरनेट चालू — ताज़ा कैटलॉग सिंक हो रहा है...",
+"🌐इंटरनेट सुरू झाले — ताजे दर सिंक होत आहेत..."
+));
 JM.Orders.flushPendingQueue();
 JM.Sync.syncAll(false);
 });
 global.addEventListener("offline", function () {
-JM.Utils.showToast(JM.I18n.tr("📡You are offline. Cached catalog remains available.", "📡 आप ऑफ़लाइन हैं। सेव कैटलॉग उपलब्ध रहेगा।", "📡तुम्ही ऑफलाइन आहात. सेव्ह कॅटलॉग सुरू राहील."), 3400);
+JM.Utils.showToast(JM.I18n.tr(
+"📡You are offline. Cached catalog remains available.",
+"📡आप ऑफ़लाइन हैं। सेव कैटलॉग उपलब्ध रहेगा।",
+"📡तुम्ही ऑफलाइन आहात. सेव्ह कॅटलॉग सुरू राहील."
+), 3400);
 });
-/* 4. Register Service Worker + New Version Update Detection */
+/* 4. Handle ?install=1 and Home Screen Shortcut Deep Links */
+this.handleAppLaunchParams();
+/* 5. Register Service Worker + Controlled 1-Tap App Update Flow */
 this.registerServiceWorker();
 },
 registerServiceWorker: function () {
 if (!("serviceWorker" in navigator)) return;
-const isHttp = global.location.protocol === "https:" || global.location.hostname ===
-"localhost" || global.location.hostname === "127.0.0.1";
+const isHttp = global.location.protocol === "https:" || global.location.hostname === "localhost" || global.location.hostname === "127.0.0.1";
 if (!isHttp) return;
+const self = this;
+navigator.serviceWorker.addEventListener("controllerchange", function () {
+if (self._reloadingForUpdate) return;
+self._reloadingForUpdate = true;
+global.location.reload();
+});
 navigator.serviceWorker.register("/sw.js").then(function (reg) {
+if (reg.waiting && navigator.serviceWorker.controller) {
+self.showUpdateBar(reg.waiting);
+}
 reg.addEventListener("updatefound", function () {
 const newWorker = reg.installing;
 if (!newWorker) return;
 newWorker.addEventListener("statechange", function () {
 if (newWorker.state === "installed" && navigator.serviceWorker.controller) {
-JM.Utils.showToast(JM.I18n.tr(
-"✨New JantaMart update ready — reload page for latest features!",
-"✨JantaMart का नया अपडेट तैयार है — कृपया पेज रीलोड करें!",
-"✨JantaMart चे नवीन अपडेट तयार आहे — कृपया पेज रिफ्रेश करा!"
-), 5500);
+self.showUpdateBar(newWorker);
 }
 });
 });
@@ -13631,19 +13883,24 @@ if (banner) banner.classList.remove("show");
 JM.Utils.sessionSet(JM.Config.STORAGE_KEYS.PWA_DISMISSED, true);
 JM.UI.syncFixedHeaderHeight();
 },
-triggerInstall: function () {
+triggerInstall: function (directOnly) {
 const promptEvt = JM.State.pwa.deferredPrompt;
 if (promptEvt && typeof promptEvt.prompt === "function") {
 promptEvt.prompt();
 promptEvt.userChoice.then(function () {
 JM.State.pwa.deferredPrompt = null;
+JM.PWA.syncInstalledStatusUI();
 }).catch(function () {});
+return;
+}
+if (!directOnly) {
+this.openInstallGuide();
 return;
 }
 const isIos = /iPhone|iPad|iPod/i.test(navigator.userAgent || "");
 JM.Utils.showToast(isIos
 ? JM.I18n.tr("📲On iPhone: Tap Share (⬆️) → Add to Home Screen.", "📲iPhone पर: Share (⬆️) → Add to Home Screen दबाएँ।", "📲iPhone वर: Share (⬆️) → Add to Home Screen निवडा.")
-: JM.I18n.tr("📲In Chrome: Tap menu (⋮) → Add to Home screen / Install App.", "📲Chrome में: मेनू (⋮) → Add to Home screen दबाएँ।", "📲Chrome मध्ये: मेनू (⋮) → Add to Home screen निवडा."),
+: JM.I18n.tr("📲In Chrome: Tap menu (⋮) → Install App / Add to Home screen.", "📲Chrome में: मेनू (⋮) → Install App दबाएँ।", "📲Chrome मध्ये: मेनू (⋮) → Install App / Add to Home screen निवडा."),
 4400
 );
 }
@@ -14142,7 +14399,14 @@ document.body.classList.remove("jm-kbd-open");
 }
 }, 140);
 });
-/* 11. Android / Browser Back-Button Modal Dismissal */
+/* 11. Android / Browser 4-Level Smart Back-Button Navigation */
+if (JM.PWA && JM.PWA.isStandaloneInstalled && JM.PWA.isStandaloneInstalled()) {
+try {
+if (global.history && global.history.pushState) {
+global.history.pushState({ jmAppRoot: true }, "", global.location.href);
+}
+} catch (e) {}
+}
 global.addEventListener("popstate", function () {
 if (JM.State._ignoreNextPopstate) {
 JM.State._ignoreNextPopstate = false;
@@ -14151,8 +14415,38 @@ return;
 if (JM.State.activeModalId) {
 JM.State.modalHistoryPushed = false;
 JM.UI.closeModal(JM.State.activeModalId, false, true);
+return;
+}
+if (JM.State.isSearchOpen) {
+JM.Search.closeSearchView();
+try { global.history.pushState({ jmAppRoot: true }, "", global.location.href); } catch (e) {}
+return;
+}
+if (JM.State.wishlistOnly || (JM.State.superCat && JM.State.superCat !== "all")) {
+JM.UI.switchSuperCat("all");
+try { global.history.pushState({ jmAppRoot: true }, "", global.location.href); } catch (e) {}
+return;
+}
+if (JM.PWA && JM.PWA.isStandaloneInstalled && JM.PWA.isStandaloneInstalled()) {
+const nowTs = Date.now();
+if (nowTs - (JM.State.pwa.backExitArmedAt || 0) > 2200) {
+JM.State.pwa.backExitArmedAt = nowTs;
+JM.Utils.showToast(JM.I18n.tr(
+"Press Back again to exit JantaMart",
+"बाहर निकलने के लिए फिर से Back दबाएँ",
+"अ‍ॅप बंद करण्यासाठी पुन्हा Back दाबा"
+), 2000);
+try { global.history.pushState({ jmAppRoot: true }, "", global.location.href); } catch (e) {}
+}
 }
 });
+const quickAcctForm = JM.Utils.el("profQuickAcctForm");
+if (quickAcctForm) {
+quickAcctForm.addEventListener("submit", function (evt) {
+evt.preventDefault();
+JM.Profile.saveQuickAccount();
+});
+}
 },
 handleAction: function (action, el) {
 const d = el.dataset || {};
@@ -14277,8 +14571,21 @@ JM.UI.closeModal(d.modal || JM.State.activeModalId);
 break;
 /* PWA & Browser Strips */
 case "pwa-install":
-JM.PWA.triggerInstall();
+JM.PWA.triggerInstall(false);
 break;
+case "pwa-install-direct":
+JM.PWA.triggerInstall(true);
+break;
+case "pwa-apply-update":
+JM.PWA.applyUpdate();
+break;
+case "copy-install-url": {
+const iUrl = JM.Config.STORE.PWA_INSTALL_URL || (JM.Config.STORE.SITE_URL + "/?install=1");
+JM.Utils.copyToClipboard(iUrl).then(function () {
+JM.Utils.showToast(JM.I18n.tr("App install link copied! Share on WhatsApp.", "ऐप इंस्टॉल लिंक कॉपी हुई! WhatsApp पर शेयर करें।", "अ‍ॅप इंस्टॉल लिंक कॉपी झाली! WhatsApp वर शेअर करा."));
+});
+break;
+}
 case "pwa-dismiss":
 JM.PWA.dismissBanner();
 break;
@@ -15684,6 +15991,25 @@ piiSplit108.businessOrder.mobileNumber && !piiSplit108.businessOrder.fullDeliver
 assert("89. v108: Business Order Payload Strictly Free of Customer Name/Phone/Address", zeroPiiInBiz108, "Zero PII leak in Layer 1 payload");
 const verOk108 = /^2\.(?:[89]|1[0-9])\.[0-9]+-v1(?:0[89]|1[0-9])/.test(JM.Config.APP_VERSION);
 assert("90. v108: Master 3-Sheet Release Version Active", verOk108,
+JM.Config.APP_VERSION);
+/* v113 Phase 3 Professional PWA & Quick Registration Regression Tests (91-96) */
+assert("91. v113 PWA: Dedicated Install Guide Modal & ?install=1 URL Wired",
+Boolean(JM.Utils.el("pwaInstallGuideModal") && typeof JM.PWA.openInstallGuide === "function" && JM.Config.STORE.PWA_INSTALL_URL.indexOf("?install=1") > 0),
+JM.Config.STORE.PWA_INSTALL_URL);
+assert("92. v113 PWA: Branded Splash Screen & 1-Tap Update Bar Present",
+Boolean(JM.Utils.el("jmAppSplash") && JM.Utils.el("pwaUpdateBar") && typeof JM.PWA.applyUpdate === "function"),
+"Splash + SKIP_WAITING update flow wired");
+assert("93. v113 PWA: WhatsApp Share Sends Dedicated Install Link",
+JM.WhatsApp.shareStoreApp.toString().indexOf("PWA_INSTALL_URL") >= 0,
+"shareStoreApp uses ?install=1");
+assert("94. v113 PWA: Quick Customer Registration / Local Sign-In Wired",
+Boolean(JM.Utils.el("profQuickAcctForm") && typeof JM.Profile.saveQuickAccount === "function"),
+"₹0 frictionless local registration ready");
+assert("95. v113 PWA: Home Screen Shortcut Deep-Link Handler Active",
+typeof JM.PWA.handleAppLaunchParams === "function",
+"?open=magic|orders|cart + ?install=1");
+assert("96. v113 PWA: App Version Matches v113.0",
+JM.Config.APP_VERSION === "2.13.0-v113-0-pwa",
 JM.Config.APP_VERSION);
 if (global.console && global.console.table) global.console.table(checks);
 return checks;

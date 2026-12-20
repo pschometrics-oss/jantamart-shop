@@ -31,7 +31,7 @@
       ]
     },
     {
-      "source": "/(index\\.html|sw\\.js|manifest\\.json)",
+      "source": "/(index\\.html|offline\\.html|sw\\.js|manifest\\.json)",
       "headers": [
         {
           "key": "Cache-Control",

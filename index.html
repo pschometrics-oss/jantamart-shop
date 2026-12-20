@@ -128,10 +128,24 @@ at deploy) -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&display=swap" />
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
 </noscript>
-<link rel="stylesheet" href="/app.css?v=111" />
+<link rel="stylesheet" href="/app.css?v=113" />
 </head>
 <!-- === END OF PART 9B — PASTE PART 9C DIRECTLY BELOW THIS LINE === -->
 <body>
+<!-- Branded PWA Launch Splash Screen (Auto-hides cleanly on boot) -->
+<div class="jm-app-splash" id="jmAppSplash" aria-hidden="true">
+<div class="jm-splash-card">
+<div class="jm-splash-mark">🌿</div>
+<div class="jm-splash-brand">Janta<span>Mart</span></div>
+<div class="jm-splash-sub">Fresh Local Vegetables &amp; Fruits</div>
+<div class="jm-splash-bar"><span></span></div>
+</div>
+</div>
+<!-- 1-Tap PWA New Version Update Bar (Shown only when new SW version is waiting) -->
+<div class="jm-update-bar" id="pwaUpdateBar" role="status" aria-live="polite">
+<span id="pwaUpdateBarText">✨New JantaMart App update is ready!</span>
+<button type="button" class="jm-update-btn" id="btnPwaApplyUpdate" data-action="pwa-apply-update">Update Now</button>
+</div>
 <!--
 ======================================================================
 -->
@@ -1851,6 +1865,40 @@ LOGOUT -->
 <span id="profEditBtnText">Edit</span>
 </button>
 </div>
+<!-- Quick Customer Registration / Fast Local Sign-In (₹0 Frictionless Account) -->
+<div class="jm-prof-card jm-quick-acct-card" id="profQuickAcctCard">
+<div class="jm-quick-acct-head">
+<div>
+<strong id="lblQuickAcctTitle" style="font-size:0.84rem; color:var(--brand-dark); display:block;">👤Quick Customer Registration / Sign-In</strong>
+<span id="lblQuickAcctSub" style="font-size:0.7rem; color:var(--text-muted); font-weight:600;">Save Name, 10-digit WhatsApp &amp; Area once for instant 1-tap checkout &amp; order tracking (₹0, No password needed).</span>
+</div>
+<span class="jm-tag green" id="profAcctStatusBadge">Guest</span>
+</div>
+<form id="profQuickAcctForm" class="jm-quick-acct-form" novalidate>
+<div class="jm-grid-2-fields" style="margin-bottom:7px;">
+<div>
+<label for="quickAcctName" class="sr-only">Full Name</label>
+<input type="text" id="quickAcctName" class="jm-input" maxlength="70" autocomplete="name" placeholder="Full Name*" style="padding:7px 9px; font-size:0.78rem;" />
+</div>
+<div>
+<label for="quickAcctPhone" class="sr-only">10-digit Mobile</label>
+<input type="tel" id="quickAcctPhone" class="jm-input" inputmode="numeric" maxlength="10" autocomplete="tel-national" placeholder="10-digit WhatsApp*" style="padding:7px 9px; font-size:0.78rem;" />
+</div>
+</div>
+<div style="display:flex; gap:7px; align-items:center;">
+<label for="quickAcctPin" class="sr-only">Delivery Area</label>
+<select id="quickAcctPin" class="jm-select" style="padding:7px 9px; font-size:0.78rem; flex:1;">
+<option value="400017">Dharavi (400017)</option>
+<option value="400022">Sion (400022)</option>
+<option value="400019">Matunga (400019)</option>
+</select>
+<button type="submit" class="jm-btn-sm brand" id="btnQuickAcctSave" style="min-height:36px; padding:6px 14px;">
+<i class="fa-solid fa-user-check" aria-hidden="true"></i>
+<span id="lblBtnQuickAcctSave">Save / Sign In</span>
+</button>
+</div>
+</form>
+</div>
 <div class="jm-prof-quick">
 <button type="button" class="jm-prof-quick-btn" data-action="prof-open-orders">
 <i class="fa-solid fa-bag-shopping" aria-hidden="true"></i>
@@ -1875,7 +1923,7 @@ LOGOUT -->
 your Home Screen</span>
 </div>
 </div>
-<span class="jm-tag green">PWA</span>
+<span class="jm-tag green" id="profInstallAppBadge">PWA</span>
 </button>
 </div>
 <div class="jm-prof-sec-title" id="profSecYourInfo">Your Information</div>
@@ -2205,7 +2253,73 @@ Submit Request
 </div>
 </div>
 </div>
+<!--
+======================================================================
+-->
+<!-- MODAL 13 (PHASE 3 PWA): APP INSTALL & WHATSAPP SHARE GUIDE MODAL -->
+<!--
+======================================================================
+-->
+<div class="jm-modal" id="pwaInstallGuideModal" role="dialog" aria-modal="true" aria-labelledby="pwaGuideModalTitle">
+<div class="jm-sheet">
+<div class="jm-grab-handle" aria-hidden="true"></div>
+<div class="jm-sheet-head">
+<span class="jm-sheet-title" id="pwaGuideModalTitle">📲Install JantaMart Mobile App</span>
+<button type="button" class="jm-close-btn" data-action="close-modal" data-modal="pwaInstallGuideModal" aria-label="Close install guide">&times;</button>
+</div>
+<div class="jm-sheet-body">
+<div class="jm-pwa-hero-box">
+<img src="/assets/icon-192.png" alt="JantaMart App Icon" class="jm-pwa-hero-icon" />
+<div>
+<strong id="pwaGuideHeroTitle" style="font-size:0.95rem; color:var(--brand-dark); display:block;">JantaMart.shop App</strong>
+<span id="pwaGuideHeroSub" style="font-size:0.74rem; color:var(--text-muted); font-weight:600; display:block; margin-top:2px;">Fresh Vegetables, Fruits &amp; Magic List — Lightweight, ₹0, Instant Home Screen App.</span>
+</div>
+</div>
+<div class="jm-alert warn" id="pwaGuideInAppBox" style="display:none; flex-direction:column; gap:8px;">
+<div id="pwaGuideInAppText">🌐<strong>Opened inside WhatsApp?</strong> Tap the button below to open in Google Chrome so Android can install the app on your Home Screen.</div>
+<button type="button" class="jm-btn-primary" style="background:#15803D;" data-action="open-in-chrome">
+<i class="fa-brands fa-chrome" aria-hidden="true"></i>
+<span id="lblPwaGuideOpenChrome">Open in Google Chrome &amp; Install</span>
+</button>
+</div>
+<div class="jm-alert success" id="pwaGuideAlreadyInstalledBox" style="display:none;">
+<i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+<span id="pwaGuideAlreadyInstalledText">✅JantaMart App is already installed on your phone!</span>
+</div>
+<button type="button" class="jm-btn-primary" id="btnPwaGuideDirectInstall" data-action="pwa-install-direct" style="margin-bottom:10px; display:none;">
+<i class="fa-solid fa-download" aria-hidden="true"></i>
+<span id="lblPwaGuideDirectBtn">Install JantaMart App Now</span>
+</button>
+<div class="jm-pwa-steps-card" id="pwaGuideAndroidSteps">
+<div class="jm-pwa-steps-title" id="lblPwaAndroidTitle">📱Android Chrome — 3 Simple Steps:</div>
+<ol class="jm-pwa-steps-list" id="pwaGuideAndroidList">
+<li>Open <strong>jantamart.shop</strong> in <strong>Google Chrome</strong>.</li>
+<li>Tap the <strong>⋮ (3 dots menu)</strong> at top-right of Chrome.</li>
+<li>Tap <strong>"Install app"</strong> or <strong>"Add to Home screen"</strong> → Tap <strong>Install</strong>.</li>
+</ol>
+</div>
+<div class="jm-pwa-steps-card" id="pwaGuideIosSteps">
+<div class="jm-pwa-steps-title" id="lblPwaIosTitle">🍎iPhone (Safari) — 3 Simple Steps:</div>
+<ol class="jm-pwa-steps-list" id="pwaGuideIosList">
+<li>Open <strong>jantamart.shop</strong> in <strong>Safari</strong> browser.</li>
+<li>Tap the <strong>Share (⬆️)</strong> icon at the bottom bar.</li>
+<li>Scroll down and tap <strong>"Add to Home Screen"</strong> → Tap <strong>Add</strong>.</li>
+</ol>
+</div>
+</div>
+<div class="jm-sheet-foot" style="display:flex; flex-direction:column; gap:7px;">
+<button type="button" class="jm-btn-wa" data-action="share-app">
+<i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
+<span id="lblPwaGuideShareWa">Share App Install Link on WhatsApp</span>
+</button>
+<button type="button" class="jm-btn-secondary" data-action="copy-install-url" style="width:100%; min-height:38px; padding:7px 12px; font-size:0.76rem;">
+<i class="fa-solid fa-link" aria-hidden="true"></i>
+<span id="lblPwaGuideCopyLink">Copy App Install Link (jantamart.shop/?install=1)</span>
+</button>
+</div>
+</div>
+</div>
 <!-- === END OF PART 9C — PASTE PART 9D DIRECTLY BELOW THIS LINE === -->
-<script defer src="/app.js?v=111"></script>
+<script defer src="/app.js?v=113"></script>
 </body>
 </html>

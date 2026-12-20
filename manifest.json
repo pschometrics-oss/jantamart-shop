@@ -1,14 +1,20 @@
 {
+  "id": "/?src=pwa",
   "name": "JantaMart.shop — Fresh Vegetables & Fruits",
   "short_name": "JantaMart",
   "description": "Local fresh vegetables, vegetable combos, fresh fruits & B2B bulk supply in Dharavi (400017), Sion (400022) & Matunga (400019), Mumbai.",
   "start_url": "/?src=pwa",
   "scope": "/",
   "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
   "orientation": "portrait",
   "background_color": "#FAF8F5",
   "theme_color": "#143B2B",
   "lang": "en-IN",
+  "prefer_related_applications": false,
   "categories": [
     "shopping",
     "food",
@@ -38,6 +44,63 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Smart Magic List",
+      "short_name": "Magic List",
+      "description": "Speak or paste vegetables in Marathi, Hindi or English",
+      "url": "/?open=magic&src=pwa_shortcut",
+      "icons": [
+        {
+          "src": "/assets/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Your Orders",
+      "short_name": "Orders",
+      "description": "Track live order status, bills and 1-tap re-order",
+      "url": "/?open=orders&src=pwa_shortcut",
+      "icons": [
+        {
+          "src": "/assets/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "View Cart",
+      "short_name": "Cart",
+      "description": "Review basket and checkout",
+      "url": "/?open=cart&src=pwa_shortcut",
+      "icons": [
+        {
+          "src": "/assets/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/assets/screenshot-mobile-1.png",
+      "sizes": "540x960",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Fresh Morning Vegetables, Fruits & Combos"
+    },
+    {
+      "src": "/assets/screenshot-mobile-2.png",
+      "sizes": "540x960",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Smart Magic List, Voice Shopping & UPI Checkout"
     }
   ]
 }
