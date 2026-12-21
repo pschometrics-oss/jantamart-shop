@@ -4349,7 +4349,7 @@ color: var(--brand-primary);
   position: fixed;
   left: 50%;
   transform: translateX(-50%);
-  bottom: calc(var(--bottom-nav-h, 62px) + 12px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(var(--bottom-nav-height, 60px) + 12px + env(safe-area-inset-bottom, 0px));
   z-index: 1200;
   width: min(94vw, 440px);
   background: #143B2B;
@@ -4564,4 +4564,15 @@ color: var(--brand-primary);
   cursor: not-allowed;
   border-color: #CBD5E1;
   color: #94A3B8;
+}
+/* ======================================================================
+   v116.0 PHASE 1: PAID-BUT-SAVE-FAILED RECOVERY CARD
+   ====================================================================== */
+.jm-save-recovery-card {
+  background: #FEF2F2;
+  border: 1.5px solid #EF4444;
+  border-radius: 13px;
+  padding: 11px 12px;
+  margin: 0 14px 10px 14px;
+  flex-shrink: 0;
 }

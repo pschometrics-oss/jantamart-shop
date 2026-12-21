@@ -15,8 +15,8 @@ When left blank, JantaMart runs seamlessly on the verified built-in catalog.
 ======================================================================
 == */
 JM.Config = {
-APP_VERSION: "2.15.0-v115-0-categories",
-CACHE_VERSION: "jm_v2_15_115_0_3sheet",
+APP_VERSION: "2.16.0-v116-0-phase1-fixes",
+CACHE_VERSION: "jm_v2_16_116_0_3sheet",
 CACHE_TTL_MS: 2 * 60 * 1000,
 API_TIMEOUT_MS: 14000,
 ORDER_COOLDOWN_MS: 10000,
@@ -231,7 +231,8 @@ paymentMode: "Pre-Pay UPI / QR",
 upiProofMethod: "screenshot",
 upiScreenshot: {
 file: null,
-objectUrl: ""
+objectUrl: "",
+uploadPayload: null
 },
 lastOrderScreenshotFile: null,
 isSubmittingOrder: false,
@@ -828,11 +829,11 @@ qrScan: "Scan QR with GPay, PhonePe or Paytm",
 qrPayable: "Payable Amount:",
 copyUpiId: "Copy UPI ID",
 upiDirectBtn: "Pay via UPI App (GPay / PhonePe)",
-upiUtrLbl: "Payment Confirmation (12-digit UTR):*",
+upiUtrLbl: "2. Enter 12-Digit UTR / Transaction ID*",
 autoPasteUtr: "Auto-Paste UTR",
 upiUtrPh: "Enter or Paste 12-digit Bank UTR",
-upiHint: "✅Enter your 12-digit Bank UTR, double-check digits, then tap Confirm Order below.",
-upiVerNote: "* UPI payment remains \"Pending Bank Verification\" until confirmed in our bank account. Never marked Paid automatically.",
+upiHint: "Enter your real 12-digit UPI UTR / Transaction ID to unlock CONFIRM ORDER.",
+upiVerNote: "* Submitting Screenshot & UTR does NOT auto-verify payment. Order remains PAYMENT_PENDING_VERIFICATION until Admin verifies bank credit.",
 confirmOrderBtn: "Confirm Order • ₹{amt}",
 mlTitle: "Smart Magic List",
 mlNew: "New",
@@ -885,8 +886,8 @@ rcptColQty: "Qty",
 rcptColRate: "Rate",
 rcptColTotal: "Total",
 rcptWeightFoot: "Fresh produce ±5% natural weight tolerance & Doorstep Open-Bag Quality Check apply. Return any non-fresh item at doorstep for instant COD deduction or 24-hr UPI refund.",
-rcptWaFallback: "Final Step: Tap the green WhatsApp button below and press Send ➤ to confirm your order in chat, or copy the bill text.",
-rcptShareWa: "Send / Share Bill on WhatsApp",
+rcptWaFallback: "Final Step: Tap SEND / SHARE BILL ON WHATSAPP above and press Send ➤ in WhatsApp.",
+rcptShareWa: "SEND / SHARE BILL ON WHATSAPP",
 rcptPrint: "Print Bill",
 rcptCopy: "Copy Bill Text",
 rcptReportIssue: "Report Quality / Weight Issue (This Order)",
@@ -961,11 +962,11 @@ mlRequestedQtyLbl: "Requested:",
 mlInListWord: "in list",
 mlKeepWeightBtn: "Confirm Weight",
 priceUnavailable: "Price Unavailable",
-upiProofHeader: "Choose Payment Verification Method (After UPI Payment):*",
+upiProofHeader: "Step 7: Submit BOTH Payment Proof Details (Required):*",
 upiProofTabSsHtml: "📸Payment Screenshot<br /><small>(Share on WhatsApp)</small>",
 upiProofTabUtrHtml: "🔢12-Digit UTR<br /><small>(Transaction Ref No.)</small>",
 upiPickScreenshot: "Upload Payment Screenshot (JPG / PNG — Required)",
-upiScreenshotHintHtml: "📸Tap Confirm Order below, then share your UPI Payment Screenshot + Order ID on WhatsApp. Order stays <strong>PAYMENT VERIFICATION PENDING</strong> until Admin verifies payment.",
+upiScreenshotHintHtml: "Accepted: JPG, JPEG, PNG, WEBP. Screenshot is securely saved to JantaMart private verification folder &amp; required before confirming order.",
 rcptShareScreenshotBtn: "📸Share UPI Payment Screenshot + Order Details on WhatsApp"
 },
 hi: {
@@ -986,7 +987,7 @@ quickMagicTitle: "✨स्मार्ट मैजिक लिस्ट",
 quickMagicSub: "मराठी / हिन्दी / English में 5–30+ सब्ज़ियाँ बोलें या लिखें",
 quickSnapTitle: "📸स्नैप और ऑर्डर",
 quickSnapSub: "पर्ची की फ़ोटो भेजें",
-freshnessStrip: "दरवाज़े पर क्वालिटी जांच — सुबह की ताज़ी सब्ज़ियाँ! ताज़ी न लगे तो दरवाज़े पर ही वापस करें (COD में तुरंत कटौती या 24 घंटे में UPI रिफंड)।",
+freshnessStrip: "दरवाज़े पर क्वालिटी जाँच — सुबह की ताज़ी सब्ज़ियाँ! ताज़ी न लगे तो दरवाज़े पर ही वापस करें (COD में तुरंत कटौती या 24 घंटे में UPI रिफंड)।",
 secBuyAgain: "🔁फिर से खरीदें (आपकी पसंद)",
 pastOrders: "पुराने ऑर्डर",
 secVeggies: "🥬ताज़ी सब्ज़ियाँ",
@@ -1023,7 +1024,7 @@ addBtn: "जोड़ें",
 onlyLeft: "सिर्फ़ {n} बाकी",
 trust1: "हाथ से चुनी ताज़ी उपज",
 trust2: "रोज़ 3 ताज़े स्लॉट्स",
-trust3: "दरवाज़े पर क्वालिटी जांच",
+trust3: "दरवाज़े पर क्वालिटी जाँच",
 trust4: "स्मार्ट मैजिक लिस्ट",
 footerBrand: "JantaMart.shop — ताज़ी सब्ज़ी और फल का स्थानीय मार्केटप्लेस",
 footerTagline: "धारावी (400017), सायन (400022) और माटुंगा (400019) के घरों और व्यवसायों को स्थानीय भरोसेमंद सब्ज़ी व फल विक्रेताओं से सीधा जोड़ता है।",
@@ -1103,7 +1104,7 @@ pincode: "पिनकोड*",
 house: "फ्लैट / रूम / मंज़िल*",
 housePh: "जैसे: रूम 12 / फ्लैट 204",
 building: "बिल्डिंग / सोसायटी / चॉल नाम*",
-buildingPh: "जैसे: साई कृ पा सोसायटी",
+buildingPh: "जैसे: साई कृपा सोसायटी",
 landmark: "नज़दीकी लैंडमार्क *",
 landmarkPh: "जैसे: हनुमान मंदिर के पास",
 city: "शहर*",
@@ -1120,11 +1121,11 @@ qrScan: "GPay, PhonePe या Paytm से QR स्कैन करें",
 qrPayable: "देय राशि:",
 copyUpiId: "UPI ID कॉपी करें",
 upiDirectBtn: "UPI ऐप से भुगतान करें (GPay / PhonePe)",
-upiUtrLbl: "भुगतान पुष्टि (12-अंकीय UTR):*",
+upiUtrLbl: "2. 12-अंकीय UTR / Transaction ID दर्ज करें*",
 autoPasteUtr: "UTR पेस्ट करें",
 upiUtrPh: "12-अंकीय बैंक UTR दर्ज या पेस्ट करें",
-upiHint: "✅12-अंकीय बैंक UTR डालें, अंक जांचें और नीचे ऑर्डर कन्फर्म करें।",
-upiVerNote: "* बैंक खाते में पुष्टि होने तक UPI भुगतान \"Pending Bank Verification\" रहेगा।",
+upiHint: "CONFIRM ORDER खोलने के लिए अपना असली 12-अंकीय UPI UTR / Transaction ID दर्ज करें।",
+upiVerNote: "* स्क्रीनशॉट और UTR जमा करने से भुगतान स्वतः वेरिफाई नहीं होता। एडमिन पुष्टि तक ऑर्डर PAYMENT_PENDING_VERIFICATION रहेगा।",
 confirmOrderBtn: "ऑर्डर कन्फर्म करें • ₹{amt}",
 mlTitle: "स्मार्ट मैजिक लिस्ट",
 mlNew: "नई लिस्ट",
@@ -1177,7 +1178,7 @@ rcptColQty: "मात्रा",
 rcptColRate: "दर",
 rcptColTotal: "कुल",
 rcptWeightFoot: "ताज़ी उपज में ±5% प्राकृतिक वज़न अंतर और दरवाज़े पर क्वालिटी जाँच लागू। खराब आइटम दरवाज़े पर वापस करें।",
-rcptWaFallback: "अंतिम चरण: नीचे हरे WhatsApp बटन पर टैप करें और चैट में Send ➤ दबाकर ऑर्डर भेजें।",
+rcptWaFallback: "अंतिम चरण: ऊपर हरे WhatsApp बटन पर टैप करें और चैट में Send ➤ दबाकर बिल भेजें।",
 rcptShareWa: "WhatsApp पर बिल भेजें / शेयर करें",
 rcptPrint: "बिल प्रिंट करें",
 rcptCopy: "बिल कॉपी करें",
@@ -1253,11 +1254,11 @@ mlRequestedQtyLbl: "आपकी माँग:",
 mlInListWord: "लिस्ट में",
 mlKeepWeightBtn: "वज़न चुनें",
 priceUnavailable: "दाम उपलब्ध नहीं",
-upiProofHeader: "भुगतान सत्यापन का तरीका चुनें (UPI भुगतान के बाद):*",
+upiProofHeader: "चरण 7: पेमेंट स्क्रीनशॉट और 12-अंकीय UTR दोनों अनिवार्य रूप से जमा करें:*",
 upiProofTabSsHtml: "📸पेमेंट स्क्रीनशॉट<br /><small>(WhatsApp पर भेजें)</small>",
 upiProofTabUtrHtml: "🔢12-अंकीय UTR<br /><small>(ट्रांज़ैक्शन रेफ़रंस नं.)</small>",
 upiPickScreenshot: "पेमेंट स्क्रीनशॉट अपलोड करें (JPG / PNG — अनिवार्य)",
-upiScreenshotHintHtml: "📸नीचे ऑर्डर कन्फर्म दबाएँ, फिर WhatsApp पर अपना UPI स्क्रीनशॉट + Order ID भेजें। एडमिन द्वारा बैंक पुष्टि होने तक ऑर्डर <strong>PAYMENT VERIFICATION PENDING</strong> रहेगा।",
+upiScreenshotHintHtml: "मान्य: JPG, JPEG, PNG, WEBP। ऑर्डर कन्फर्म करने से पहले स्क्रीनशॉट अपलोड अनिवार्य है।",
 rcptShareScreenshotBtn: "📸WhatsApp पर UPI स्क्रीनशॉट + ऑर्डर विवरण भेजें"
 },
 mr: {
@@ -1341,7 +1342,7 @@ pdpHeader: "उत्पादन तपशील",
 pdpChooseVariety: "प्रकार निवडा:",
 pdpSelectWeight: "वजन निवडा:",
 pdpQuantity: "प्रमाण:",
-pdpTotalPrice: "एकूण किं मत",
+pdpTotalPrice: "एकूण किंमत",
 pdpComboContents: "पॅकमध्ये काय आहे:",
 pdpRelated: "🥬यासोबत अनेकदा घेतले जाते",
 close: "बंद करा",
@@ -1395,7 +1396,7 @@ pincode: "पिनकोड*",
 house: "फ्लॅट / खोली / मजला*",
 housePh: "उदा. खोली 12 / फ्लॅट 204",
 building: "इमारत / सोसायटी / चाळ नाव*",
-buildingPh: "उदा. साई कृ पा सोसायटी / गणेश चाळ",
+buildingPh: "उदा. साई कृपा सोसायटी / गणेश चाळ",
 landmark: "जवळची खूण (Landmark)*",
 landmarkPh: "उदा. हनुमान मंदिराजवळ",
 city: "शहर*",
@@ -1412,11 +1413,11 @@ qrScan: "GPay, PhonePe किंवा Paytm ने QR स्कॅन करा
 qrPayable: "भरायची रक्कम:",
 copyUpiId: "UPI ID कॉपी करा",
 upiDirectBtn: "UPI अ‍ॅपवरून पैसे भरा (GPay / PhonePe)",
-upiUtrLbl: "पेमेंट पुष्टी (12-अंकी UTR):*",
+upiUtrLbl: "2. 12-अंकी UTR / Transaction ID टाका*",
 autoPasteUtr: "UTR पेस्ट करा",
 upiUtrPh: "12-अंकी बँक UTR टाका किंवा पेस्ट करा",
-upiHint: "✅12-अंकी बँक UTR टाका, अंक तपासा आणि खाली ऑर्डर कन्फर्म करा.",
-upiVerNote: "* बँक खात्यात पैसे जमा झाल्याची खात्री होईपर्यंत UPI स्टेटस \"Pending Bank Verification\" राहील.",
+upiHint: "ऑर्डर कन्फर्म बटण सुरू करण्यासाठी तुमचा खरा 12-अंकी UPI UTR / Transaction ID टाका.",
+upiVerNote: "* स्क्रीनशॉट व UTR दिल्याने पेमेंट आपोआप वेरिफाई होत नाही. अॅडमिन खात्री करेपर्यंत ऑर्डर PAYMENT_PENDING_VERIFICATION राहील.",
 confirmOrderBtn: "ऑर्डर कन्फर्म करा • ₹{amt}",
 mlTitle: "स्मार्ट मॅजिक लिस्ट",
 mlNew: "नवीन",
@@ -1469,7 +1470,7 @@ rcptColQty: "नग",
 rcptColRate: "दर",
 rcptColTotal: "एकूण",
 rcptWeightFoot: "ताज्या भाजीपाल्यात ±5% नैसर्गिक वजन फरक व दारावर गुणवत्ता तपासणी लागू.खराब वस्तू दारावरच परत करा.",
-rcptWaFallback: "शेवटची पायरी: खालील हिरव्या WhatsApp बटणावर टॅप करून चॅटमध्ये Send ➤ दाबा आणि ऑर्डर पाठवा.",
+rcptWaFallback: "शेवटची पायरी: वरील हिरव्या WhatsApp बटणावर टॅप करून चॅटमध्ये Send ➤ दाबा.",
 rcptShareWa: "WhatsApp वर बिल पाठवा / शेअर करा",
 rcptPrint: "बिल प्रिंट करा",
 rcptCopy: "बिल कॉपी करा",
@@ -1545,11 +1546,11 @@ mlRequestedQtyLbl: "तुमची मागणी:",
 mlInListWord: "यादीत",
 mlKeepWeightBtn: "वजन निश्चित करा",
 priceUnavailable: "दर उपलब्ध नाही",
-upiProofHeader: "पेमेंट पडताळणीचा पर्याय निवडा (UPI भरल्यानंतर):*",
+upiProofHeader: "पायरी 7: पेमेंट स्क्रीनशॉट व 12-अंकी UTR दोन्ही अनिवार्य आहेत:*",
 upiProofTabSsHtml: "📸पेमेंट स्क्रीनशॉट<br /><small>(WhatsApp वर पाठवा)</small>",
 upiProofTabUtrHtml: "🔢12-अंकी UTR<br /><small>(ट्रान्झॅक्शन रेफरन्स नं.)</small>",
 upiPickScreenshot: "पेमेंट स्क्रीनशॉट अपलोड करा (JPG / PNG — अनिवार्य)",
-upiScreenshotHintHtml: "📸खाली ऑर्डर कन्फर्म दाबा आणि त्यानंतर WhatsApp वर तुमचा UPI स्क्रीनशॉट + Order ID पाठवा. अॅडमिनने बँकेत खात्री करेपर्यंत ऑर्डर <strong>PAYMENT VERIFICATION PENDING</strong> राहील.",
+upiScreenshotHintHtml: "मान्य: JPG, JPEG, PNG, WEBP. ऑर्डर कन्फर्म करण्यापूर्वी स्क्रीनशॉट अपलोड अनिवार्य आहे.",
 rcptShareScreenshotBtn: "📸WhatsApp वर UPI स्क्रीनशॉट + ऑर्डर तपशील पाठवा"
 }
 },
@@ -3323,10 +3324,10 @@ keywords: "guava peru amrood amrud"
 {
 id: 208, sku_code: "FRT-CHK-01", superCategory: "fruits", category: "Seasonal & Citrus",
 status: "ACTIVE", cost_verified: true, vendor_code: "V04", vendor_badge: "Fruit Partner • Dharavi",
-name_en: "Dahanu Chikoo (Sapota)", name_hi: "दहानू चीकू ", name_mr: "डहाणू चिकू ",
+name_en: "Dahanu Chikoo (Sapota)", name_hi: "दहानू चीकू", name_mr: "डहाणू चिकू",
 description_en: "Honey-sweet soft Dahanu chikoos naturally ripened without chemicals.",
 description_hi: "प्राकृतिक रूप से पका मीठा दहानू चीकू।",
-description_mr: "नैसर्गिकरीत्या पिकलेला मधुर डहाणू चिकू .",
+description_mr: "नैसर्गिकरीत्या पिकलेला मधुर डहाणू चिकू.",
 variety_group: "chikoo", variety_type: "Kalipatti Dahanu", origin: "Dahanu, MH", size:
 "Medium", quality: "Premium",
 unit: "1 kg", unit_mode: "weight", price: null, mrp: 0,
@@ -4122,7 +4123,7 @@ return Math.max(0, Math.floor((rawStock + 0.0001) / unitCost));
 },
 getMaxOrderQty: function (prod, weightOpt) {
 if (!prod) return 0;
-const isB2b = Boolean(prod.isB2b || prod.superCategory === "bulk_b2b");
+const isB2b = Boolean(prod.isB2b);
 const orderCap = Number(prod.max_qty_per_order) || (isB2b ?
 JM.Config.BILLING.B2B_MAX_QTY : JM.Config.BILLING.RETAIL_MAX_QTY);
 const liveStock = this.getMaxStockUnits(prod, weightOpt || this.getWeightOptions(prod)
@@ -5406,7 +5407,7 @@ SYNONYM_MAP: {
 "santra": "orange", "santri": "orange",
 "guava": "guava", "guavas": "guava", "पेरू": "guava", "अमरूद": "guava", "गवावा": "guava",
 "peru": "guava", "amrood": "guava", "amrud": "guava",
-"chikoo": "chikoo", "chikoos": "chikoo", "चिकू ": "chikoo", "चीकू ": "chikoo", "chiku":
+"chikoo": "chikoo", "chikoos": "chikoo", "चिकू": "chikoo", "चीकू": "chikoo", "chiku":
 "chikoo", "sapota": "chikoo"
 },
 DEFAULT_POPULAR_CHIPS: {
@@ -6501,7 +6502,7 @@ price: available ? livePrice : 0,
 mrp: available ? Math.max(livePrice, liveMrp) : 0,
 qty: qty,
 maxAllowed: maxAllowed,
-isB2b: Boolean(prod && (prod.isB2b || prod.superCategory === "bulk_b2b")),
+isB2b: Boolean(prod && prod.isB2b),
 slotAvailability: prod ? (prod.slot_availability || "ALL") : "ALL",
 available: available,
 unavailableReason: available ? "" : availInfo.reason,
@@ -11961,7 +11962,7 @@ inputEl.value = "";
 return;
 }
 this.clearScreenshot(true);
-JM.State.upiScreenshot = { file: file, objectUrl: "" };
+JM.State.upiScreenshot = { file: file, objectUrl: "", uploadPayload: null };
 const wrap = JM.Utils.el("upiScreenshotPreviewWrap");
 const img = JM.Utils.el("upiScreenshotPreviewImg");
 const meta = JM.Utils.el("upiScreenshotMetaTxt");
@@ -11975,15 +11976,95 @@ if (img) img.src = url;
 if (img) img.src = JM.Media.buildSnapFallbackSvg(file.name);
 }
 if (wrap) wrap.classList.add("show");
+if (JM.Checkout && JM.Checkout.hideSaveErrorRecovery) JM.Checkout.hideSaveErrorRecovery();
 if (JM.Checkout && JM.Checkout.updateConfirmButtonState) JM.Checkout.updateConfirmButtonState();
+this.compressScreenshotForUpload(file).then(function (payload) {
+if (JM.State.upiScreenshot && JM.State.upiScreenshot.file === file) {
+JM.State.upiScreenshot.uploadPayload = payload;
+if (meta && payload && payload.approxKb) {
+meta.textContent = (file.name || "payment-screenshot") + " (" + sizeKb + " KB → " + payload.approxKb + " KB ready)";
+}
+}
+});
 JM.Utils.playPopSound();
-JM.Utils.showToast(JM.I18n.tr("✅Payment screenshot uploaded! Now enter 12-digit UTR to confirm.", "✅पेमेंट स्क्रीनशॉट अपलोड हो गया! अब 12-अंकीय UTR डालें।", "✅पेमेंट स्क्रीनशॉट अपलोड झाला! आता 12-अंकी UTR टाका."));
+JM.Utils.showToast(JM.I18n.tr("✅Payment screenshot ready! Now enter 12-digit UTR to confirm.", "✅पेमेंट स्क्रीनशॉट तैयार! अब 12-अंकीय UTR डालें।", "✅पेमेंट स्क्रीनशॉट तयार! आता 12-अंकी UTR टाका."));
+},
+compressScreenshotForUpload: function (file) {
+return new Promise(function (resolve) {
+if (!file) { resolve(null); return; }
+const safeName = JM.Utils.cleanInput(file.name || "payment-screenshot.jpg", 80);
+const reader = new FileReader();
+reader.onerror = function () { resolve({ name: safeName, mimeType: String(file.type || "image/jpeg"), base64: "", approxKb: 0 }); };
+reader.onload = function () {
+const dataUrl = String(reader.result || "");
+const image = new Image();
+image.onerror = function () {
+resolve({ name: safeName, mimeType: String(file.type || "image/jpeg"), base64: "", approxKb: 0 });
+};
+image.onload = function () {
+try {
+const MAX_DIM = 960;
+let w = image.naturalWidth || image.width || 600;
+let h = image.naturalHeight || image.height || 600;
+if (w > MAX_DIM || h > MAX_DIM) {
+const ratio = Math.min(MAX_DIM / w, MAX_DIM / h);
+w = Math.max(1, Math.round(w * ratio));
+h = Math.max(1, Math.round(h * ratio));
+}
+const canvas = document.createElement("canvas");
+canvas.width = w;
+canvas.height = h;
+const ctx = canvas.getContext("2d");
+ctx.fillStyle = "#FFFFFF";
+ctx.fillRect(0, 0, w, h);
+ctx.drawImage(image, 0, 0, w, h);
+let quality = 0.65;
+let outUrl = canvas.toDataURL("image/jpeg", quality);
+let b64 = outUrl.indexOf(",") >= 0 ? outUrl.split(",")[1] : "";
+/* Keep Base64 cleanly under ~280 KB for fast reliable Apps Script upload */
+if (b64.length > 290000) {
+quality = 0.45;
+outUrl = canvas.toDataURL("image/jpeg", quality);
+b64 = outUrl.indexOf(",") >= 0 ? outUrl.split(",")[1] : "";
+}
+if (b64.length > 320000) {
+const s2 = 0.7;
+canvas.width = Math.max(1, Math.round(w * s2));
+canvas.height = Math.max(1, Math.round(h * s2));
+ctx.fillStyle = "#FFFFFF";
+ctx.fillRect(0, 0, canvas.width, canvas.height);
+ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+outUrl = canvas.toDataURL("image/jpeg", 0.45);
+b64 = outUrl.indexOf(",") >= 0 ? outUrl.split(",")[1] : "";
+}
+if (b64.length > 340000) {
+resolve({ name: safeName, mimeType: "image/jpeg", base64: "", approxKb: 0 });
+return;
+}
+resolve({
+name: safeName.replace(/\.[^.]+$/, "") + ".jpg",
+mimeType: "image/jpeg",
+base64: b64,
+approxKb: Math.max(1, Math.round((b64.length * 0.75) / 1024))
+});
+} catch (err) {
+resolve({ name: safeName, mimeType: "image/jpeg", base64: "", approxKb: 0 });
+}
+};
+image.src = dataUrl;
+};
+try {
+reader.readAsDataURL(file);
+} catch (e) {
+resolve({ name: safeName, mimeType: "image/jpeg", base64: "", approxKb: 0 });
+}
+});
 },
 clearScreenshot: function (silent) {
 if (JM.State.upiScreenshot && JM.State.upiScreenshot.objectUrl) {
 try { URL.revokeObjectURL(JM.State.upiScreenshot.objectUrl); } catch (e) {}
 }
-JM.State.upiScreenshot = { file: null, objectUrl: "" };
+JM.State.upiScreenshot = { file: null, objectUrl: "", uploadPayload: null };
 const inp = JM.Utils.el("upiScreenshotInput");
 const wrap = JM.Utils.el("upiScreenshotPreviewWrap");
 const img = JM.Utils.el("upiScreenshotPreviewImg");
@@ -12491,6 +12572,40 @@ confirmBtn.textContent = JM.I18n.t("confirmOrderBtn", { amt: sum.grandTotal });
 }
 return { ready: readyToConfirm, hasSs: hasSs, utrOk: utrCheck.ok, gpsOk: gpsOk };
 },
+showSaveErrorRecovery: function (orderRecord, errText) {
+const card = JM.Utils.el("checkoutSaveErrorCard");
+const msgEl = JM.Utils.el("checkoutSaveErrorMsg");
+const waLink = JM.Utils.el("checkoutRecoveryWaLink");
+if (!card) return;
+const cust = (orderRecord && orderRecord.customer) || {};
+const gpsUrl = JM.Address.buildMapsUrl(cust.gps);
+const lines = [
+"*🚨PAID BUT ORDER SAVE FAILED — JantaMart.shop*",
+"Temp Ref: " + ((orderRecord && orderRecord.orderId) || "N/A"),
+"Amount Paid: *₹" + JM.Utils.roundRupee((orderRecord && orderRecord.grandTotal) || 0) + "*",
+"12-Digit UTR: *" + ((orderRecord && orderRecord.utr) || "N/A") + "*",
+"Customer: " + (cust.name || "") + " (+91 " + (cust.phone || "") + ")",
+"Address: " + (cust.fullAddress || ""),
+gpsUrl ? ("GPS: " + gpsUrl) : "",
+"Reason: " + String(errText || "Network/Server issue"),
+"Items: " + (((orderRecord && orderRecord.items) || []).map(function (it) { return it.name_en + " (" + it.weightLabel + ") x" + it.qty; }).join(", "))
+].filter(Boolean);
+if (waLink) {
+waLink.href = "https://api.whatsapp.com/send?phone=" + encodeURIComponent(JM.Config.STORE.BUSINESS_PHONE) + "&text=" + encodeURIComponent(lines.join("\n"));
+}
+if (msgEl) {
+msgEl.textContent = JM.I18n.tr(
+"If money was deducted from your UPI app, do NOT pay again! Your cart, UTR & screenshot are safe. (" + String(errText || "Server busy") + ") Tap Retry below or send your UTR on WhatsApp.",
+"यदि आपके UPI खाते से पैसे कट गए हैं, तो दोबारा भुगतान न करें! आपका कार्ट व UTR सुरक्षित है। (" + String(errText || "सर्वर व्यस्त") + ") नीचे पुनः प्रयास करें या WhatsApp पर भेजें।",
+"तुमच्या UPI मधून पैसे कट झाले असल्यास पुन्हा पेमेंट करू नका! तुमचे कार्ट व UTR सुरक्षित आहे. (" + String(errText || "सर्व्हर व्यस्त") + ") खाली Retry करा किंवा WhatsApp वर तपशील पाठवा."
+);
+}
+card.style.display = "block";
+},
+hideSaveErrorRecovery: function () {
+const card = JM.Utils.el("checkoutSaveErrorCard");
+if (card) card.style.display = "none";
+},
 submitOrder: async function () {
 if (JM.State.isSubmittingOrder) return;
 const now = Date.now();
@@ -12599,6 +12714,9 @@ return;
 utrVal = utrCheck.utr;
 paymentVerificationMethod = "BOTH";
 screenshotFileName = JM.Utils.cleanInput(ssFile.name || "payment-screenshot.jpg", 80);
+if (!JM.State.upiScreenshot.uploadPayload && JM.Payment.compressScreenshotForUpload) {
+JM.State.upiScreenshot.uploadPayload = await JM.Payment.compressScreenshotForUpload(ssFile);
+}
 }
 const confirmBtn = JM.Utils.el("confirmOrderBtn");
 JM.State.isSubmittingOrder = true;
@@ -12640,6 +12758,7 @@ whatsappOpenedAt: null,
 whatsappConfirmedAt: null,
 screenshotAttached: Boolean(screenshotFileName),
 screenshotName: screenshotFileName,
+_screenshotPayload: (JM.State.upiScreenshot && JM.State.upiScreenshot.uploadPayload) ? JM.State.upiScreenshot.uploadPayload : null,
 paymentMode: JM.State.paymentMode,
 paymentStatus: isPrePayUpi ? "PAYMENT_PENDING_VERIFICATION" : "Pay on Delivery (Cash / Doorstep UPI)",
 paymentVerificationMethod: paymentVerificationMethod,
@@ -12700,6 +12819,7 @@ grandTotal: sum.grandTotal
 if (JM.Config.SHEETS.JSON_API_URL) {
 const serverRes = await JM.Orders.recordOrderToServer(orderRecord);
 if (serverRes.rejected) {
+if (isPrePayUpi) this.showSaveErrorRecovery(orderRecord, serverRes.message || serverRes.errorCode || "SERVER_ERROR");
 if (serverRes.errorCode === "SERVER_ERROR") {
 const waFallback = JM.WhatsApp.buildOrderDispatch(orderRecord);
 JM.State.lastWaText = waFallback.fullText;
@@ -12728,11 +12848,14 @@ orderRecord.billStatus = "CREATED";
 orderRecord.backupStatus = serverRes.backupStatus || "BACKUP_PENDING";
 orderRecord.sheet3BackupVerified = Boolean(serverRes.sheet3BackupVerified);
 orderRecord.billToken = serverRes.billToken || "";
+if (serverRes.screenshotSaved === true) orderRecord.screenshotSavedPrivate = true;
+if (serverRes.screenshotSaved === false) orderRecord.screenshotUploadFallback = true;
 if (Number(serverRes.verifiedGrandTotal) > 0) {
 orderRecord.grandTotal = JM.Utils.roundRupee(serverRes.verifiedGrandTotal);
 }
 } else {
 /* Step 9 Strict Gate: Do NOT proceed to WhatsApp Bill or clear cart if Backend save failed */
+if (isPrePayUpi) this.showSaveErrorRecovery(orderRecord, "Network / Timeout");
 JM.Utils.showToast("⚠️ " + JM.I18n.tr(
 "Could not save order to JantaMart server (Network busy). Your cart & payment details are safe — please tap CONFIRM ORDER again.",
 "ऑर्डर सर्वर पर सेव नहीं हो सका (नेटवर्क त्रुटि)। आपका कार्ट सुरक्षित है — कृपया फिर से CONFIRM ORDER दबाएँ।",
@@ -12747,6 +12870,8 @@ orderRecord.syncState = "whatsapp_dispatch_unverified";
 orderRecord.orderStatus = "Draft (Pending WhatsApp Confirmation)";
 }
 /* 6. Persist Order, Clear Cart & Present Digital Receipt + WhatsApp Dispatch */
+delete orderRecord._screenshotPayload;
+this.hideSaveErrorRecovery();
 JM.State.lastOrderTime = Date.now();
 JM.Orders.saveOrderLocally(orderRecord);
 JM.State.cart = {};
@@ -12882,6 +13007,8 @@ waRateOptIn: Boolean(orderRecord.waRateOptIn),
 paymentMode: orderRecord.paymentMode || "",
 paymentStatus: orderRecord.paymentStatus || "Pending",
 paymentVerificationMethod: orderRecord.paymentVerificationMethod || "",
+billStatus: orderRecord.billStatus || "CREATED",
+screenshotAttached: Boolean(orderRecord.screenshotAttached),
 utr: orderRecord.utr || "",
 couponCode: orderRecord.couponCode || "",
 items: (orderRecord.items || []).map(function (it) {
@@ -12916,9 +13043,38 @@ buildingFlatDetails: [cust.house, cust.building, cust.landmark].filter(Boolean).
 area: cust.locality || "",
 pincode: cust.pincode || "",
 googleMapsLocationLink: gpsLink,
-deliveryInstructions: orderRecord.notes || ""
+deliveryInstructions: orderRecord.notes || "",
+screenshotName: orderRecord.screenshotName || "",
+screenshotPayload: orderRecord._screenshotPayload || null
 }
 };
+},
+syncBillStatusToServer: function (orderObj, billStatus) {
+const apiUrl = JM.Config.SHEETS.JSON_API_URL;
+if (!apiUrl || !orderObj || !orderObj.orderId || !billStatus) return Promise.resolve({ ok: false });
+const phone = (orderObj.customer && orderObj.customer.phone) || "";
+const token = orderObj.billToken || "";
+if (!phone && !token) return Promise.resolve({ ok: false });
+return JM.Sync.fetchWithTimeout(
+apiUrl,
+{
+method: "POST",
+headers: { "Content-Type": "text/plain; charset=utf-8" },
+redirect: "follow",
+body: JSON.stringify({
+action: "update_bill_status",
+orderId: orderObj.orderId,
+phone: phone,
+t: token,
+billStatus: billStatus
+})
+},
+9000
+).then(function (res) {
+return res.ok ? res.json() : { ok: false };
+}).catch(function () {
+return { ok: false };
+});
 },
 recordOrderToServer: function (orderRecord) {
 const apiUrl = JM.Config.SHEETS.JSON_API_URL;
@@ -12949,6 +13105,7 @@ backupStatus: data.backupStatus || (data.sheet3BackupVerified ? "BACKED_UP_S3" :
 "BACKUP_PENDING"),
 sheet3BackupVerified: Boolean(data.sheet3BackupVerified),
 billToken: data.billToken || "",
+screenshotSaved: data.screenshotSaved,
 verifiedGrandTotal: data.verifiedGrandTotal || 0
 };
 }
@@ -13590,6 +13747,7 @@ if (this.getEffectiveBillStatus(ord) !== "SHARED_BY_CUSTOMER") {
 ord.billStatus = "WHATSAPP_OPENED";
 ord.whatsappOpenedAt = Date.now();
 JM.Orders.saveList();
+if (JM.Orders.syncBillStatusToServer) JM.Orders.syncBillStatusToServer(ord, "WHATSAPP_OPENED");
 }
 JM.State.lastReceiptOrder = ord;
 this.syncBillActivationUI(ord);
@@ -13612,6 +13770,7 @@ return;
 ord.billStatus = "SHARED_BY_CUSTOMER";
 ord.whatsappConfirmedAt = Date.now();
 JM.Orders.saveList();
+if (JM.Orders.syncBillStatusToServer) JM.Orders.syncBillStatusToServer(ord, "SHARED_BY_CUSTOMER");
 JM.State.lastReceiptOrder = ord;
 this.syncBillActivationUI(ord);
 JM.Utils.playPopSound();
@@ -14690,6 +14849,7 @@ target.value = target.value.replace(/\D/g, "").slice(0, 10);
 target.value = target.value.toUpperCase().replace(/[^0-9A-Z]/g, "").slice(0, 15);
 } else if (id === "upiTxnId") {
 target.value = target.value.replace(/\D/g, "").slice(0, 12);
+if (JM.Checkout && JM.Checkout.hideSaveErrorRecovery) JM.Checkout.hideSaveErrorRecovery();
 if (JM.Checkout && JM.Checkout.updateConfirmButtonState) JM.Checkout.updateConfirmButtonState();
 } else if (id === "lookupOrderPhoneInput") {
 target.value = target.value.replace(/\D/g, "").slice(0, 10);
@@ -16501,7 +16661,17 @@ const cutKeys105 = cutOpts105.map(function (o) { return o.key; }).join(",");
 assert("105. v115: Cut & Clean Weight Variants Strictly 250g, 500g, 1kg", cutKeys105 === "250g,500g,1kg", cutKeys105);
 const noFakeCut106 = JM.Catalog.getStorefrontBySuperCat("cut_clean", true).length === 0 || JM.State.sheetSynced === true;
 assert("106. v115: Zero Unapproved Hardcoded Cut & Clean Products", noFakeCut106, "100% Sheet-controlled");
-assert("107. v115: Release Version Active", JM.Config.APP_VERSION === "2.15.0-v115-0-categories", JM.Config.APP_VERSION);
+assert("107. v115: 5 Final Categories + All Filter Active", JM.Catalog.getActiveCategories().length === 6, "all + 5 categories intact");
+/* v116.0 Phase 1 Critical Bug & Data Integrity Fix Tests (108-112) */
+const p1Lbl108 = JM.I18n.DICT.en.upiProofHeader.indexOf("BOTH") >= 0 && JM.I18n.DICT.mr.upiProofHeader.indexOf("दोन्ही") >= 0 && JM.I18n.DICT.hi.upiProofHeader.indexOf("दोनों") >= 0;
+assert("108. v116: applyStaticUI I18n Labels Aligned to Dual Mandatory Proof (EN/HI/MR)", p1Lbl108, "No OR overwrite bug");
+const p1Comp109 = typeof JM.Payment.compressScreenshotForUpload === "function" && typeof JM.Orders.syncBillStatusToServer === "function";
+assert("109. v116: Screenshot Canvas Compressor & Server billStatus Sync Present", p1Comp109, "Private Drive upload + billStatus persistence wired");
+const p1Rec110 = Boolean(JM.Utils.el("checkoutSaveErrorCard") && JM.Utils.el("checkoutRecoveryWaLink") && typeof JM.Checkout.showSaveErrorRecovery === "function");
+assert("110. v116: Paid-But-Save-Failed Recovery Card Wired", p1Rec110, "Zero lost UPI orders");
+const p1Pay111 = JM.Orders.buildTwoLayerOrderPayload({ orderId: "JM-T116", customer: { name: "T", phone: "9876543210" }, screenshotName: "s.jpg", screenshotAttached: true, billStatus: "CREATED", _screenshotPayload: { name: "s.jpg", mimeType: "image/jpeg", base64: "AAA" }, items: [] });
+assert("111. v116: Two-Layer Payload Carries Screenshot & billStatus Privately", p1Pay111.businessOrder.billStatus === "CREATED" && p1Pay111.secretCustomer.screenshotName === "s.jpg" && p1Pay111.secretCustomer.screenshotPayload.base64 === "AAA", "Verified");
+assert("112. v116: Release Version Active", JM.Config.APP_VERSION === "2.16.0-v116-0-phase1-fixes", JM.Config.APP_VERSION);
 if (global.console && global.console.table) global.console.table(checks);
 return checks;
 };

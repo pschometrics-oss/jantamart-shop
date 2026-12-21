@@ -4,11 +4,10 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="theme-color" content="#143B2B" />
-<title id="sitePageTitle">JantaMart.shop — Fresh Vegetables, Vegetable Combos, Fresh
-Fruits &amp; Wholesale | Dharavi, Sion &amp; Matunga</title>
+<title id="sitePageTitle">JantaMart.shop — Fresh Vegetables, Fruits, Combos, Cut &amp; Clean &amp; Bulk Orders | Dharavi, Sion &amp; Matunga</title>
 <!-- SEO & Local Marketplace Meta Tags (Dharavi 400017, Sion 400022 & Matunga 400019)
 -->
-<meta name="description" content="JantaMart.shop — Local fresh vegetables, vegetable combos, fresh fruits, B2B vegetables and wholesale packs sourced from trusted neighborhood vendors across Dharavi (400017), Sion (400022) and Matunga (400019), Mumbai." />
+<meta name="description" content="JantaMart.shop — Fresh Vegetables, Fresh Fruits, Vegetable Combos, Cut &amp; Clean Vegetables and Business &amp; Bulk Orders for Hotels, Restaurants, Shops &amp; Wholesale in Dharavi (400017), Sion (400022) and Matunga (400019), Mumbai." />
 <meta name="keywords" content="JantaMart, fresh vegetables Dharavi, fresh vegetables Sion, fresh vegetables Matunga, online sabzi Mumbai 400017, 400022, 400019, fresh fruits Mumbai, vegetable combos, B2B vegetables wholesale Mumbai, smart magic list" />
 <meta name="author" content="JantaMart.shop" />
 <meta name="robots" content="index, follow" />
@@ -128,9 +127,8 @@ at deploy) -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&display=swap" />
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
 </noscript>
-<link rel="stylesheet" href="/app.css?v=114" />
+<link rel="stylesheet" href="/app.css?v=116" />
 </head>
-<!-- === END OF PART 9B — PASTE PART 9C DIRECTLY BELOW THIS LINE === -->
 <body>
 <!-- Branded PWA Launch Splash Screen (Auto-hides cleanly on boot) -->
 <div class="jm-app-splash" id="jmAppSplash" aria-hidden="true">
@@ -885,8 +883,7 @@ SELECTION -->
 </div>
 <!-- B2B Wholesale Active Rule Notice + Retail-Only Split Helper -->
 <div class="jm-alert warn" id="cartB2bRuleBadge" style="display:none; flex-direction:column; gap:6px;">
-<div id="cartB2bRuleText">🏬<strong>B2B Vegetables Cart Active:</strong> Min
-Order ₹500 • Free Transport on ₹1,500+ (₹40 below) • Zero-Credit Policy.</div>
+<div id="cartB2bRuleText">🏬<strong>Business &amp; Bulk Orders (B2B) Active:</strong> Min Order ₹500 • Free Transport on ₹1,500+ (₹40 below) • Zero-Credit Policy.</div>
 <button type="button" class="jm-btn-sm" id="cartRemoveB2bBtn" data-action="cart-remove-b2b" style="display:none; align-self:flex-start;">
 <i class="fa-solid fa-filter" aria-hidden="true"></i> <span id="lblRemoveB2bBtn">Remove
 B2B Sacks (Keep Retail Only)</span>
@@ -1340,6 +1337,23 @@ Enter your real 12-digit UPI UTR / Transaction ID to unlock CONFIRM ORDER.
 <!-- Dynamic FSSAI Compliance Bar in Checkout (Auto-Hidden Until Real FSSAI No. Added
 in Sheet) -->
 <div class="jm-alert info" id="checkoutFssaiBar" style="display:none; margin-top:8px;margin-bottom:0; font-size:0.7rem;"></div>
+</div>
+</div>
+<!-- Phase 1 (v116.0): Paid-But-Save-Failed Recovery Card (Hidden Until Needed) -->
+<div class="jm-save-recovery-card" id="checkoutSaveErrorCard" style="display:none;" role="alert" aria-live="assertive">
+<strong id="lblSaveRecoveryTitle" style="display:block; font-size:0.84rem; color:#991B1B; margin-bottom:4px;">⚠️Order Could Not Save — Your Cart &amp; Proof Are Safe</strong>
+<p id="checkoutSaveErrorMsg" style="font-size:0.74rem; color:#7F1D1D; line-height:1.45; margin-bottom:9px;">
+If money was deducted from your UPI app, do NOT pay again. Tap Retry below or send your UTR &amp; order details directly to JantaMart on WhatsApp.
+</p>
+<div style="display:flex; flex-direction:column; gap:7px;">
+<button type="button" class="jm-btn-primary" id="btnRecoveryRetryOrder" data-action="submit-order" style="background:#B91C1C;">
+<i class="fa-solid fa-rotate" aria-hidden="true"></i>
+<span id="lblRecoveryRetryBtn">Retry Confirm Order</span>
+</button>
+<a id="checkoutRecoveryWaLink" href="#" target="_blank" rel="noopener noreferrer" class="jm-btn-wa">
+<i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
+<span id="lblRecoveryWaBtn">I Already Paid — Send UTR &amp; Details on WhatsApp</span>
+</a>
 </div>
 </div>
 <!-- Sticky Checkout Confirm Footer -->
@@ -2414,7 +2428,6 @@ Submit Request
 </div>
 </div>
 </div>
-<!-- === END OF PART 9C — PASTE PART 9D DIRECTLY BELOW THIS LINE === -->
-<script defer src="/app.js?v=115"></script>
+<script defer src="/app.js?v=116"></script>
 </body>
 </html>
