@@ -15,8 +15,8 @@ When left blank, JantaMart runs seamlessly on the verified built-in catalog.
 ======================================================================
 == */
 JM.Config = {
-APP_VERSION: "2.16.0-v116-0-phase1-fixes",
-CACHE_VERSION: "jm_v2_16_116_0_3sheet",
+APP_VERSION: "2.17.0-v117-0-optional-ss-gpay",
+CACHE_VERSION: "jm_v2_17_117_0_3sheet",
 CACHE_TTL_MS: 2 * 60 * 1000,
 API_TIMEOUT_MS: 14000,
 ORDER_COOLDOWN_MS: 10000,
@@ -833,7 +833,7 @@ upiUtrLbl: "2. Enter 12-Digit UTR / Transaction ID*",
 autoPasteUtr: "Auto-Paste UTR",
 upiUtrPh: "Enter or Paste 12-digit Bank UTR",
 upiHint: "Enter your real 12-digit UPI UTR / Transaction ID to unlock CONFIRM ORDER.",
-upiVerNote: "* Submitting Screenshot & UTR does NOT auto-verify payment. Order remains PAYMENT_PENDING_VERIFICATION until Admin verifies bank credit.",
+upiVerNote: "* Submitting UTR / GPay Name does NOT auto-verify payment. Order remains PAYMENT_PENDING_VERIFICATION until Admin verifies bank credit.",
 confirmOrderBtn: "Confirm Order • ₹{amt}",
 mlTitle: "Smart Magic List",
 mlNew: "New",
@@ -962,11 +962,11 @@ mlRequestedQtyLbl: "Requested:",
 mlInListWord: "in list",
 mlKeepWeightBtn: "Confirm Weight",
 priceUnavailable: "Price Unavailable",
-upiProofHeader: "Step 7: Submit BOTH Payment Proof Details (Required):*",
+upiProofHeader: "Step 7: Enter 12-Digit UTR (Screenshot & GPay Name Optional):",
 upiProofTabSsHtml: "📸Payment Screenshot<br /><small>(Share on WhatsApp)</small>",
 upiProofTabUtrHtml: "🔢12-Digit UTR<br /><small>(Transaction Ref No.)</small>",
-upiPickScreenshot: "Upload Payment Screenshot (JPG / PNG — Required)",
-upiScreenshotHintHtml: "Accepted: JPG, JPEG, PNG, WEBP. Screenshot is securely saved to JantaMart private verification folder &amp; required before confirming order.",
+upiPickScreenshot: "Upload Payment Screenshot (JPG / PNG — Optional)",
+upiScreenshotHintHtml: "Optional: JPG, JPEG, PNG, WEBP. Faster bank verification if attached.",
 rcptShareScreenshotBtn: "📸Share UPI Payment Screenshot + Order Details on WhatsApp"
 },
 hi: {
@@ -1254,11 +1254,11 @@ mlRequestedQtyLbl: "आपकी माँग:",
 mlInListWord: "लिस्ट में",
 mlKeepWeightBtn: "वज़न चुनें",
 priceUnavailable: "दाम उपलब्ध नहीं",
-upiProofHeader: "चरण 7: पेमेंट स्क्रीनशॉट और 12-अंकीय UTR दोनों अनिवार्य रूप से जमा करें:*",
+upiProofHeader: "चरण 7: 12-अंकीय UTR अनिवार्य (स्क्रीनशॉट व GPay नाम वैकल्पिक):",
 upiProofTabSsHtml: "📸पेमेंट स्क्रीनशॉट<br /><small>(WhatsApp पर भेजें)</small>",
 upiProofTabUtrHtml: "🔢12-अंकीय UTR<br /><small>(ट्रांज़ैक्शन रेफ़रंस नं.)</small>",
-upiPickScreenshot: "पेमेंट स्क्रीनशॉट अपलोड करें (JPG / PNG — अनिवार्य)",
-upiScreenshotHintHtml: "मान्य: JPG, JPEG, PNG, WEBP। ऑर्डर कन्फर्म करने से पहले स्क्रीनशॉट अपलोड अनिवार्य है।",
+upiPickScreenshot: "पेमेंट स्क्रीनशॉट अपलोड करें (JPG / PNG — वैकल्पिक)",
+upiScreenshotHintHtml: "वैकल्पिक: JPG, JPEG, PNG, WEBP। फोटो होने पर पुष्टि जल्दी होती है।",
 rcptShareScreenshotBtn: "📸WhatsApp पर UPI स्क्रीनशॉट + ऑर्डर विवरण भेजें"
 },
 mr: {
@@ -1546,11 +1546,11 @@ mlRequestedQtyLbl: "तुमची मागणी:",
 mlInListWord: "यादीत",
 mlKeepWeightBtn: "वजन निश्चित करा",
 priceUnavailable: "दर उपलब्ध नाही",
-upiProofHeader: "पायरी 7: पेमेंट स्क्रीनशॉट व 12-अंकी UTR दोन्ही अनिवार्य आहेत:*",
+upiProofHeader: "पायरी 7: 12-अंकी UTR अनिवार्य (स्क्रीनशॉट व GPay नाव ऐच्छिक):",
 upiProofTabSsHtml: "📸पेमेंट स्क्रीनशॉट<br /><small>(WhatsApp वर पाठवा)</small>",
 upiProofTabUtrHtml: "🔢12-अंकी UTR<br /><small>(ट्रान्झॅक्शन रेफरन्स नं.)</small>",
-upiPickScreenshot: "पेमेंट स्क्रीनशॉट अपलोड करा (JPG / PNG — अनिवार्य)",
-upiScreenshotHintHtml: "मान्य: JPG, JPEG, PNG, WEBP. ऑर्डर कन्फर्म करण्यापूर्वी स्क्रीनशॉट अपलोड अनिवार्य आहे.",
+upiPickScreenshot: "पेमेंट स्क्रीनशॉट अपलोड करा (JPG / PNG — ऐच्छिक)",
+upiScreenshotHintHtml: "ऐच्छिक: JPG, JPEG, PNG, WEBP. फोटो जोडल्यास पडताळणी लवकर होते.",
 rcptShareScreenshotBtn: "📸WhatsApp वर UPI स्क्रीनशॉट + ऑर्डर तपशील पाठवा"
 }
 },
@@ -2061,7 +2061,11 @@ if (gHead) gHead.innerHTML = this.tr('📍Step 4: Live GPS Location <span style=
 if (gVMap) gVMap.textContent = this.tr("Verify on Google Maps", "Google Maps पर जाँचें", "Google Maps वर तपासा");
 if (gRec) gRec.textContent = this.tr("Update GPS", "GPS अपडेट करें", "GPS अपडेट करा");
 if (gHint) gHint.textContent = this.tr('Tap "Verify on Google Maps" to confirm your pin is at your exact delivery spot.', 'अपनी सही डिलीवरी लोकेशन पक्की करने के लिए "Google Maps पर जाँचें" दबाएँ।', 'तुमचा पिन अचूक पत्त्यावर आहे याची खात्री करण्यासाठी "Google Maps वर तपासा" दाबा.');
-if (sSsLbl) sSsLbl.textContent = this.tr("1. Upload Payment Screenshot*", "1. पेमेंट स्क्रीनशॉट अपलोड करें*", "1. पेमेंट स्क्रीनशॉट अपलोड करा*");
+if (sSsLbl) sSsLbl.textContent = this.tr("1. Upload Payment Screenshot (Optional)", "1. पेमेंट स्क्रीनशॉट अपलोड करें (वैकल्पिक)", "1. पेमेंट स्क्रीनशॉट अपलोड करा (ऐच्छिक)");
+const gPayLbl = JM.Utils.el("lblUpiPayerName");
+const gPayInp = JM.Utils.el("upiPayerName");
+if (gPayLbl) gPayLbl.textContent = this.tr("GPay / PhonePe / Paytm Name (Optional)", "GPay / PhonePe / Paytm नाम (वैकल्पिक)", "GPay / PhonePe / Paytm नाव (ऐच्छिक)");
+if (gPayInp) gPayInp.placeholder = this.tr("e.g. Arjun Kamble (Name shown on UPI payment)", "जैसे: अर्जुन कांबले (UPI पेमेंट वाला नाम)", "उदा. अर्जुन कांबळे (UPI पेमेंटवरचे नाव)");
 if (sDlBtn) sDlBtn.textContent = this.tr("Download Bill", "बिल डाउनलोड करें", "बिल डाउनलोड करा");
 if (sPrevLbl) sPrevLbl.textContent = this.tr("Preview Message", "मैसेज प्रीव्यू", "मेसेज प्रिव्ह्यू");
 if (s10T) s10T.textContent = this.tr("📲Step 10: Send / Share Bill on WhatsApp", "📲चरण 10: WhatsApp पर बिल भेजें / शेयर करें", "📲पायरी 10: WhatsApp वर बिल पाठवा / शेअर करा");
@@ -12516,8 +12520,8 @@ const utrEl = JM.Utils.el("upiTxnId");
 const rawUtr = String(utrEl ? utrEl.value : "").trim();
 const utrCheck = rawUtr ? JM.Payment.validateUtr(rawUtr) : { ok: false };
 if (ssBadge) {
-ssBadge.className = hasSs ? "jm-tag green" : "jm-tag red";
-ssBadge.textContent = hasSs ? JM.I18n.tr("Uploaded ✓", "अपलोड ✓", "अपलोड ✓") : JM.I18n.tr("Required", "अनिवार्य", "अनिवार्य");
+ssBadge.className = hasSs ? "jm-tag green" : "jm-tag blue";
+ssBadge.textContent = hasSs ? JM.I18n.tr("Uploaded ✓", "अपलोड ✓", "अपलोड ✓") : JM.I18n.tr("Optional", "वैकल्पिक", "ऐच्छिक");
 }
 if (utrBadge) {
 utrBadge.className = utrCheck.ok ? "jm-tag green" : "jm-tag red";
@@ -12531,23 +12535,29 @@ let readyToConfirm = false;
 if (!isUpi) {
 readyToConfirm = codOn;
 } else {
-readyToConfirm = Boolean(upiOn && upiReady && hasSs && utrCheck.ok);
+readyToConfirm = Boolean(upiOn && upiReady && utrCheck.ok);
 if (chkBox && chkTxt) {
 if (readyToConfirm) {
 chkBox.className = "jm-alert success";
-chkTxt.textContent = JM.I18n.tr(
-"✅Payment Screenshot & 12-Digit UTR ready! Tap CONFIRM ORDER below.",
-"✅पेमेंट स्क्रीनशॉट और 12-अंकीय UTR तैयार हैं! नीचे ऑर्डर कन्फर्म करें।",
-"✅पेमेंट स्क्रीनशॉट व 12-अंकी UTR पूर्ण झाले! खाली ऑर्डर कन्फर्म करा."
+chkTxt.textContent = hasSs
+? JM.I18n.tr(
+"✅12-Digit UTR & Screenshot ready! Tap CONFIRM ORDER below.",
+"✅12-अंकीय UTR और स्क्रीनशॉट तैयार! नीचे ऑर्डर कन्फर्म करें।",
+"✅12-अंकी UTR व स्क्रीनशॉट तयार! खाली ऑर्डर कन्फर्म करा."
+)
+: JM.I18n.tr(
+"✅12-Digit UTR valid! Tap CONFIRM ORDER below (Screenshot & GPay Name optional).",
+"✅12-अंकीय UTR मान्य! नीचे ऑर्डर कन्फर्म करें (स्क्रीनशॉट व GPay नाम वैकल्पिक)।",
+"✅12-अंकी UTR वैध आहे! खाली ऑर्डर कन्फर्म करा (स्क्रीनशॉट व GPay नाव ऐच्छिक)."
 );
-} else if (!hasSs && !utrCheck.ok) {
+} else if (!utrCheck.ok) {
 chkBox.className = "jm-alert warn";
 chkTxt.textContent = JM.I18n.tr(
-"⚠️Upload Payment Screenshot AND enter valid 12-digit UTR to unlock CONFIRM ORDER.",
-"⚠️CONFIRM ORDER खोलने के लिए पेमेंट स्क्रीनशॉट अपलोड करें और मान्य 12-अंकीय UTR डालें।",
-"⚠️ऑर्डर कन्फर्म बटण सुरू करण्यासाठी पेमेंट स्क्रीनशॉट अपलोड करा आणि वैध 12-अंकी UTR टाका."
+"⚠️Enter valid 12-digit UTR to unlock CONFIRM ORDER (Screenshot & GPay Name optional).",
+"⚠️CONFIRM ORDER खोलने के लिए मान्य 12-अंकीय UTR डालें (स्क्रीनशॉट व GPay नाम वैकल्पिक)।",
+"⚠️ऑर्डर कन्फर्म बटण सुरू करण्यासाठी वैध 12-अंकी UTR टाका (स्क्रीनशॉट व GPay नाव ऐच्छिक)."
 );
-} else if (!hasSs) {
+} else if (false) {
 chkBox.className = "jm-alert warn";
 chkTxt.textContent = JM.I18n.tr(
 "⚠️12-digit UTR valid ✓ — Now upload your Payment Screenshot to unlock CONFIRM ORDER.",
@@ -12693,15 +12703,6 @@ JM.Utils.showToast(JM.I18n.tr(
 return;
 }
 const ssFile = JM.State.upiScreenshot && JM.State.upiScreenshot.file;
-if (!ssFile) {
-JM.Utils.showToast(JM.I18n.tr(
-"⚠️Please upload your UPI Payment Screenshot first.",
-"⚠️कृपया पहले अपना UPI पेमेंट स्क्रीनशॉट अपलोड करें।",
-"⚠️कृपया आधी तुमचा UPI पेमेंट स्क्रीनशॉट अपलोड करा."
-), 4000);
-this.updateConfirmButtonState();
-return;
-}
 const utrInput = JM.Utils.el("upiTxnId");
 const rawUtr = String(utrInput ? utrInput.value : "").trim();
 const utrCheck = JM.Payment.validateUtr(rawUtr);
@@ -12712,10 +12713,15 @@ this.updateConfirmButtonState();
 return;
 }
 utrVal = utrCheck.utr;
+if (ssFile) {
 paymentVerificationMethod = "BOTH";
 screenshotFileName = JM.Utils.cleanInput(ssFile.name || "payment-screenshot.jpg", 80);
 if (!JM.State.upiScreenshot.uploadPayload && JM.Payment.compressScreenshotForUpload) {
 JM.State.upiScreenshot.uploadPayload = await JM.Payment.compressScreenshotForUpload(ssFile);
+}
+} else {
+paymentVerificationMethod = "UTR";
+screenshotFileName = "";
 }
 }
 const confirmBtn = JM.Utils.el("confirmOrderBtn");
@@ -12731,7 +12737,12 @@ const noteEl = JM.Utils.el("orderNotesInput");
 const subEl = JM.Utils.el("substitutionPrefSelect");
 const refEl = JM.Utils.el("referralCodeInput");
 const optInEl = JM.Utils.el("waRateOptInChk");
-const notes = JM.Utils.cleanInput(noteEl ? noteEl.value : "", 180);
+const payerNameEl = JM.Utils.el("upiPayerName");
+const upiPayerName = JM.Utils.cleanInput(payerNameEl ? payerNameEl.value : "", 80);
+const baseNotes = JM.Utils.cleanInput(noteEl ? noteEl.value : "", 180);
+const notes = (isPrePayUpi && upiPayerName)
+? ((baseNotes ? (baseNotes + " | ") : "") + "GPay Name: " + upiPayerName)
+: baseNotes;
 const subPref = subEl ? subEl.value : "Remove & Adjust Bill";
 const referralCode = JM.Utils.cleanInput(
 (refEl && refEl.value) || (JM.State.attribution && JM.State.attribution.ref) || "",
@@ -12880,6 +12891,8 @@ JM.Cart.save();
 if (noteEl) noteEl.value = "";
 const utrEl = JM.Utils.el("upiTxnId");
 if (utrEl) utrEl.value = "";
+const payerEl = JM.Utils.el("upiPayerName");
+if (payerEl) payerEl.value = "";
 JM.State.lastOrderScreenshotFile = (JM.State.upiScreenshot && JM.State.upiScreenshot.file) ? JM.State.upiScreenshot.file : null;
 JM.Payment.clearScreenshot(false);
 JM.Utils.sessionRemove(JM.Config.STORAGE_KEYS.CHECKOUT_RECOVERY);
@@ -13088,7 +13101,7 @@ headers: { "Content-Type": "text/plain; charset=utf-8" },
 redirect: "follow",
 body: JSON.stringify(payload)
 },
-18000
+45000
 )
 .then(function (res) {
 if (!res.ok) throw new Error("HTTP " + res.status);

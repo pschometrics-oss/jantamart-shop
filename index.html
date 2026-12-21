@@ -127,7 +127,7 @@ at deploy) -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&display=swap" />
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
 </noscript>
-<link rel="stylesheet" href="/app.css?v=116" />
+<link rel="stylesheet" href="/app.css?v=117" />
 </head>
 <body>
 <!-- Branded PWA Launch Splash Screen (Auto-hides cleanly on boot) -->
@@ -1274,23 +1274,27 @@ PhonePe or Paytm
 </button>
 <div class="jm-utr-box" id="paymentConfirmationWrapper">
 <div id="upiProofModeHeader" style="font-size:0.76rem; font-weight:800; color:var(--brand-dark); margin-bottom:8px;">
-Step 7: Submit BOTH Payment Proof Details (Required):*
+Step 7: Payment Verification (12-Digit UTR Required; Screenshot &amp; GPay Name Optional):
 </div>
 <!-- Legacy toggle IDs preserved cleanly in DOM (both fields now mandatory & shown together) -->
 <div class="jm-pay-toggle-row" id="upiProofModeTabs" style="display:none;" role="group" aria-label="UPI Verification Method">
 <button type="button" class="jm-pay-btn active" id="upiProofTab_screenshot" data-action="set-upi-proof" data-proof="screenshot">Screenshot</button>
 <button type="button" class="jm-pay-btn upi" id="upiProofTab_utr" data-action="set-upi-proof" data-proof="utr">12-Digit UTR</button>
 </div>
-<!-- Step 7A: Upload Payment Screenshot (Required) -->
+<!-- Step 7A: Upload Payment Screenshot (Optional) & GPay / UPI Payer Name -->
 <div id="upiScreenshotBox" class="jm-proof-subcard">
 <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
-<strong id="lblUpiSsStep" style="font-size:0.74rem; color:var(--brand-dark);">1. Upload Payment Screenshot*</strong>
-<span class="jm-tag red" id="upiSsStatusBadge">Required</span>
+<strong id="lblUpiSsStep" style="font-size:0.74rem; color:var(--brand-dark);">1. Upload Payment Screenshot (Optional)</strong>
+<span class="jm-tag blue" id="upiSsStatusBadge">Optional</span>
 </div>
 <label for="upiScreenshotInput" class="jm-btn-secondary" style="width:100%; margin-bottom:6px; border-style:dashed; cursor:pointer; font-size:0.76rem;">
 <i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i>
-<span id="lblPickUpiScreenshot">Upload Payment Screenshot (JPG / PNG — Required)</span>
+<span id="lblPickUpiScreenshot">Upload Payment Screenshot (JPG / PNG — Optional)</span>
 </label>
+<div style="margin-top:8px; padding-top:8px; border-top:1px dashed var(--border-subtle);">
+<label for="upiPayerName" id="lblUpiPayerName" style="display:block; font-size:0.72rem; font-weight:800; color:var(--brand-dark); margin-bottom:4px;">GPay / PhonePe / Paytm Name (Optional)</label>
+<input type="text" id="upiPayerName" class="jm-input" maxlength="80" autocomplete="off" placeholder="e.g. Arjun Kamble (Name shown on UPI payment)" />
+</div>
 <input type="file" id="upiScreenshotInput" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" style="display:none;" />
 <div class="jm-snap-preview-card" id="upiScreenshotPreviewWrap" style="margin-bottom:6px;">
 <div style="display:flex; align-items:center; gap:9px; min-width:0;">
@@ -1303,7 +1307,7 @@ Step 7: Submit BOTH Payment Proof Details (Required):*
 <button type="button" class="jm-btn-sm danger" data-action="clear-upi-screenshot" aria-label="Remove screenshot">✕</button>
 </div>
 <div id="upiScreenshotHint" style="font-size:0.68rem; color:var(--text-muted); font-weight:600; line-height:1.4;">
-Accepted: JPG, JPEG, PNG, WEBP. Screenshot is required before confirming order.
+Accepted: JPG, JPEG, PNG, WEBP (Optional — helps faster verification).
 </div>
 </div>
 <!-- Step 7B: Enter 12-Digit UTR / Transaction ID (Required) -->
@@ -1327,7 +1331,7 @@ Enter your real 12-digit UPI UTR / Transaction ID to unlock CONFIRM ORDER.
 </div>
 <!-- Live Gate Status Before Confirm Order -->
 <div class="jm-alert warn" id="checkoutProofChecklistBox" style="margin-top:8px; margin-bottom:4px; font-size:0.72rem;" role="status" aria-live="polite">
-<span id="checkoutProofChecklistText">⚠️Upload Payment Screenshot and enter valid 12-digit UTR to unlock CONFIRM ORDER.</span>
+<span id="checkoutProofChecklistText">⚠️Enter valid 12-digit UTR to unlock CONFIRM ORDER (Screenshot &amp; GPay Name are optional).</span>
 </div>
 <div id="upiVerificationNote" style="font-size:0.66rem; color:var(--danger); margin-top:4px;font-weight:700;">
 * Submitting Screenshot &amp; UTR does NOT auto-verify payment. Order remains <strong>PAYMENT_PENDING_VERIFICATION</strong> until Admin verifies bank credit.
@@ -2428,6 +2432,6 @@ Submit Request
 </div>
 </div>
 </div>
-<script defer src="/app.js?v=116"></script>
+<script defer src="/app.js?v=117"></script>
 </body>
 </html>
