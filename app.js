@@ -15,8 +15,8 @@ When left blank, JantaMart runs seamlessly on the verified built-in catalog.
 ======================================================================
 == */
 JM.Config = {
-APP_VERSION: "2.18.0-v118-0-phase1-hardening",
-CACHE_VERSION: "jm_v2_18_118_0_3sheet",
+APP_VERSION: "2.19.0-v119-0-phase2-speed-ux",
+CACHE_VERSION: "jm_v2_19_119_0_3sheet",
 CACHE_TTL_MS: 2 * 60 * 1000,
 API_TIMEOUT_MS: 14000,
 ORDER_COOLDOWN_MS: 10000,
@@ -227,6 +227,7 @@ savedAddresses: [],
 selectedAddressId: "",
 pendingDeleteAddressId: "",
 activeGpsPin: null,
+gpsSkippedConfirmed: false,
 paymentMode: "Pre-Pay UPI / QR",
 upiProofMethod: "screenshot",
 upiScreenshot: {
@@ -2066,6 +2067,10 @@ const gPayLbl = JM.Utils.el("lblUpiPayerName");
 const gPayInp = JM.Utils.el("upiPayerName");
 if (gPayLbl) gPayLbl.textContent = this.tr("GPay / PhonePe / Paytm Name (Optional)", "GPay / PhonePe / Paytm नाम (वैकल्पिक)", "GPay / PhonePe / Paytm नाव (ऐच्छिक)");
 if (gPayInp) gPayInp.placeholder = this.tr("e.g. Arjun Kamble (Name shown on UPI payment)", "जैसे: अर्जुन कांबले (UPI पेमेंट वाला नाम)", "उदा. अर्जुन कांबळे (UPI पेमेंटवरचे नाव)");
+const gpsSkipLbl = JM.Utils.el("lblGpsSkipFallback");
+if (gpsSkipLbl) gpsSkipLbl.textContent = this.tr("GPS not working indoors? Continue with Landmark Only", "घर के अंदर GPS नहीं मिल रहा? लैंडमार्क के साथ आगे बढ़ें", "घरात GPS मिळत नाही का? जवळच्या खुणेसह (Landmark) पुढे जा");
+const utrTip = JM.Utils.el("upiUtrGuideTip");
+if (utrTip) utrTip.innerHTML = this.tr("💡<strong>Where to find 12-digit UTR?</strong> GPay → UPI transaction ID • PhonePe → UTR • Paytm → UPI Ref No.", "💡<strong>12-अंकीय UTR कहाँ मिलेगा?</strong> GPay → UPI transaction ID • PhonePe → UTR • Paytm → UPI Ref No.", "💡<strong>12-अंकी UTR कुठे दिसेल?</strong> GPay → UPI transaction ID • PhonePe → UTR • Paytm → UPI Ref No.");
 if (sDlBtn) sDlBtn.textContent = this.tr("Download Bill", "बिल डाउनलोड करें", "बिल डाउनलोड करा");
 if (sPrevLbl) sPrevLbl.textContent = this.tr("Preview Message", "मैसेज प्रीव्यू", "मेसेज प्रिव्ह्यू");
 if (s10T) s10T.textContent = this.tr("📲Step 10: Send / Share Bill on WhatsApp", "📲चरण 10: WhatsApp पर बिल भेजें / शेयर करें", "📲पायरी 10: WhatsApp वर बिल पाठवा / शेअर करा");
@@ -4317,6 +4322,13 @@ const cutoff = Number(slotObj.cutoffMins);
 if (!Number.isFinite(cutoff) || cutoff >= 1440) return false;
 return nowMins >= cutoff;
 },
+isSlotFull: function (slotObj) {
+if (!slotObj) return false;
+if (slotObj.isFull === true) return true;
+const maxCap = Number(slotObj.maxOrders) || 0;
+const booked = Number(slotObj.bookedCount) || 0;
+return maxCap > 0 && booked >= maxCap;
+},
 getSlotLabel: function (slotObj) {
 if (!slotObj) return "";
 if (JM.State.lang === "mr") return slotObj.label_mr || slotObj.label_en;
@@ -4326,7 +4338,7 @@ return slotObj.label_en;
 getActiveSlots: function () {
 const self = this;
 const all = this.getConfiguredSlots();
-const available = all.filter(function (s) { return !self.isSlotExpired(s); });
+const available = all.filter(function (s) { return !self.isSlotExpired(s) && !self.isSlotFull(s); });
 return available.length > 0 ? available : [all[all.length - 1]];
 },
 isSelectedSlotValid: function (slotValue) {
@@ -4337,7 +4349,7 @@ return s.id === slotValue || s.label_en === slotValue || self.getSlotLabel(s) ==
 slotValue;
 });
 if (!found) return true;
-return !this.isSlotExpired(found);
+return !this.isSlotExpired(found) && !this.isSlotFull(found);
 },
 refreshSlotDropdowns: function () {
 const self = this;
@@ -4353,14 +4365,17 @@ sel.innerHTML = "";
 let firstOpenVal = "";
 slots.forEach(function (slot) {
 const expired = self.isSlotExpired(slot);
+const isFull = !expired && self.isSlotFull(slot);
 const opt = document.createElement("option");
 const baseLabel = self.getSlotLabel(slot);
 opt.value = slot.label_en;
 opt.dataset.slotId = slot.id;
 let display = baseLabel;
 if (expired) {
-display = "🔒" + baseLabel + " (" + JM.I18n.tr("Cutoff Passed", "समय समाप्त", "वेळ संपली") +
-")";
+display = "🔒" + baseLabel + " (" + JM.I18n.tr("Cutoff Passed", "समय समाप्त", "वेळ संपली") + ")";
+opt.disabled = true;
+} else if (isFull) {
+display = "🚫" + baseLabel + " (" + JM.I18n.tr("Slot Full — Next Slot Open", "स्लॉट फुल — अगला स्लॉट चुनें", "स्लॉट पूर्ण — पुढील स्लॉट निवडा") + ")";
 opt.disabled = true;
 } else if (selectId === "deliverySlot" && morningOnlyInCart && slot.isEvening) {
 display = baseLabel + " (" + JM.I18n.tr("Morning preferred for leafy", "पत्तेदार हेतु सुबह श्रेष्ठ",
@@ -4368,7 +4383,7 @@ display = baseLabel + " (" + JM.I18n.tr("Morning preferred for leafy", "पत�
 }
 opt.textContent = display;
 sel.appendChild(opt);
-if (!expired && !firstOpenVal) {
+if (!expired && !isFull && !firstOpenVal) {
 firstOpenVal = opt.value;
 }
 });
@@ -5100,6 +5115,9 @@ isEvening: /evening|5:30|6:00|pm/i.test(labelEn) && !/morning/i.test(labelEn),
 label_en: labelEn,
 label_hi: String(r.label_hi || labelEn).trim(),
 label_mr: String(r.label_mr || labelEn).trim(),
+maxOrders: Number(r.max_orders_per_slot) || 0,
+bookedCount: Number(r.booked_count) || 0,
+isFull: Boolean(r.is_full === true || (Number(r.max_orders_per_slot) > 0 && Number(r.booked_count) >= Number(r.max_orders_per_slot))),
 active: active
 });
 });
@@ -8910,9 +8928,15 @@ const dock = JM.Utils.el("modalActionBtnContainer");
 if (dock) {
 if (!isPurchasable) {
 dock.innerHTML =
-'<button type="button" class="jm-btn-oos" style="min-height:44px; font-size:0.9rem;" disabled aria-disabled="true">' +
+'<div style="display:flex; gap:6px; width:100%;">' +
+'<button type="button" class="jm-btn-oos" style="flex:1; min-height:44px; font-size:0.84rem;" disabled aria-disabled="true">' +
 JM.Utils.sanitizeText(JM.I18n.t("outOfStock")) +
-"</button>";
+"</button>" +
+'<button type="button" class="jm-btn-sm brand" style="min-height:44px; background:#15803D; border-color:#15803D; white-space:nowrap;" data-action="oos-notify-wa" data-pid="' + prod.id + '">' +
+'<i class="fa-brands fa-whatsapp" aria-hidden="true"></i> ' +
+JM.Utils.sanitizeText(JM.I18n.tr("Notify Me", "सूचित करें", "कळवा")) +
+"</button>" +
+"</div>";
 } else if (isMagicCtx) {
 const magicBtnLabel = (pdpCtx && pdpCtx.choiceId)
 ? JM.I18n.t("mlConfirmSelectionBtn")
@@ -11776,6 +11800,24 @@ this.renderAll();
 if (JM.Checkout) JM.Checkout.checkAddressGate();
 JM.Utils.showToast(JM.I18n.tr("Address removed.", "पता हटा दिया गया।", "पत्ता काढून टाकला."));
 },
+enableGpsLandmarkFallback: function () {
+JM.State.gpsSkippedConfirmed = true;
+const skipBtn = JM.Utils.el("btnGpsSkipFallback");
+if (skipBtn) skipBtn.style.display = "none";
+const badge = JM.Utils.el("gpsStepStatusBadge");
+if (badge) {
+badge.className = "jm-tag blue";
+badge.textContent = JM.I18n.tr("Landmark Mode", "लैंडमार्क मोड", "लँडमार्क मोड");
+}
+const errBox = JM.Utils.el("gpsErrorBox");
+if (errBox) errBox.style.display = "none";
+if (JM.Checkout && JM.Checkout.checkAddressGate) JM.Checkout.checkAddressGate();
+JM.Utils.showToast(JM.I18n.tr(
+"✅ Landmark delivery mode enabled. You can proceed to payment below.",
+"✅ लैंडमार्क डिलीवरी मोड सक्रिय। अब आप नीचे भुगतान कर सकते हैं।",
+"✅ लँडमार्क डिलिव्हरी मोड सुरू झाला आहे. आता तुम्ही खाली पेमेंट करू शकता."
+));
+},
 isValidGpsPin: function (pin) {
 if (!pin || typeof pin !== "object") return false;
 const lat = Number(pin.lat);
@@ -11843,6 +11885,7 @@ return;
 }
 pinObj.mapsUrl = JM.Address.buildMapsUrl(pinObj);
 JM.State.activeGpsPin = pinObj;
+JM.State.gpsSkippedConfirmed = false;
 const selAddr = (JM.State.savedAddresses || []).find(function (a) { return a.id === JM.State.selectedAddressId; });
 if (selAddr) {
 selAddr.gps = pinObj;
@@ -12625,24 +12668,33 @@ this.verifyCartLiveOnServer();
 checkAddressGate: function () {
 const res = JM.Address.readAndValidateForm("chk", JM.Address.getPreferredAddress());
 const hasValidGps = JM.Address.isValidGpsPin(JM.State.activeGpsPin);
+const gpsReadyOrFallback = hasValidGps || Boolean(JM.State.gpsSkippedConfirmed);
 const banner = JM.Utils.el("gpsGateStatusBanner");
 const icon = JM.Utils.el("gpsGateIcon");
 const txt = JM.Utils.el("gpsGateStatusText");
 const paySec = JM.Utils.el("paymentAndConfirmSection");
 const dock = JM.Utils.el("checkoutFooterDock");
-if (res.ok && hasValidGps) {
+const skipBtn = JM.Utils.el("btnGpsSkipFallback");
+if (skipBtn) skipBtn.style.display = gpsReadyOrFallback ? "none" : "inline-flex";
+if (res.ok && gpsReadyOrFallback) {
 if (banner) banner.className = "jm-alert success";
 if (icon) icon.className = "fa-solid fa-circle-check";
 if (txt) {
-txt.textContent = JM.I18n.tr(
+txt.textContent = hasValidGps
+? JM.I18n.tr(
 "✅Address & Live GPS verified for " + res.record.locality + " (" + res.record.pincode + "). Payment Step unlocked below.",
 "✅पता और लाइव GPS सत्यापित (" + res.record.locality + " - " + res.record.pincode + ")। नीचे भुगतान चरण खुल गया है।",
 "✅पत्ता व लाईव्ह GPS जोडले गेले (" + res.record.locality + " - " + res.record.pincode + "). खाली पेमेंट पायरी सुरू झाली आहे."
+)
+: JM.I18n.tr(
+"✅Address & Landmark verified for " + res.record.locality + " (" + res.record.pincode + "). Payment Step unlocked below.",
+"✅पता और लैंडमार्क सत्यापित (" + res.record.locality + " - " + res.record.pincode + ")। नीचे भुगतान चरण खुल गया है।",
+"✅पत्ता व लँडमार्क पडताळले (" + res.record.locality + " - " + res.record.pincode + "). खाली पेमेंट पायरी सुरू झाली आहे."
 );
 }
 if (paySec) paySec.style.display = "block";
 this.updateConfirmButtonState();
-return { ok: true, record: res.record, gpsOk: true };
+return { ok: true, record: res.record, gpsOk: hasValidGps, gpsFallback: !hasValidGps };
 }
 if (banner) banner.className = "jm-alert danger";
 if (icon) icon.className = "fa-solid fa-lock";
@@ -12667,7 +12719,7 @@ const utrBadge = JM.Utils.el("upiUtrStatusBadge");
 const chkBox = JM.Utils.el("checkoutProofChecklistBox");
 const chkTxt = JM.Utils.el("checkoutProofChecklistText");
 const addrRes = JM.Address.readAndValidateForm("chk", JM.Address.getPreferredAddress());
-const gpsOk = JM.Address.isValidGpsPin(JM.State.activeGpsPin);
+const gpsOk = JM.Address.isValidGpsPin(JM.State.activeGpsPin) || Boolean(JM.State.gpsSkippedConfirmed);
 const codOn = JM.Payment.isCodEnabled();
 const upiOn = JM.Payment.isUpiEnabled();
 const isUpi = JM.State.paymentMode.indexOf("Pre-Pay") >= 0 || JM.State.paymentMode.indexOf("UPI / QR") >= 0;
@@ -12818,21 +12870,22 @@ const formBox = JM.Utils.el("checkoutAddressFormContainer");
 if (formBox) formBox.classList.remove("collapsed");
 return;
 }
-/* 3B. Mandatory Live GPS Location Revalidation (No Fake/Default Location Accepted) */
-if (!JM.Address.isValidGpsPin(JM.State.activeGpsPin)) {
+/* 3B. Live GPS Location Revalidation (Supports Explicit Landmark Fallback) */
+const hasLiveGpsSub = JM.Address.isValidGpsPin(JM.State.activeGpsPin);
+if (!hasLiveGpsSub && !JM.State.gpsSkippedConfirmed) {
 const gpsMsg = JM.I18n.tr(
-"📍Live GPS Location is required before placing an order. Please attach your Live GPS pin.",
-"📍ऑर्डर देने से पहले लाइव GPS लोकेशन अनिवार्य है। कृपया अपनी लाइव GPS लोकेशन जोड़ें।",
-"📍ऑर्डर देण्यापूर्वी लाईव्ह GPS लोकेशन अनिवार्य आहे. कृपया तुमचे लाईव्ह GPS लोकेशन जोडा."
+"📍Please attach Live GPS Location or tap 'Continue with Landmark Only' above.",
+"📍कृपया लाइव GPS जोड़ें या ऊपर 'लैंडमार्क के साथ आगे बढ़ें' चुनें।",
+"📍कृपया लाईव्ह GPS जोडा किंवा वरील 'लँडमार्कसह पुढे जा' निवडा."
 );
 JM.Address.showGpsError(gpsMsg);
 JM.Utils.showToast("⚠️ " + gpsMsg, 4000);
 this.checkAddressGate();
 return;
 }
-addrCheck.record.gps = Object.assign({}, JM.State.activeGpsPin, {
-mapsUrl: JM.Address.buildMapsUrl(JM.State.activeGpsPin)
-});
+addrCheck.record.gps = hasLiveGpsSub
+? Object.assign({}, JM.State.activeGpsPin, { mapsUrl: JM.Address.buildMapsUrl(JM.State.activeGpsPin) })
+: null;
 const savedAddr = JM.Address.upsertAddress(addrCheck.record);
 /* 4. Revalidate Sheet-Controlled Payment Mode (COD / UPI) & Mandatory Screenshot + 12-Digit UTR */
 const isPrePayUpi = JM.State.paymentMode.indexOf("Pre-Pay") >= 0 ||
@@ -15548,6 +15601,21 @@ break;
 case "capture-gps":
 JM.Address.captureGpsPin();
 break;
+case "skip-gps-fallback":
+JM.Address.enableGpsLandmarkFallback();
+break;
+case "oos-notify-wa": {
+const oosProd = JM.Catalog.getAnyProductById(d.pid);
+const oosName = oosProd ? JM.I18n.getProductName(oosProd) : "Fresh Produce";
+const oosMsg = JM.I18n.tr(
+"Hi JantaMart, please notify me on WhatsApp when " + oosName + " is back in fresh stock!",
+"नमस्ते JantaMart, कृपया " + oosName + " ताज़ा स्टॉक में वापस आने पर मुझे WhatsApp पर सूचित करें!",
+"नमस्कार JantaMart, कृपया " + oosName + " ताज्या स्टॉकमध्ये परत आल्यावर मला WhatsApp वर कळवा!"
+);
+const oosUrl = "https://api.whatsapp.com/send?phone=" + encodeURIComponent(JM.Config.STORE.BUSINESS_PHONE) + "&text=" + encodeURIComponent(oosMsg);
+global.open(oosUrl, "_blank", "noopener,noreferrer");
+break;
+}
 case "set-payment":
 JM.Payment.setMode(d.mode);
 break;
@@ -16842,7 +16910,10 @@ assert("110. v116: Paid-But-Save-Failed Recovery Card Wired", p1Rec110, "Zero lo
 const p1Pay111 = JM.Orders.buildTwoLayerOrderPayload({ orderId: "JM-T116", customer: { name: "T", phone: "9876543210" }, screenshotName: "s.jpg", screenshotAttached: true, billStatus: "CREATED", _screenshotPayload: { name: "s.jpg", mimeType: "image/jpeg", base64: "AAA" }, items: [] });
 assert("111. v116: Two-Layer Payload Carries Screenshot & billStatus Privately", p1Pay111.businessOrder.billStatus === "CREATED" && p1Pay111.secretCustomer.screenshotName === "s.jpg" && p1Pay111.secretCustomer.screenshotPayload.base64 === "AAA", "Verified");
 assert("112. v118: JM.Sync.syncStoreComplianceUI Restored & Active", typeof JM.Sync.syncStoreComplianceUI === "function", "Footer/Checkout/Receipt compliance sync");
-assert("113. v118: Release Version Active", JM.Config.APP_VERSION === "2.18.0-v118-0-phase1-hardening", JM.Config.APP_VERSION);
+assert("113. v119: GPS Landmark Fallback Supported Without Breaking Default Gate", typeof JM.Address.enableGpsLandmarkFallback === "function" && Boolean(JM.Utils.el("btnGpsSkipFallback")), "Landmark fallback ready");
+assert("114. v119: 12-Digit UTR Helper Guide Rendered", Boolean(JM.Utils.el("upiUtrGuideTip")), "GPay/PhonePe/Paytm UTR tip active");
+assert("115. v119: Delivery Slot Capacity Guard Active", typeof JM.Slots.isSlotFull === "function" && JM.Slots.isSlotFull({ maxOrders: 10, bookedCount: 10 }) === true && JM.Slots.isSlotFull({ maxOrders: 0, bookedCount: 50 }) === false, "Slot cap verified");
+assert("116. v119: Release Version Active", JM.Config.APP_VERSION === "2.19.0-v119-0-phase2-speed-ux", JM.Config.APP_VERSION);
 if (global.console && global.console.table) global.console.table(checks);
 return checks;
 };

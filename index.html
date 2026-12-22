@@ -127,7 +127,7 @@ at deploy) -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&display=swap" />
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
 </noscript>
-<link rel="stylesheet" href="/app.css?v=118" />
+<link rel="stylesheet" href="/app.css?v=119" />
 </head>
 <body>
 <!-- Branded PWA Launch Splash Screen (Auto-hides cleanly on boot) -->
@@ -1158,6 +1158,10 @@ Name (Optional)</label>
 <span id="gpsPinBtnText">Attach Your Live GPS Location (Required)</span>
 </button>
 <div class="jm-alert danger" id="gpsErrorBox" style="display:none; margin-bottom:8px;" role="alert"></div>
+<button type="button" class="jm-btn-sm" id="btnGpsSkipFallback" data-action="skip-gps-fallback" style="width:100%; justify-content:center; margin-bottom:6px; background:#F8FAFC; color:var(--text-muted); border:1px dashed #CBD5E1; font-size:0.72rem;">
+<i class="fa-solid fa-map-pin" aria-hidden="true"></i>
+<span id="lblGpsSkipFallback">GPS not working indoors? Continue with Landmark Only</span>
+</button>
 <div class="jm-gps-preview-card" id="gpsLocationPreviewBox" style="display:none;">
 <div class="jm-gps-coords-row">
 <span id="gpsCoordsText" style="font-size:0.73rem; font-weight:800; color:var(--brand-dark);">Lat: --, Lng: --</span>
@@ -1325,6 +1329,9 @@ Accepted: JPG, JPEG, PNG, WEBP (Optional — helps faster verification).
 </div>
 </div>
 <input type="tel" id="upiTxnId" class="jm-input" inputmode="numeric" maxlength="12" placeholder="Enter or Paste 12-digit Bank UTR / Transaction ID" autocomplete="off" />
+<div id="upiUtrGuideTip" style="font-size:0.67rem; color:var(--text-muted); background:#F1F5F9; padding:5px 8px; border-radius:6px; margin-top:5px; line-height:1.4;">
+💡<strong>Where to find 12-digit UTR?</strong> GPay → UPI transaction ID • PhonePe → UTR • Paytm → UPI Ref No.
+</div>
 <div id="upiAutoPlaceHint" style="font-size:0.69rem; color:var(--info); font-weight:700; margin-top:5px;">
 Enter your real 12-digit UPI UTR / Transaction ID to unlock CONFIRM ORDER.
 </div>
@@ -2432,6 +2439,6 @@ Submit Request
 </div>
 </div>
 </div>
-<script defer src="/app.js?v=118"></script>
+<script defer src="/app.js?v=119"></script>
 </body>
 </html>
