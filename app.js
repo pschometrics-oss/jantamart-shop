@@ -15,8 +15,8 @@ When left blank, JantaMart runs seamlessly on the verified built-in catalog.
 ======================================================================
 == */
 JM.Config = {
-APP_VERSION: "2.17.1-v117-1-fast-load-order",
-CACHE_VERSION: "jm_v2_17_117_1_3sheet",
+APP_VERSION: "2.18.0-v118-0-phase1-hardening",
+CACHE_VERSION: "jm_v2_18_118_0_3sheet",
 CACHE_TTL_MS: 2 * 60 * 1000,
 API_TIMEOUT_MS: 14000,
 ORDER_COOLDOWN_MS: 10000,
@@ -4746,6 +4746,163 @@ if (JM.UI && JM.UI.refreshAllViews) JM.UI.refreshAllViews();
 }
 return { synced: hydratedFromCache, source: hydratedFromCache ? "idb_cache" : "fallback" };
 });
+},
+syncStoreComplianceUI: function () {
+const store = JM.Config.STORE;
+const bill = JM.Config.BILLING;
+const fssaiNo = String(store.FSSAI_NO || "").trim();
+const fssaiBiz = String(store.FSSAI_BUSINESS_NAME || "").trim();
+const fssaiValid = String(store.FSSAI_VALID_UPTO || "").trim();
+const fssaiCert = JM.Utils.sanitizeUrl(store.FSSAI_CERTIFICATE_URL || "");
+const shopAddr = String(store.SHOP_ADDRESS || "").trim();
+const officer = String(store.GRIEVANCE_OFFICER || "Arjun Kamble").trim();
+const email = String(store.SUPPORT_EMAIL || "").trim();
+const gbpUrl = JM.Utils.sanitizeUrl(store.GBP_URL || "");
+const dispPhone = String(store.DISPLAY_PHONE || "+91 8169917375").trim();
+
+/* 1. Footer Compliance & Store Info */
+const fBiz = JM.Utils.el("footerFssaiBizName");
+const fWrap = JM.Utils.el("footerFssaiWrap");
+const fNo = JM.Utils.el("footerFssaiNo");
+const fValid = JM.Utils.el("footerFssaiValidWrap");
+const fCert = JM.Utils.el("footerFssaiCertLink");
+if (fBiz) fBiz.textContent = fssaiBiz || "JantaMart.shop";
+if (fWrap) fWrap.style.display = fssaiNo ? "inline" : "none";
+if (fNo) fNo.textContent = fssaiNo;
+if (fValid) {
+if (fssaiNo && fssaiValid) {
+fValid.style.display = "inline";
+fValid.textContent = " (Valid upto: " + fssaiValid + ")";
+} else {
+fValid.style.display = "none";
+fValid.textContent = "";
+}
+}
+if (fCert) {
+if (fssaiNo && fssaiCert) {
+fCert.href = fssaiCert;
+fCert.style.display = "inline";
+} else {
+fCert.style.display = "none";
+fCert.removeAttribute("href");
+}
+}
+const fAddr = JM.Utils.el("footerBusinessAddress");
+if (fAddr) {
+fAddr.textContent = shopAddr || "Dharavi (400017), Sion (400022) & Matunga (400019), Mumbai, Maharashtra";
+}
+const fOfficer = JM.Utils.el("footerGrievanceOfficer");
+const fGPhone = JM.Utils.el("footerGrievancePhone");
+if (fOfficer) fOfficer.textContent = officer;
+if (fGPhone) fGPhone.textContent = dispPhone;
+const fEmailWrap = JM.Utils.el("footerSupportEmailWrap");
+const fEmail = JM.Utils.el("footerSupportEmail");
+if (fEmailWrap && fEmail) {
+if (email) {
+fEmailWrap.style.display = "inline";
+fEmail.textContent = email;
+fEmail.href = "mailto:" + email;
+} else {
+fEmailWrap.style.display = "none";
+fEmail.textContent = "";
+}
+}
+const fGbp = JM.Utils.el("footerGbpLink");
+if (fGbp) {
+if (gbpUrl) {
+fGbp.href = gbpUrl;
+fGbp.style.display = "inline-flex";
+} else {
+fGbp.style.display = "none";
+}
+}
+/* 2. Dynamic Order Hours & B2B Terms From Sheet 1 Settings */
+const fHours = JM.Utils.el("footerHoursVal");
+if (fHours && JM.Slots && JM.Slots.formatMinutesTo12h) {
+const openStr = JM.Slots.formatMinutesTo12h(store.OPEN_MINUTES_IST);
+const closeStr = JM.Slots.formatMinutesTo12h(store.CLOSE_MINUTES_IST);
+if (openStr && closeStr) {
+fHours.textContent = JM.I18n.tr(
+"Daily, " + openStr + " to " + closeStr + " (Morning Early, Mid-Morning & Evening Slots)",
+"प्रतिदिन " + openStr + " से " + closeStr + " (3 दैनिक ताज़े स्लॉट्स)",
+"दररोज " + openStr + " ते " + closeStr + " (3 दैनिक ताजे स्लॉट्स)"
+);
+}
+}
+const b2bNote = JM.Utils.el("b2bSubNoticeTxt");
+if (b2bNote) {
+b2bNote.textContent = JM.I18n.tr(
+"Hotels, Restaurants, Grocery & Vegetable Shops, Retailers, Caterers, Canteens & Wholesale Packs • B2B Sacks: Min Order ₹" + bill.B2B_MIN_ORDER + ", Free Transport ₹" + bill.B2B_FREE_TRANSPORT + "+ (₹" + bill.B2B_TRANSPORT_FEE + " below, Zero-Credit) • Wholesale Value Packs follow separate pack limits.",
+"होटल, रेस्टोरेंट, किराना व सब्ज़ी दुकान, रिटेलर, कैटरर, कैंटीन व होलसेल पैक • B2B बोरी नियम: न्यूनतम ₹" + bill.B2B_MIN_ORDER + ", ₹" + bill.B2B_FREE_TRANSPORT + "+ पर मुफ़्त ट्रांसपोर्ट (₹" + bill.B2B_TRANSPORT_FEE + " नीचे, ज़ीरो-क्रेडिट)।",
+"हॉटेल्स, रेस्टॉरंट्स, किराणा व भाजी दुकाने, रिटेलर्स, केटरर्स, कॅन्टीन व होलसेल पॅक्स • B2B गोणी नियम: किमान ₹" + bill.B2B_MIN_ORDER + ", ₹" + bill.B2B_FREE_TRANSPORT + "+ वर मोफत ट्रान्सपोर्ट (₹" + bill.B2B_TRANSPORT_FEE + " खाली, झिरो-क्रेडिट)."
+);
+}
+const cartB2bTxt = JM.Utils.el("cartB2bRuleText");
+if (cartB2bTxt) {
+cartB2bTxt.innerHTML = "🏬<strong>" + JM.Utils.sanitizeText(JM.I18n.tr("Business & Bulk Orders (B2B) Active:", "B2B थोक कार्ट सक्रिय:", "बिझनेस व घाऊक (B2B) कार्ट सक्रिय:")) + "</strong> Min Order ₹" + bill.B2B_MIN_ORDER + " • Free Transport on ₹" + bill.B2B_FREE_TRANSPORT + "+ (₹" + bill.B2B_TRANSPORT_FEE + " below) • Zero-Credit Policy.";
+}
+/* 3. Checkout FSSAI & Verified Address Bar */
+const chkBar = JM.Utils.el("checkoutFssaiBar");
+if (chkBar) {
+if (fssaiNo || shopAddr) {
+const parts = [];
+if (shopAddr) parts.push("🏪 " + JM.Utils.sanitizeText(shopAddr));
+if (fssaiNo) {
+parts.push("<strong>FSSAI Reg. No.:</strong> " + JM.Utils.sanitizeText(fssaiNo) + (fssaiValid ? (" (Valid upto: " + JM.Utils.sanitizeText(fssaiValid) + ")") : ""));
+}
+if (fssaiNo && fssaiCert) {
+parts.push('<a href="' + JM.Utils.escapeAttr(fssaiCert) + '" target="_blank" rel="noopener noreferrer" style="color:var(--info); font-weight:800; text-decoration:underline;">View Certificate</a>');
+}
+chkBar.innerHTML = parts.join(" • ");
+chkBar.style.display = "flex";
+} else {
+chkBar.innerHTML = "";
+chkBar.style.display = "none";
+}
+}
+/* 4. Digital Receipt Verified Address, Email & FSSAI */
+const rAddr = JM.Utils.el("receiptShopAddressWrap");
+if (rAddr) {
+if (shopAddr) {
+rAddr.textContent = shopAddr;
+rAddr.style.display = "block";
+} else {
+rAddr.textContent = "";
+rAddr.style.display = "none";
+}
+}
+const rEmailWrap = JM.Utils.el("receiptStoreEmailWrap");
+const rEmail = JM.Utils.el("receiptStoreEmail");
+if (rEmailWrap && rEmail) {
+if (email) {
+rEmail.textContent = email;
+rEmailWrap.style.display = "inline";
+} else {
+rEmail.textContent = "";
+rEmailWrap.style.display = "none";
+}
+}
+const rFssaiWrap = JM.Utils.el("receiptFssaiWrap");
+const rFssaiLine = JM.Utils.el("receiptFssaiLine");
+const rFssaiCert = JM.Utils.el("receiptFssaiCertLink");
+if (rFssaiWrap && rFssaiLine) {
+if (fssaiNo) {
+rFssaiWrap.style.display = "inline";
+rFssaiLine.textContent = "FSSAI: " + fssaiNo + (fssaiValid ? (" (Valid upto: " + fssaiValid + ")") : "");
+if (rFssaiCert) {
+if (fssaiCert) {
+rFssaiCert.href = fssaiCert;
+rFssaiCert.style.display = "inline";
+} else {
+rFssaiCert.style.display = "none";
+}
+}
+} else {
+rFssaiWrap.style.display = "none";
+rFssaiLine.textContent = "";
+if (rFssaiCert) rFssaiCert.style.display = "none";
+}
+}
 },
 postSyncRefresh: function () {
 if (JM.I18n && JM.I18n.applyStaticUI) JM.I18n.applyStaticUI();
@@ -16684,7 +16841,8 @@ const p1Rec110 = Boolean(JM.Utils.el("checkoutSaveErrorCard") && JM.Utils.el("ch
 assert("110. v116: Paid-But-Save-Failed Recovery Card Wired", p1Rec110, "Zero lost UPI orders");
 const p1Pay111 = JM.Orders.buildTwoLayerOrderPayload({ orderId: "JM-T116", customer: { name: "T", phone: "9876543210" }, screenshotName: "s.jpg", screenshotAttached: true, billStatus: "CREATED", _screenshotPayload: { name: "s.jpg", mimeType: "image/jpeg", base64: "AAA" }, items: [] });
 assert("111. v116: Two-Layer Payload Carries Screenshot & billStatus Privately", p1Pay111.businessOrder.billStatus === "CREATED" && p1Pay111.secretCustomer.screenshotName === "s.jpg" && p1Pay111.secretCustomer.screenshotPayload.base64 === "AAA", "Verified");
-assert("112. v116: Release Version Active", JM.Config.APP_VERSION === "2.16.0-v116-0-phase1-fixes", JM.Config.APP_VERSION);
+assert("112. v118: JM.Sync.syncStoreComplianceUI Restored & Active", typeof JM.Sync.syncStoreComplianceUI === "function", "Footer/Checkout/Receipt compliance sync");
+assert("113. v118: Release Version Active", JM.Config.APP_VERSION === "2.18.0-v118-0-phase1-hardening", JM.Config.APP_VERSION);
 if (global.console && global.console.table) global.console.table(checks);
 return checks;
 };
