@@ -15,8 +15,8 @@ When left blank, JantaMart runs seamlessly on the verified built-in catalog.
 ======================================================================
 == */
 JM.Config = {
-APP_VERSION: "2.17.0-v117-0-optional-ss-gpay",
-CACHE_VERSION: "jm_v2_17_117_0_3sheet",
+APP_VERSION: "2.17.1-v117-1-fast-load-order",
+CACHE_VERSION: "jm_v2_17_117_1_3sheet",
 CACHE_TTL_MS: 2 * 60 * 1000,
 API_TIMEOUT_MS: 14000,
 ORDER_COOLDOWN_MS: 10000,
@@ -4700,7 +4700,7 @@ return earlyData;
 }
 return self.fetchCached("master_json", apiUrl + (apiUrl.indexOf("?") >= 0 ? "&" : "?") + "action=get_master_data", true, true);
 });
-} else if (cacheFresh) {
+} else if (cacheFresh && !navigator.onLine) {
 jsonPromise = Promise.resolve(cachedEntry.data);
 } else {
 jsonPromise = self.fetchCached("master_json", apiUrl + (apiUrl.indexOf("?") >= 0 ? "&" : "?") + "action=get_master_data", true, true);
@@ -4749,7 +4749,7 @@ return { synced: hydratedFromCache, source: hydratedFromCache ? "idb_cache" : "f
 },
 postSyncRefresh: function () {
 if (JM.I18n && JM.I18n.applyStaticUI) JM.I18n.applyStaticUI();
-this.syncStoreComplianceUI();
+if (typeof this.syncStoreComplianceUI === "function") this.syncStoreComplianceUI();
 if (JM.Payment && JM.Payment.syncPaymentOptionsUI)
 JM.Payment.syncPaymentOptionsUI();
 JM.Slots.refreshSlotDropdowns();
