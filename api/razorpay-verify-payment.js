@@ -1,5 +1,6 @@
-/* JantaMart.shop — Vercel Serverless Function: Verify Razorpay Signature (v120.0)
- * Uses Node.js built-in crypto HMAC-SHA256 + timingSafeEqual. Zero npm dependencies. */
+/* JantaMart.shop — Vercel Serverless Function: Verify Razorpay Signature + Live Amount (v120.1)
+ * Uses Node.js built-in crypto HMAC-SHA256 + timingSafeEqual + Razorpay Payments API fetch.
+ * Zero external npm dependencies. */
 const crypto = require("crypto");
 
 module.exports = async function handler(req, res) {
@@ -11,6 +12,7 @@ module.exports = async function handler(req, res) {
     return res.status(405).json({ ok: false, errorCode: "METHOD_NOT_ALLOWED", message: "POST required." });
   }
   try {
+    const keyId = String(process.env.RAZORPAY_KEY_ID || "").trim();
     const keySecret = String(process.env.RAZORPAY_KEY_SECRET || "").trim();
     if (!keySecret) {
       return res.status(503).json({
@@ -46,11 +48,49 @@ module.exports = async function handler(req, res) {
         message: "Payment signature verification failed."
       });
     }
+
+    let paidAmountPaise = 0;
+    let paymentStatus = "verified_hmac";
+    if (keyId) {
+      try {
+        const authHeader = "Basic " + Buffer.from(keyId + ":" + keySecret).toString("base64");
+        const payRes = await fetch("https://api.razorpay.com/v1/payments/" + encodeURIComponent(rzpPaymentId), {
+          method: "GET",
+          headers: { "Authorization": authHeader }
+        });
+        if (payRes.ok) {
+          const payData = await payRes.json();
+          if (payData && payData.id === rzpPaymentId) {
+            if (payData.order_id && payData.order_id !== rzpOrderId) {
+              return res.status(400).json({
+                ok: false,
+                verified: false,
+                errorCode: "ORDER_ID_MISMATCH",
+                message: "Razorpay Payment ID does not match Order ID."
+              });
+            }
+            if (payData.status !== "captured" && payData.status !== "authorized") {
+              return res.status(400).json({
+                ok: false,
+                verified: false,
+                errorCode: "PAYMENT_NOT_CAPTURED",
+                message: "Payment status is " + String(payData.status || "incomplete") + "."
+              });
+            }
+            paidAmountPaise = Number(payData.amount) || 0;
+            paymentStatus = String(payData.status);
+          }
+        }
+      } catch (ignore) {}
+    }
+
     return res.status(200).json({
       ok: true,
       verified: true,
       razorpayOrderId: rzpOrderId,
-      razorpayPaymentId: rzpPaymentId
+      razorpayPaymentId: rzpPaymentId,
+      paidAmountPaise: paidAmountPaise,
+      paymentStatus: paymentStatus
     });
   } catch (err) {
     return res.status(500).json({
