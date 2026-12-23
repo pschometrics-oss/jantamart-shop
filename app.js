@@ -15,8 +15,8 @@ When left blank, JantaMart runs seamlessly on the verified built-in catalog.
 ======================================================================
 == */
 JM.Config = {
-APP_VERSION: "2.19.0-v119-0-phase2-speed-ux",
-CACHE_VERSION: "jm_v2_19_119_0_3sheet",
+APP_VERSION: "2.20.0-v120-0-razorpay-live",
+CACHE_VERSION: "jm_v2_20_120_0_3sheet",
 CACHE_TTL_MS: 2 * 60 * 1000,
 API_TIMEOUT_MS: 14000,
 ORDER_COOLDOWN_MS: 10000,
@@ -73,6 +73,7 @@ DISPLAY_PHONE: "+91 8169917375",
 SUPPORT_EMAIL: "", /* Controlled via Sheet 1 Settings */
 COD_ENABLED: false, /* Controlled via Sheet 1 Settings: cod_enabled
 (currently OFF) */
+RAZORPAY_ENABLED: true, /* Controlled via Sheet 1 Settings: razorpay_enabled (yes/no) */
 UPI_ENABLED: true, /* Controlled via Sheet 1 Settings: upi_enabled (currently
 ON) */
 UPI_ID: "", /* 100% Controlled via Sheet 1 Settings: upi_id (Zero Hardcoded Personal UPI in
@@ -228,7 +229,7 @@ selectedAddressId: "",
 pendingDeleteAddressId: "",
 activeGpsPin: null,
 gpsSkippedConfirmed: false,
-paymentMode: "Pre-Pay UPI / QR",
+paymentMode: "Razorpay Online (UPI / Cards)",
 upiProofMethod: "screenshot",
 upiScreenshot: {
 file: null,
@@ -1843,6 +1844,12 @@ setTxt("lblSubstitutionPref", "subPrefLabel");
 setTxt("paymentOptionLabel", "paymentOption");
 setHtml("payCOD", this.t("payCodHtml"));
 setHtml("payUPI", this.t("payUpiHtml"));
+const btnRzp = JM.Utils.el("payRazorpay");
+if (btnRzp) btnRzp.innerHTML = this.tr("⚡Instant Online Pay<br /><small>(GPay / PhonePe / Cards)</small>", "⚡तुरंत ऑनलाइन पेमेंट<br /><small>(GPay / PhonePe / कार्ड)</small>", "⚡झटपट ऑनलाइन पेमेंट<br /><small>(GPay / PhonePe / कार्ड)</small>");
+const rzpT = JM.Utils.el("lblRzpInfoTitle");
+const rzpD = JM.Utils.el("lblRzpInfoDesc");
+if (rzpT) rzpT.textContent = this.tr("⚡Instant Auto-Verified Payment via Razorpay", "⚡Razorpay द्वारा तुरंत ऑटो-वेरिफ़ाइड पेमेंट", "⚡Razorpay द्वारे झटपट ऑटो-व्हेरिफाईड पेमेंट");
+if (rzpD) rzpD.innerHTML = this.tr("Pay securely with GPay, PhonePe, Paytm, UPI, Cards or Netbanking. <strong>No UTR or Screenshot required</strong> — order confirms instantly!", "GPay, PhonePe, Paytm, UPI या कार्ड से सुरक्षित भुगतान करें। <strong>UTR या स्क्रीनशॉट की ज़रूरत नहीं</strong> — ऑर्डर तुरंत कन्फर्म होगा!", "GPay, PhonePe, Paytm, UPI किंवा कार्डने सुरक्षित पेमेंट करा. <strong>UTR किंवा स्क्रीनशॉटची गरज नाही</strong> — ऑर्डर लगेच कन्फर्म होईल!");
 setTxt("lblQrScan", "qrScan");
 setTxt("lblQrPayable", "qrPayable");
 setTxt("btnCopyUpiIdTxt", "copyUpiId");
@@ -4971,6 +4978,8 @@ store.SUPPORT_EMAIL = (val && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(val)) ? val : ""
 store.COD_ENABLED = /^(yes|true|1|on)$/i.test(val);
 } else if (key === "upi_enabled") {
 store.UPI_ENABLED = /^(yes|true|1|on)$/i.test(val);
+} else if (key === "razorpay_enabled") {
+store.RAZORPAY_ENABLED = /^(yes|true|1|on)$/i.test(val);
 } else if (key === "upi_id") {
 store.UPI_ID = val;
 } else if (key === "upi_qr_url") {
@@ -12081,11 +12090,131 @@ MODULE 17: JM.Payment — DOORSTEP COD/UPI, CLIENT-SIDE QR & UTR GUARD
 ======================================================================
 == */
 JM.Payment = {
+isRazorpayEnabled: function () {
+return Boolean(JM.Config.STORE.RAZORPAY_ENABLED !== false);
+},
+isRazorpayMode: function (modeStr) {
+const m = String(modeStr !== undefined ? modeStr : (JM.State.paymentMode || "")).toLowerCase();
+return m.indexOf("razorpay") >= 0;
+},
 isCodEnabled: function () {
 return Boolean(JM.Config.STORE.COD_ENABLED === true);
 },
 isUpiEnabled: function () {
 return Boolean(JM.Config.STORE.UPI_ENABLED !== false);
+},
+launchRazorpayCheckout: function (orderId, amountInr, customer) {
+return new Promise(function (resolve) {
+if (typeof global.Razorpay !== "function") {
+resolve({ ok: false, errorCode: "SDK_NOT_LOADED", message: JM.I18n.tr("Payment popup is still loading. Please retry in 2 seconds or use Manual UPI.", "पेमेंट पॉप-अप लोड हो रहा है। 2 सेकंड बाद पुनः प्रयास करें या Manual UPI चुनें।", "पेमेंट पॉप-अप लोड होत आहे. २ सेकंदांनी पुन्हा प्रयत्न करा किंवा Manual UPI निवडा.") });
+return;
+}
+fetch("/api/razorpay-create-order", {
+method: "POST",
+headers: { "Content-Type": "application/json" },
+body: JSON.stringify({
+orderId: orderId,
+amountInr: amountInr,
+customerName: customer ? customer.name : "",
+phone: customer ? customer.phone : ""
+})
+})
+.then(function (r) { return r.json().then(function (d) { return { status: r.status, data: d }; }); })
+.then(function (res) {
+if (!res.data || !res.data.ok || !res.data.razorpayOrderId || !res.data.keyId) {
+resolve({
+ok: false,
+errorCode: (res.data && res.data.errorCode) || "CREATE_ORDER_FAILED",
+message: (res.data && res.data.message) || JM.I18n.tr("Could not start online payment. Please try Manual UPI.", "ऑनलाइन पेमेंट शुरू नहीं हो सका। कृपया Manual UPI आज़माएँ।", "ऑनलाइन पेमेंट सुरू होऊ शकले नाही. कृपया Manual UPI वापरा.")
+});
+return;
+}
+let settled = false;
+const options = {
+key: res.data.keyId,
+amount: res.data.amount,
+currency: res.data.currency || "INR",
+name: JM.Config.STORE.MERCHANT_NAME || "JantaMart",
+description: "Fresh Produce Order " + orderId,
+order_id: res.data.razorpayOrderId,
+prefill: {
+name: (customer && customer.name) || "",
+contact: (customer && customer.phone) ? ("+91" + String(customer.phone).replace(/\D/g, "").slice(-10)) : ""
+},
+notes: { jantamart_order_id: orderId },
+theme: { color: "#143B2B" },
+modal: {
+ondismiss: function () {
+if (!settled) {
+settled = true;
+resolve({ ok: false, cancelled: true, errorCode: "USER_CANCELLED", message: JM.I18n.tr("Payment cancelled. Your cart is safe.", "भुगतान रद्द किया गया। आपका कार्ट सुरक्षित है।", "पेमेंट रद्द केले. तुमचे कार्ट सुरक्षित आहे.") });
+}
+}
+},
+handler: function (response) {
+if (settled) return;
+fetch("/api/razorpay-verify-payment", {
+method: "POST",
+headers: { "Content-Type": "application/json" },
+body: JSON.stringify({
+razorpay_order_id: response.razorpay_order_id,
+razorpay_payment_id: response.razorpay_payment_id,
+razorpay_signature: response.razorpay_signature
+})
+})
+.then(function (vr) { return vr.json(); })
+.then(function (vdata) {
+settled = true;
+if (vdata && vdata.ok && vdata.verified) {
+resolve({
+ok: true,
+verified: true,
+razorpayOrderId: response.razorpay_order_id,
+razorpayPaymentId: response.razorpay_payment_id,
+razorpaySignature: response.razorpay_signature
+});
+} else {
+resolve({
+ok: false,
+errorCode: "VERIFY_FAILED",
+razorpayPaymentId: response.razorpay_payment_id,
+message: JM.I18n.tr("Payment verification failed. Contact support with Payment ID: ", "भुगतान सत्यापन विफल रहा। इस Payment ID के साथ संपर्क करें: ", "पेमेंट पडताळणी अयशस्वी झाली. या Payment ID सह संपर्क साधा: ") + response.razorpay_payment_id
+});
+}
+})
+.catch(function () {
+settled = true;
+resolve({
+ok: true,
+verified: false,
+razorpayOrderId: response.razorpay_order_id,
+razorpayPaymentId: response.razorpay_payment_id,
+razorpaySignature: response.razorpay_signature
+});
+});
+}
+};
+try {
+const rzp = new global.Razorpay(options);
+rzp.on("payment.failed", function (resp) {
+if (!settled) {
+settled = true;
+const desc = (resp && resp.error && resp.error.description) || JM.I18n.tr("Payment failed. Please retry.", "भुगतान विफल रहा। कृपया पुनः प्रयास करें।", "पेमेंट अयशस्वी झाले. कृपया पुन्हा प्रयत्न करा.");
+resolve({ ok: false, errorCode: "PAYMENT_FAILED", message: desc });
+}
+});
+rzp.open();
+} catch (openErr) {
+if (!settled) {
+settled = true;
+resolve({ ok: false, errorCode: "SDK_ERROR", message: JM.I18n.tr("Could not open payment window.", "पेमेंट विंडो नहीं खुल सकी।", "पेमेंट विंडो उघडू शकली नाही.") });
+}
+}
+})
+.catch(function () {
+resolve({ ok: false, errorCode: "NETWORK_ERROR", message: JM.I18n.tr("Payment gateway unreachable. Try Manual UPI / QR.", "पेमेंट गेटवे से संपर्क नहीं हो सका। Manual UPI / QR आज़माएँ।", "पेमेंट गेटवेशी संपर्क झाला नाही. Manual UPI / QR वापरा.") });
+});
+});
 },
 isMerchantUpiReady: function () {
 if (!this.isUpiEnabled()) return false;
@@ -12107,32 +12236,41 @@ return Boolean(JM.Config.STORE.UPI_UTR_ENABLED !== false && mode !==
 "SCREENSHOT_ONLY");
 },
 syncPaymentOptionsUI: function () {
+const rzpOn = this.isRazorpayEnabled();
 const codOn = this.isCodEnabled();
 const upiOn = this.isUpiEnabled();
+const btnRzp = JM.Utils.el("payRazorpay");
 const btnCod = JM.Utils.el("payCOD");
 const btnUpi = JM.Utils.el("payUPI");
 const row = JM.Utils.el("paymentToggleRow");
 const noPayNotice = JM.Utils.el("noPaymentEnabledNotice");
 const switchCodBtn = JM.Utils.el("btnSwitchToCod");
+if (btnRzp) btnRzp.style.display = rzpOn ? "" : "none";
 if (btnCod) btnCod.style.display = codOn ? "" : "none";
 if (btnUpi) btnUpi.style.display = upiOn ? "" : "none";
 if (switchCodBtn) switchCodBtn.style.display = codOn ? "inline-flex" : "none";
+const activeCount = (rzpOn ? 1 : 0) + (upiOn ? 1 : 0) + (codOn ? 1 : 0);
 if (row) {
-row.style.gridTemplateColumns = (codOn && upiOn) ? "1fr 1fr" : "1fr";
-row.style.display = (codOn || upiOn) ? "grid" : "none";
+row.style.gridTemplateColumns = activeCount >= 2 ? ("repeat(" + Math.min(activeCount, 3) + ", 1fr)") : "1fr";
+row.style.display = activeCount > 0 ? "grid" : "none";
 }
-if (noPayNotice) noPayNotice.style.display = (!codOn && !upiOn) ? "flex" : "none";
-/* Automatically enforce active payment mode when COD or UPI is toggled in Google
-Sheet */
-const wantsUpi = String(JM.State.paymentMode || "").toLowerCase().indexOf("pre-pay") >=
-0 ||
-String(JM.State.paymentMode || "").toLowerCase().indexOf("upi / qr") >= 0;
-if (!codOn && upiOn) {
+if (noPayNotice) noPayNotice.style.display = activeCount === 0 ? "flex" : "none";
+const curMode = String(JM.State.paymentMode || "").toLowerCase();
+const wantsRzp = curMode.indexOf("razorpay") >= 0;
+const wantsUpi = curMode.indexOf("pre-pay") >= 0 || curMode.indexOf("upi / qr") >= 0;
+const wantsCod = curMode.indexOf("delivery") >= 0 || curMode.indexOf("cod") >= 0;
+if (wantsRzp && rzpOn) {
+JM.State.paymentMode = "Razorpay Online (UPI / Cards)";
+} else if (wantsUpi && upiOn) {
 JM.State.paymentMode = "Pre-Pay UPI / QR";
-} else if (codOn && !upiOn) {
+} else if (wantsCod && codOn) {
 JM.State.paymentMode = "Pay on Delivery (Cash / Doorstep UPI)";
-} else if (codOn && upiOn) {
-JM.State.paymentMode = wantsUpi ? "Pre-Pay UPI / QR" : "Pay on Delivery (Cash /Doorstep UPI)";
+} else if (rzpOn) {
+JM.State.paymentMode = "Razorpay Online (UPI / Cards)";
+} else if (upiOn) {
+JM.State.paymentMode = "Pre-Pay UPI / QR";
+} else if (codOn) {
+JM.State.paymentMode = "Pay on Delivery (Cash / Doorstep UPI)";
 }
 this.setMode(JM.State.paymentMode);
 },
@@ -12322,32 +12460,47 @@ JM.Utils.showToast(JM.I18n.tr("Opening WhatsApp — tap 📎to attach your UPI p
 global.open(waUrl, "_blank", "noopener,noreferrer");
 },
 setMode: function (mode) {
+const rzpOn = this.isRazorpayEnabled();
 const codOn = this.isCodEnabled();
 const upiOn = this.isUpiEnabled();
-let isUpi = String(mode || "").toLowerCase().indexOf("upi / qr") >= 0 || String(mode ||
-"").toLowerCase().indexOf("pre-pay") >= 0;
-if (!codOn && upiOn) isUpi = true;
-if (codOn && !upiOn) isUpi = false;
-JM.State.paymentMode = isUpi ? "Pre-Pay UPI / QR" : "Pay on Delivery (Cash / Doorstep UPI)";
+const low = String(mode || "").toLowerCase();
+let isRzp = rzpOn && low.indexOf("razorpay") >= 0;
+let isUpi = !isRzp && upiOn && (low.indexOf("upi / qr") >= 0 || low.indexOf("pre-pay") >= 0);
+let isCod = !isRzp && !isUpi && codOn;
+if (!isRzp && !isUpi && !isCod) {
+if (rzpOn) isRzp = true;
+else if (upiOn) isUpi = true;
+else if (codOn) isCod = true;
+}
+JM.State.paymentMode = isRzp
+? "Razorpay Online (UPI / Cards)"
+: (isUpi ? "Pre-Pay UPI / QR" : "Pay on Delivery (Cash / Doorstep UPI)");
 const upiReady = this.isMerchantUpiReady();
+const btnRzp = JM.Utils.el("payRazorpay");
 const btnCod = JM.Utils.el("payCOD");
 const btnUpi = JM.Utils.el("payUPI");
+const rzpBox = JM.Utils.el("razorpayInfoBox");
 const upiSec = JM.Utils.el("onlineUpiSection");
 const pendingNotice = JM.Utils.el("upiPendingConfigNotice");
 const qrBox = JM.Utils.el("upiQrActiveBox");
 const directBtn = JM.Utils.el("directUpiAppBtn");
 const utrWrap = JM.Utils.el("paymentConfirmationWrapper");
 const confirmBtn = JM.Utils.el("confirmOrderBtn");
+if (btnRzp) {
+btnRzp.style.display = rzpOn ? "" : "none";
+btnRzp.classList.toggle("active", isRzp);
+}
 if (btnCod) {
 btnCod.style.display = codOn ? "" : "none";
-btnCod.classList.toggle("active", codOn && !isUpi);
+btnCod.classList.toggle("active", isCod);
 }
 if (btnUpi) {
 btnUpi.style.display = upiOn ? "" : "none";
-btnUpi.classList.toggle("active", upiOn && isUpi);
+btnUpi.classList.toggle("active", isUpi);
 }
-if (upiSec) upiSec.style.display = (upiOn && isUpi) ? "block" : "none";
-if (upiOn && isUpi) {
+if (rzpBox) rzpBox.style.display = isRzp ? "flex" : "none";
+if (upiSec) upiSec.style.display = isUpi ? "block" : "none";
+if (isUpi) {
 if (pendingNotice) pendingNotice.style.display = upiReady ? "none" : "flex";
 if (qrBox) qrBox.style.display = upiReady ? "block" : "none";
 if (directBtn) directBtn.style.display = (upiReady &&
@@ -12359,18 +12512,18 @@ this.setUpiProofMethod(JM.State.upiProofMethod);
 }
 const sum = JM.Cart.calculateSummary();
 this.updateCodAdvisory(sum);
-if (upiOn && isUpi && upiReady) this.renderQr(sum);
+if (isUpi && upiReady) this.renderQr(sum);
 if (JM.Checkout && JM.Checkout.updateConfirmButtonState) {
 JM.Checkout.updateConfirmButtonState();
 } else if (confirmBtn && !JM.State.isSubmittingOrder) {
-confirmBtn.disabled = Boolean((!codOn && !upiOn) || (isUpi && !upiReady));
+confirmBtn.disabled = Boolean((!rzpOn && !codOn && !upiOn) || (isUpi && !upiReady));
 }
 },
 updateCodAdvisory: function (sum) {
 const box = JM.Utils.el("codLimitWarningBox");
 if (!box) return;
 const maxCod = JM.Config.BILLING.MAX_COD_AMOUNT || 1500;
-const isCod = JM.State.paymentMode.indexOf("Pre-Pay") < 0;
+const isCod = JM.State.paymentMode.indexOf("Pre-Pay") < 0 && !JM.Payment.isRazorpayMode();
 if (isCod && sum && sum.grandTotal > maxCod) {
 box.style.display = "flex";
 box.textContent = JM.I18n.tr(
@@ -12720,9 +12873,11 @@ const chkBox = JM.Utils.el("checkoutProofChecklistBox");
 const chkTxt = JM.Utils.el("checkoutProofChecklistText");
 const addrRes = JM.Address.readAndValidateForm("chk", JM.Address.getPreferredAddress());
 const gpsOk = JM.Address.isValidGpsPin(JM.State.activeGpsPin) || Boolean(JM.State.gpsSkippedConfirmed);
+const rzpOn = JM.Payment.isRazorpayEnabled();
 const codOn = JM.Payment.isCodEnabled();
 const upiOn = JM.Payment.isUpiEnabled();
-const isUpi = JM.State.paymentMode.indexOf("Pre-Pay") >= 0 || JM.State.paymentMode.indexOf("UPI / QR") >= 0;
+const isRzp = JM.Payment.isRazorpayMode();
+const isUpi = !isRzp && (JM.State.paymentMode.indexOf("Pre-Pay") >= 0 || JM.State.paymentMode.indexOf("UPI / QR") >= 0);
 const upiReady = JM.Payment.isMerchantUpiReady();
 const hasSs = Boolean(JM.State.upiScreenshot && JM.State.upiScreenshot.file);
 const utrEl = JM.Utils.el("upiTxnId");
@@ -12736,12 +12891,14 @@ if (utrBadge) {
 utrBadge.className = utrCheck.ok ? "jm-tag green" : "jm-tag red";
 utrBadge.textContent = utrCheck.ok ? JM.I18n.tr("Valid ✓", "मान्य ✓", "वैध ✓") : JM.I18n.tr("Required", "अनिवार्य", "अनिवार्य");
 }
-if (!addrRes.ok || !gpsOk || (!codOn && !upiOn)) {
+if (!addrRes.ok || !gpsOk || (!rzpOn && !codOn && !upiOn)) {
 if (dock) dock.style.display = "none";
 return { ready: false, hasSs: hasSs, utrOk: utrCheck.ok, gpsOk: gpsOk };
 }
 let readyToConfirm = false;
-if (!isUpi) {
+if (isRzp) {
+readyToConfirm = rzpOn;
+} else if (!isUpi) {
 readyToConfirm = codOn;
 } else {
 readyToConfirm = Boolean(upiOn && upiReady && utrCheck.ok);
@@ -12887,13 +13044,23 @@ addrCheck.record.gps = hasLiveGpsSub
 ? Object.assign({}, JM.State.activeGpsPin, { mapsUrl: JM.Address.buildMapsUrl(JM.State.activeGpsPin) })
 : null;
 const savedAddr = JM.Address.upsertAddress(addrCheck.record);
-/* 4. Revalidate Sheet-Controlled Payment Mode (COD / UPI) & Mandatory Screenshot + 12-Digit UTR */
-const isPrePayUpi = JM.State.paymentMode.indexOf("Pre-Pay") >= 0 ||
-JM.State.paymentMode.indexOf("UPI / QR") >= 0;
+/* 4. Revalidate Payment Mode (Razorpay Instant / Manual UPI / COD) */
+const isRazorpayPay = JM.Payment.isRazorpayMode();
+const isPrePayUpi = !isRazorpayPay && (JM.State.paymentMode.indexOf("Pre-Pay") >= 0 ||
+JM.State.paymentMode.indexOf("UPI / QR") >= 0);
 let utrVal = "";
 let paymentVerificationMethod = "";
 let screenshotFileName = "";
-if (!isPrePayUpi) {
+let rzpResult = null;
+const preGeneratedOrderId = JM.Utils.generateOrderId("JM");
+if (isRazorpayPay) {
+if (!JM.Payment.isRazorpayEnabled()) {
+JM.Utils.showToast("⚠️ Online Razorpay payment is currently disabled.", 3500);
+JM.Payment.syncPaymentOptionsUI();
+return;
+}
+paymentVerificationMethod = "RAZORPAY";
+} else if (!isPrePayUpi) {
 if (!JM.Payment.isCodEnabled()) {
 JM.Utils.showToast(JM.I18n.tr(
 "⚠️Cash on Delivery is currently disabled. Please complete payment via UPI / QR.",
@@ -12942,6 +13109,18 @@ confirmBtn.textContent = JM.I18n.tr("Confirming & Recording Order...", "ऑर�
 "ऑर्डर नोंदवली जात आहे...");
 }
 try {
+if (isRazorpayPay) {
+if (confirmBtn) confirmBtn.textContent = JM.I18n.tr("Opening Razorpay Checkout...", "Razorpay खुल रहा है...", "Razorpay उघडत आहे...");
+rzpResult = await JM.Payment.launchRazorpayCheckout(preGeneratedOrderId, sum.grandTotal, savedAddr);
+if (!rzpResult || !rzpResult.ok) {
+JM.Utils.showToast((rzpResult && rzpResult.message) ? rzpResult.message : JM.I18n.tr("Payment not completed.", "भुगतान पूरा नहीं हुआ।", "पेमेंट पूर्ण झाले नाही."), 4200);
+JM.State.isSubmittingOrder = false;
+this.updateConfirmButtonState();
+return;
+}
+utrVal = rzpResult.razorpayPaymentId || "";
+if (confirmBtn) confirmBtn.textContent = JM.I18n.tr("Payment Verified! Saving Order...", "पेमेंट सत्यापित! ऑर्डर सेव हो रहा है...", "पेमेंट यशस्वी! ऑर्डर सेव्ह होत आहे...");
+}
 const ist = JM.Utils.getISTDateParts();
 const noteEl = JM.Utils.el("orderNotesInput");
 const subEl = JM.Utils.el("substitutionPrefSelect");
@@ -12966,14 +13145,14 @@ const waRateOptIn = Boolean(optInEl && optInEl.checked);
 JM.Utils.storageSet(JM.Config.STORAGE_KEYS.WA_OPTIN, waRateOptIn);
 const customerRefId = JM.Utils.getOrCreateCustomerRefId();
 const orderRecord = {
-orderId: JM.Utils.generateOrderId("JM"),
+orderId: preGeneratedOrderId,
 customerRefId: customerRefId,
 dateTime: ist.displayDateTime,
 isoDate: ist.isoDate,
 createdAtMs: Date.now(),
 isB2b: sum.hasB2b,
-orderStatus: isPrePayUpi ? "PAYMENT VERIFICATION PENDING" : "Pending",
-paymentVerificationStatus: isPrePayUpi ? "PAYMENT_PENDING_VERIFICATION" : "COD_PENDING",
+orderStatus: isRazorpayPay ? (rzpResult && rzpResult.verified ? "Confirmed" : "PAYMENT VERIFICATION PENDING") : (isPrePayUpi ? "PAYMENT VERIFICATION PENDING" : "Pending"),
+paymentVerificationStatus: isRazorpayPay ? (rzpResult && rzpResult.verified ? "PAID_RAZORPAY_VERIFIED" : "PAYMENT_PENDING_VERIFICATION") : (isPrePayUpi ? "PAYMENT_PENDING_VERIFICATION" : "COD_PENDING"),
 billStatus: "CREATED",
 whatsappOpenedAt: null,
 whatsappConfirmedAt: null,
@@ -12981,9 +13160,12 @@ screenshotAttached: Boolean(screenshotFileName),
 screenshotName: screenshotFileName,
 _screenshotPayload: (JM.State.upiScreenshot && JM.State.upiScreenshot.uploadPayload) ? JM.State.upiScreenshot.uploadPayload : null,
 paymentMode: JM.State.paymentMode,
-paymentStatus: isPrePayUpi ? "PAYMENT_PENDING_VERIFICATION" : "Pay on Delivery (Cash / Doorstep UPI)",
+paymentStatus: isRazorpayPay ? (rzpResult && rzpResult.verified ? "Paid (Razorpay Verified)" : "Pending Bank Verification") : (isPrePayUpi ? "PAYMENT_PENDING_VERIFICATION" : "Pay on Delivery (Cash / Doorstep UPI)"),
 paymentVerificationMethod: paymentVerificationMethod,
 utr: utrVal,
+razorpayOrderId: (rzpResult && rzpResult.razorpayOrderId) || "",
+razorpayPaymentId: (rzpResult && rzpResult.razorpayPaymentId) || "",
+razorpaySignature: (rzpResult && rzpResult.razorpaySignature) || "",
 syncState: "local_only",
 billToken: "",
 slot: selectedSlot,
@@ -13040,7 +13222,7 @@ grandTotal: sum.grandTotal
 if (JM.Config.SHEETS.JSON_API_URL) {
 const serverRes = await JM.Orders.recordOrderToServer(orderRecord);
 if (serverRes.rejected) {
-if (isPrePayUpi) this.showSaveErrorRecovery(orderRecord, serverRes.message || serverRes.errorCode || "SERVER_ERROR");
+if (isPrePayUpi || isRazorpayPay) this.showSaveErrorRecovery(orderRecord, serverRes.message || serverRes.errorCode || "SERVER_ERROR");
 if (serverRes.errorCode === "SERVER_ERROR") {
 const waFallback = JM.WhatsApp.buildOrderDispatch(orderRecord);
 JM.State.lastWaText = waFallback.fullText;
@@ -13233,6 +13415,9 @@ paymentVerificationMethod: orderRecord.paymentVerificationMethod || "",
 billStatus: orderRecord.billStatus || "CREATED",
 screenshotAttached: Boolean(orderRecord.screenshotAttached),
 utr: orderRecord.utr || "",
+razorpayOrderId: orderRecord.razorpayOrderId || "",
+razorpayPaymentId: orderRecord.razorpayPaymentId || "",
+razorpaySignature: orderRecord.razorpaySignature || "",
 couponCode: orderRecord.couponCode || "",
 items: (orderRecord.items || []).map(function (it) {
 return {
@@ -16913,7 +17098,8 @@ assert("112. v118: JM.Sync.syncStoreComplianceUI Restored & Active", typeof JM.S
 assert("113. v119: GPS Landmark Fallback Supported Without Breaking Default Gate", typeof JM.Address.enableGpsLandmarkFallback === "function" && Boolean(JM.Utils.el("btnGpsSkipFallback")), "Landmark fallback ready");
 assert("114. v119: 12-Digit UTR Helper Guide Rendered", Boolean(JM.Utils.el("upiUtrGuideTip")), "GPay/PhonePe/Paytm UTR tip active");
 assert("115. v119: Delivery Slot Capacity Guard Active", typeof JM.Slots.isSlotFull === "function" && JM.Slots.isSlotFull({ maxOrders: 10, bookedCount: 10 }) === true && JM.Slots.isSlotFull({ maxOrders: 0, bookedCount: 50 }) === false, "Slot cap verified");
-assert("116. v119: Release Version Active", JM.Config.APP_VERSION === "2.19.0-v119-0-phase2-speed-ux", JM.Config.APP_VERSION);
+assert("116. v120: Razorpay Instant Online Pay Wired With Manual UPI Fallback", typeof JM.Payment.launchRazorpayCheckout === "function" && Boolean(JM.Utils.el("payRazorpay")) && Boolean(JM.Utils.el("payUPI")), "Razorpay + Manual UPI ready");
+assert("117. v120: Release Version Active", JM.Config.APP_VERSION === "2.20.0-v120-0-razorpay-live", JM.Config.APP_VERSION);
 if (global.console && global.console.table) global.console.table(checks);
 return checks;
 };

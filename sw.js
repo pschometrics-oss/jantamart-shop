@@ -1,11 +1,11 @@
-/* JantaMart.shop Service Worker — v119.0 Phase2-Speed-UX-Ops+Categories+Checkout+PWA+APK (Direct CDN Pass-Through + Zero-PII API Bypass + Offline Fallback) */
-const JM_SW_CACHE = "jantamart-static-v119-0";
+/* JantaMart.shop Service Worker — v120.0 Razorpay-Instant-Pay+Phase2+PWA+APK (Direct CDN Pass-Through + Zero-PII API Bypass + Offline Fallback) */
+const JM_SW_CACHE = "jantamart-static-v120-0";
 const PRECACHE_URLS = [
   "/",
   "/index.html",
   "/offline.html",
-  "/app.css?v=119",
-  "/app.js?v=119",
+  "/app.css?v=120",
+  "/app.js?v=120",
   "/download-app.html",
   "/manifest.json",
   "/assets/icon-192.png",
@@ -44,7 +44,7 @@ self.addEventListener("fetch", function (event) {
   const url = new URL(req.url);
 
   /* STRICT SAME-ORIGIN ONLY: Let browser handle all cross-origin CDNs (Font Awesome, QR Code JS, Google Fonts, APIs) directly without SW CSP blocks */
-  if (url.origin !== self.location.origin) {
+  if (url.origin !== self.location.origin || url.pathname.indexOf("/api/") === 0) {
     return;
   }
 

@@ -122,12 +122,14 @@ openssl at Hostinger deploy — never fabricate hashes) -->
 <!-- Client-Side Local UPI QR Generator (Pinned Version; Add verified integrity="sha384-..."
 at deploy) -->
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<!-- Official Razorpay Standard Checkout SDK (v120.0) -->
+<script defer src="https://checkout.razorpay.com/v1/checkout.js"></script>
 <noscript>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@500;700;800&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&display=swap" />
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
 </noscript>
-<link rel="stylesheet" href="/app.css?v=119" />
+<link rel="stylesheet" href="/app.css?v=120" />
 </head>
 <body>
 <!-- Branded PWA Launch Splash Screen (Auto-hides cleanly on boot) -->
@@ -1230,12 +1232,19 @@ WhatsApp (max twice a week, opt out anytime).</span>
 <i class="fa-solid fa-wallet" aria-hidden="true"></i> Payment Option*
 </span>
 <div class="jm-pay-toggle-row" id="paymentToggleRow" role="group" aria-label="Payment method">
+<button type="button" class="jm-pay-btn upi active" id="payRazorpay" data-action="set-payment" data-mode="Razorpay Online (UPI / Cards)">
+⚡Instant Online Pay<br /><small>(GPay / PhonePe / Cards)</small>
+</button>
+<button type="button" class="jm-pay-btn upi" id="payUPI" data-action="set-payment" data-mode="Pre-Pay UPI / QR">
+📱Manual UPI / QR<br /><small>(12-Digit UTR)</small>
+</button>
 <button type="button" class="jm-pay-btn" id="payCOD" style="display:none;" data-action="set-payment" data-mode="Pay on Delivery (Cash / Doorstep UPI)">
 💵Pay on Delivery<br /><small>(Cash / Doorstep UPI)</small>
 </button>
-<button type="button" class="jm-pay-btn upi active" id="payUPI" data-action="set-payment" data-mode="Pre-Pay UPI / QR">
-📱Pre-Pay Now<br /><small>(UPI / QR)</small>
-</button>
+</div>
+<div class="jm-alert success" id="razorpayInfoBox" style="display:none; flex-direction:column; gap:4px; margin-bottom:10px;">
+<strong id="lblRzpInfoTitle" style="font-size:0.78rem; color:var(--brand-dark);">⚡Instant Auto-Verified Payment via Razorpay</strong>
+<span id="lblRzpInfoDesc" style="font-size:0.71rem; color:var(--text-muted); line-height:1.4;">Pay securely with GPay, PhonePe, Paytm, UPI, Debit/Credit Card or Netbanking. <strong>No UTR or Screenshot required</strong> — your order confirms instantly!</span>
 </div>
 </div>
 <div class="jm-alert danger" id="noPaymentEnabledNotice" style="display:none;" role="alert">
@@ -2439,6 +2448,6 @@ Submit Request
 </div>
 </div>
 </div>
-<script defer src="/app.js?v=119"></script>
+<script defer src="/app.js?v=120"></script>
 </body>
 </html>
