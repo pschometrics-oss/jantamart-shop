@@ -15,8 +15,8 @@ When left blank, JantaMart runs seamlessly on the verified built-in catalog.
 ======================================================================
 == */
 JM.Config = {
-APP_VERSION: "2.20.0-v120-0-razorpay-live",
-CACHE_VERSION: "jm_v2_20_120_0_3sheet",
+APP_VERSION: "2.20.1-v120-1-razorpay-hotfix",
+CACHE_VERSION: "jm_v2_20_1_120_1_3sheet",
 CACHE_TTL_MS: 2 * 60 * 1000,
 API_TIMEOUT_MS: 14000,
 ORDER_COOLDOWN_MS: 10000,
@@ -12103,10 +12103,36 @@ return Boolean(JM.Config.STORE.COD_ENABLED === true);
 isUpiEnabled: function () {
 return Boolean(JM.Config.STORE.UPI_ENABLED !== false);
 },
-launchRazorpayCheckout: function (orderId, amountInr, customer) {
+ensureRazorpaySdkLoaded: function () {
+if (typeof global.Razorpay === "function") return Promise.resolve(true);
 return new Promise(function (resolve) {
-if (typeof global.Razorpay !== "function") {
-resolve({ ok: false, errorCode: "SDK_NOT_LOADED", message: JM.I18n.tr("Payment popup is still loading. Please retry in 2 seconds or use Manual UPI.", "पेमेंट पॉप-अप लोड हो रहा है। 2 सेकंड बाद पुनः प्रयास करें या Manual UPI चुनें।", "पेमेंट पॉप-अप लोड होत आहे. २ सेकंदांनी पुन्हा प्रयत्न करा किंवा Manual UPI निवडा.") });
+let done = false;
+const finish = function (ok) {
+if (done) return;
+done = true;
+clearTimeout(timer);
+resolve(Boolean(ok && typeof global.Razorpay === "function"));
+};
+const timer = setTimeout(function () { finish(false); }, 8000);
+const existing = document.querySelector('script[src*="checkout.razorpay.com"]');
+if (existing && typeof global.Razorpay === "function") {
+finish(true);
+return;
+}
+const sc = document.createElement("script");
+sc.src = "https://checkout.razorpay.com/v1/checkout.js";
+sc.async = true;
+sc.onload = function () { finish(typeof global.Razorpay === "function"); };
+sc.onerror = function () { finish(false); };
+(document.head || document.body || document.documentElement).appendChild(sc);
+});
+},
+launchRazorpayCheckout: function (orderId, amountInr, customer) {
+const self = this;
+return self.ensureRazorpaySdkLoaded().then(function (sdkReady) {
+return new Promise(function (resolve) {
+if (!sdkReady || typeof global.Razorpay !== "function") {
+resolve({ ok: false, errorCode: "SDK_NOT_LOADED", message: JM.I18n.tr("Razorpay popup could not load (check internet/ad-blocker or hard refresh). You can also use Manual UPI.", "Razorpay पॉप-अप लोड नहीं हो सका (इंटरनेट जाँचें या पेज रिफ्रेश करें)। आप Manual UPI भी चुन सकते हैं।", "Razorpay पॉप-अप लोड होऊ शकला नाही (इंटरनेट तपासा किंवा पेज रिफ्रेश करा). तुम्ही Manual UPI देखील वापरू शकता.") });
 return;
 }
 fetch("/api/razorpay-create-order", {
@@ -12213,6 +12239,7 @@ resolve({ ok: false, errorCode: "SDK_ERROR", message: JM.I18n.tr("Could not open
 })
 .catch(function () {
 resolve({ ok: false, errorCode: "NETWORK_ERROR", message: JM.I18n.tr("Payment gateway unreachable. Try Manual UPI / QR.", "पेमेंट गेटवे से संपर्क नहीं हो सका। Manual UPI / QR आज़माएँ।", "पेमेंट गेटवेशी संपर्क झाला नाही. Manual UPI / QR वापरा.") });
+});
 });
 });
 },
@@ -17099,7 +17126,7 @@ assert("113. v119: GPS Landmark Fallback Supported Without Breaking Default Gate
 assert("114. v119: 12-Digit UTR Helper Guide Rendered", Boolean(JM.Utils.el("upiUtrGuideTip")), "GPay/PhonePe/Paytm UTR tip active");
 assert("115. v119: Delivery Slot Capacity Guard Active", typeof JM.Slots.isSlotFull === "function" && JM.Slots.isSlotFull({ maxOrders: 10, bookedCount: 10 }) === true && JM.Slots.isSlotFull({ maxOrders: 0, bookedCount: 50 }) === false, "Slot cap verified");
 assert("116. v120: Razorpay Instant Online Pay Wired With Manual UPI Fallback", typeof JM.Payment.launchRazorpayCheckout === "function" && Boolean(JM.Utils.el("payRazorpay")) && Boolean(JM.Utils.el("payUPI")), "Razorpay + Manual UPI ready");
-assert("117. v120: Release Version Active", JM.Config.APP_VERSION === "2.20.0-v120-0-razorpay-live", JM.Config.APP_VERSION);
+assert("117. v120: Release Version Active", JM.Config.APP_VERSION === "2.20.1-v120-1-razorpay-hotfix", JM.Config.APP_VERSION);
 if (global.console && global.console.table) global.console.table(checks);
 return checks;
 };
