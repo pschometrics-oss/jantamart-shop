@@ -15,8 +15,8 @@ When left blank, JantaMart runs seamlessly on the verified built-in catalog.
 ======================================================================
 == */
 JM.Config = {
-APP_VERSION: "2.22.0-v122-0-dynamic-21qw",
-CACHE_VERSION: "jm_v2_22_122_0_3sheet",
+APP_VERSION: "2.22.1-v122-1-dynamic-qdetails",
+CACHE_VERSION: "jm_v2_22_1_122_1_3sheet",
 CACHE_TTL_MS: 2 * 60 * 1000,
 API_TIMEOUT_MS: 14000,
 ORDER_COOLDOWN_MS: 10000,
@@ -4126,9 +4126,20 @@ out.push((parentObj && JM.Catalog.isProductDisplayableOnStorefront(parentObj)) ?
 });
 return out;
 },
+getQualityFreshnessDetails: function (prod, qualityKey) {
+if (!prod) return "";
+const qk = String(qualityKey || "").trim().toLowerCase();
+if (qk === "normal") return String(prod.normal_quality_details || "").trim();
+if (qk === "medium" || qk === "midum") return String(prod.medium_quality_details || "").trim();
+if (qk === "premium" || qk === "primium") return String(prod.premium_quality_details || "").trim();
+return String(prod.quality_notes || "").trim();
+},
 hasInfoDetails: function (prod) {
 if (!prod) return false;
 return Boolean(
+String(prod.normal_quality_details || "").trim() ||
+String(prod.medium_quality_details || "").trim() ||
+String(prod.premium_quality_details || "").trim() ||
 String(prod.quality_notes || "").trim() ||
 String(JM.I18n.getProductDesc(prod) || "").trim() ||
 String(prod.quality || "").trim() ||
@@ -5556,6 +5567,9 @@ use_by_info: String(r.use_by_info !== undefined ? r.use_by_info : (existing ? (e
 storage_instructions: String(r.storage_instructions !== undefined ? r.storage_instructions : (existing ? (existing.storage_instructions || "") : "")).trim(),
 parent_product_id: String(r.parent_product_id !== undefined ? r.parent_product_id : (existing ? (existing.parent_product_id || "") : "")).trim(),
 quality_notes: String(r.quality_notes !== undefined ? r.quality_notes : (existing ? (existing.quality_notes || "") : "")).trim(),
+normal_quality_details: String(r.normal_quality_details !== undefined ? r.normal_quality_details : (existing ? (existing.normal_quality_details || "") : "")).trim(),
+medium_quality_details: String(r.medium_quality_details !== undefined ? r.medium_quality_details : (existing ? (existing.medium_quality_details || "") : "")).trim(),
+premium_quality_details: String(r.premium_quality_details !== undefined ? r.premium_quality_details : (existing ? (existing.premium_quality_details || "") : "")).trim(),
 qw_prices: hasQwColData ? qwPricesObj : (existing && existing.qw_prices ? existing.qw_prices : null)
 });
 if (existing) {
@@ -8940,10 +8954,12 @@ const name = JM.I18n.getProductName(prod);
 const desc = JM.I18n.getProductDesc(prod);
 const qNotesEl = JM.Utils.el("modalQualityNotesBox");
 if (qNotesEl) {
-const qNotes = String(prod.quality_notes || "").trim();
+const activeQKeyForNotes = (activeOpt && activeOpt.qualityKey) ? activeOpt.qualityKey : "";
+const qNotes = JM.Catalog.getQualityFreshnessDetails(prod, activeQKeyForNotes);
 if (qNotes) {
+const qTitleSuffix = activeQKeyForNotes ? (" (" + JM.Catalog.getQualityDisplayLabel(activeQKeyForNotes) + ")") : "";
 qNotesEl.style.display = "block";
-qNotesEl.innerHTML = "<strong>" + JM.Utils.sanitizeText(JM.I18n.tr("Quality & Freshness Details:", "गुणवत्ता और ताज़गी विवरण:", "गुणवत्ता व मालाचा तपशील:")) + "</strong>" + JM.Utils.sanitizeText(qNotes);
+qNotesEl.innerHTML = "<strong>" + JM.Utils.sanitizeText(JM.I18n.tr("Quality & Freshness Details" + qTitleSuffix + ":", "गुणवत्ता और ताज़गी विवरण" + qTitleSuffix + ":", "गुणवत्ता व ताजेपणा तपशील" + qTitleSuffix + ":")) + "</strong>" + JM.Utils.sanitizeText(qNotes);
 } else {
 qNotesEl.style.display = "none";
 qNotesEl.innerHTML = "";
@@ -9072,8 +9088,8 @@ if (prod.origin) specs.push({ k: JM.I18n.tr("Origin / Region", "उत्पत�
 prod.origin });
 if (prod.size) specs.push({ k: JM.I18n.tr("Size Grade", "आकार", "आकार"), v:
 JM.I18n.formatUnit(prod.size) });
-if (prod.quality) specs.push({ k: JM.I18n.tr("Quality", "गुणवत्ता", "दर्जा"), v:
-JM.I18n.formatUnit(prod.quality) });
+const liveSpecQuality = (activeOpt && activeOpt.qualityKey) ? JM.Catalog.getQualityDisplayLabel(activeOpt.qualityKey) : (prod.quality ? JM.I18n.formatUnit(prod.quality) : "");
+if (liveSpecQuality) specs.push({ k: JM.I18n.tr("Quality", "गुणवत्ता", "दर्जा"), v: liveSpecQuality });
 if (prod.preparation_date) specs.push({ k: JM.I18n.tr("Preparation Date", "तैयारी तिथि", "तयारीची तारीख"), v: prod.preparation_date });
 if (prod.use_by_info) specs.push({ k: JM.I18n.tr("Use-By Info", "उपयोग अवधि", "वापरण्याची मुदत"), v: prod.use_by_info });
 if (prod.storage_instructions) specs.push({ k: JM.I18n.tr("Storage Instructions", "भंडारण निर्देश", "साठवणूक सूचना"), v: prod.storage_instructions });
@@ -17449,7 +17465,8 @@ assert("115. v119: Delivery Slot Capacity Guard Active", typeof JM.Slots.isSlotF
 assert("116. v120: Razorpay Instant Online Pay Wired With Manual UPI Fallback", typeof JM.Payment.launchRazorpayCheckout === "function" && Boolean(JM.Utils.el("payRazorpay")) && Boolean(JM.Utils.el("payUPI")), "Razorpay + Manual UPI ready");
 assert("117. v121: Quality Grade Pills & Name Info Icon Wired", typeof JM.Catalog.getQualityGroupMembers === "function" && typeof JM.UI.selectCardQualityVariant === "function", "Quality grades ready");
 assert("118. v122: 21-Col Dynamic Quality x Weight Matrix Ready", typeof JM.Catalog.getQualityMatrix === "function" && typeof JM.UI.selectCardQwQuality === "function", "21-QW matrix ready");
-assert("119. v122: Release Version Active", JM.Config.APP_VERSION === "2.22.0-v122-0-dynamic-21qw", JM.Config.APP_VERSION);
+assert("119. v122.1: Dynamic Quality & Freshness Details Ready", typeof JM.Catalog.getQualityFreshnessDetails === "function", "Dynamic Q&F details ready");
+assert("120. v122.1: Release Version Active", JM.Config.APP_VERSION === "2.22.1-v122-1-dynamic-qdetails", JM.Config.APP_VERSION);
 if (global.console && global.console.table) global.console.table(checks);
 return checks;
 };
