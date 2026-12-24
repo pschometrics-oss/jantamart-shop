@@ -15,8 +15,8 @@ When left blank, JantaMart runs seamlessly on the verified built-in catalog.
 ======================================================================
 == */
 JM.Config = {
-APP_VERSION: "2.21.0-v121-0-quality-grades",
-CACHE_VERSION: "jm_v2_21_121_0_3sheet",
+APP_VERSION: "2.22.0-v122-0-dynamic-21qw",
+CACHE_VERSION: "jm_v2_22_122_0_3sheet",
 CACHE_TTL_MS: 2 * 60 * 1000,
 API_TIMEOUT_MS: 14000,
 ORDER_COOLDOWN_MS: 10000,
@@ -254,6 +254,7 @@ context: null
 },
 cardSelectedWeight: {},
 cardSelectedQuality: {},
+cardSelectedQwQuality: {},
 magicSearch: {
 query: "",
 results: [],
@@ -3809,8 +3810,99 @@ if (!statusFilter || statusFilter === "ALL") return all.slice();
 const target = String(statusFilter).trim().toUpperCase();
 return all.filter(function (p) { return p && self.normalizeStatus(p.status) === target; });
 },
+QUALITY_MATRIX_QUALITIES: [
+{ key: "normal", label_en: "Normal", label_hi: "नॉर्मल", label_mr: "नॉर्मल", prefixes: ["normal"] },
+{ key: "medium", label_en: "Medium", label_hi: "मीडियम", label_mr: "मध्यम", prefixes: ["midum", "medium"] },
+{ key: "premium", label_en: "Premium", label_hi: "प्रीमियम", label_mr: "प्रीमियम", prefixes: ["primium", "premium"] }
+],
+QUALITY_MATRIX_WEIGHTS: [
+{ key: "50g", label: "50 gm", weightKg: 0.05, suffixes: ["50gm", "50g"] },
+{ key: "100g", label: "100 gm", weightKg: 0.1, suffixes: ["100gm", "100g"] },
+{ key: "200g", label: "200 gm", weightKg: 0.2, suffixes: ["200gm", "200g"] },
+{ key: "250g", label: "250 gm", weightKg: 0.25, suffixes: ["250gm", "250g"] },
+{ key: "500g", label: "500 gm", weightKg: 0.5, suffixes: ["500gm", "500g"] },
+{ key: "750g", label: "750 gm", weightKg: 0.75, suffixes: ["750gm", "750g", "50gm7"] },
+{ key: "1kg", label: "1 kg", weightKg: 1.0, suffixes: ["1kg"] }
+],
+getQualityDisplayLabel: function (qKey) {
+const qObj = this.QUALITY_MATRIX_QUALITIES.find(function (q) { return q.key === qKey; });
+if (!qObj) return String(qKey || "");
+if (JM.State.lang === "mr") return qObj.label_mr;
+if (JM.State.lang === "hi") return qObj.label_hi;
+return qObj.label_en;
+},
+extractQwPriceFromObj: function (obj, qObj, wObj) {
+if (!obj) return null;
+const combinedKey = qObj.key + "_" + wObj.key;
+if (obj.qw_prices && obj.qw_prices[combinedKey] !== undefined) {
+return this.parseValidPrice(obj.qw_prices[combinedKey]);
+}
+for (let pi = 0; pi < qObj.prefixes.length; pi++) {
+for (let si = 0; si < wObj.suffixes.length; si++) {
+const col = qObj.prefixes[pi] + "_price_" + wObj.suffixes[si];
+if (Object.prototype.hasOwnProperty.call(obj, col)) {
+const raw = obj[col];
+if (raw !== "" && raw !== null && raw !== undefined) {
+return this.parseValidPrice(raw);
+}
+}
+}
+}
+return null;
+},
+getQualityMatrix: function (prod) {
+const empty = { hasMatrix: false, qualities: [], flatOptions: [] };
+if (!prod) return empty;
+const self = this;
+const basePrice = this.parseValidPrice(prod.price) || 0;
+const baseMrp = this.parseValidPrice(prod.mrp) || 0;
+const mrpRatio = (basePrice > 0 && baseMrp > basePrice) ? Math.max(1.12, Math.min(1.45, baseMrp / basePrice)) : 1.22;
+const qualities = [];
+const flatOptions = [];
+this.QUALITY_MATRIX_QUALITIES.forEach(function (qObj) {
+const weights = [];
+self.QUALITY_MATRIX_WEIGHTS.forEach(function (wObj) {
+const pr = self.extractQwPriceFromObj(prod, qObj, wObj);
+if (pr !== null && pr > 0) {
+const optKey = qObj.key + "_" + wObj.key;
+const mrp = Math.max(pr, Math.round(pr * mrpRatio));
+const flatIdx = flatOptions.length;
+const opt = {
+key: optKey,
+label: qObj.label_en + " • " + wObj.label,
+weightShortLabel: wObj.label,
+qualityKey: qObj.key,
+qualityLabelEn: qObj.label_en,
+weightKey: wObj.key,
+weightKg: wObj.weightKg,
+stockUnits: wObj.weightKg,
+price: pr,
+mrp: mrp,
+available: true,
+flatIdx: flatIdx
+};
+weights.push(opt);
+flatOptions.push(opt);
+}
+});
+if (weights.length > 0) {
+qualities.push({
+key: qObj.key,
+label_en: qObj.label_en,
+label: self.getQualityDisplayLabel(qObj.key),
+weights: weights
+});
+}
+});
+return {
+hasMatrix: flatOptions.length > 0,
+qualities: qualities,
+flatOptions: flatOptions
+};
+},
 hasValidPrice: function (prod) {
 if (!prod) return false;
+if (this.getQualityMatrix(prod).hasMatrix) return true;
 if (prod.price_valid === false) return false;
 if (this.isExplicitZeroOrInvalidPrice(prod.price)) return false;
 if (Array.isArray(prod.sheetVariants) && prod.sheetVariants.length > 0) {
@@ -4055,6 +4147,10 @@ STRICT SAFETY: Never synthesizes fake ₹5/₹8/₹12 prices when Selling Price 
 Blank/Zero/Negative/Invalid! */
 getWeightOptions: function (prod) {
 if (!prod) return [];
+const qwMatrix = this.getQualityMatrix(prod);
+if (qwMatrix.hasMatrix) {
+return qwMatrix.flatOptions;
+}
 const self = this;
 const baseBlocked = this.isExplicitZeroOrInvalidPrice(prod.price);
 /* Live Google Sheet explicit variants (Product_Varieties) — keep ALL variants visible;
@@ -4165,6 +4261,12 @@ return [{ key: "std", label: prod.unit || "1 Pack", weightKg: estWeight, stockUn
 bp, mrp: baseMrp, available: avail }];
 },
 getDefaultWeightIndex: function (prod) {
+const qwMatrix = prod ? this.getQualityMatrix(prod) : { hasMatrix: false };
+if (qwMatrix.hasMatrix && qwMatrix.qualities.length > 0) {
+const firstQ = qwMatrix.qualities[0];
+const pref = firstQ.weights.find(function (w) { return w.weightKey === "250g" || w.weightKey === "500g"; }) || firstQ.weights[0];
+return pref ? pref.flatIdx : 0;
+}
 const opts = this.getWeightOptions(prod);
 if (!opts.length) return 0;
 if (prod && (prod.unit_mode === "weight" || prod.unit_mode === "weight_small" || prod.unit_mode === "weight_cut") &&
@@ -5337,11 +5439,24 @@ const parsed1kg = baseZero ? 0 : (Object.prototype.hasOwnProperty.call(r, "price
 ? parseSheetPriceOrZero(r.price_1kg)
 : (hasPriceCol && parsedPrice === null ? null : (existing ?
 parseSheetPriceOrZero(existing.price_1kg) : null)));
+const qwPricesObj = {};
+let hasQwColData = false;
+JM.Catalog.QUALITY_MATRIX_QUALITIES.forEach(function (qObj) {
+JM.Catalog.QUALITY_MATRIX_WEIGHTS.forEach(function (wObj) {
+const prVal = JM.Catalog.extractQwPriceFromObj(r, qObj, wObj);
+if (prVal !== null && prVal > 0) {
+qwPricesObj[qObj.key + "_" + wObj.key] = prVal;
+hasQwColData = true;
+}
+});
+});
 const isPos = function (v) { return typeof v === "number" && v > 0; };
-const priceValidFlag = (r.price_valid === false || baseZero)
+const priceValidFlag = hasQwColData
+? true
+: ((r.price_valid === false || baseZero)
 ? false
 : (isPos(parsedPrice) || isPos(parsed1kg) || isPos(parsed100g) || isPos(parsed250g) ||
-isPos(parsed500g) || isPos(parsed750g));
+isPos(parsed500g) || isPos(parsed750g)));
 let stockStatus = String(
 (r.stock_status !== undefined && r.stock_status !== "")
 ? r.stock_status
@@ -5440,7 +5555,8 @@ preparation_date: String(r.preparation_date !== undefined ? r.preparation_date :
 use_by_info: String(r.use_by_info !== undefined ? r.use_by_info : (existing ? (existing.use_by_info || "") : "")).trim(),
 storage_instructions: String(r.storage_instructions !== undefined ? r.storage_instructions : (existing ? (existing.storage_instructions || "") : "")).trim(),
 parent_product_id: String(r.parent_product_id !== undefined ? r.parent_product_id : (existing ? (existing.parent_product_id || "") : "")).trim(),
-quality_notes: String(r.quality_notes !== undefined ? r.quality_notes : (existing ? (existing.quality_notes || "") : "")).trim()
+quality_notes: String(r.quality_notes !== undefined ? r.quality_notes : (existing ? (existing.quality_notes || "") : "")).trim(),
+qw_prices: hasQwColData ? qwPricesObj : (existing && existing.qw_prices ? existing.qw_prices : null)
 });
 if (existing) {
 Object.assign(existing, merged);
@@ -7809,8 +7925,9 @@ JM.Utils.sanitizeText(JM.I18n.t("addBtn")) +
 "</button>")));
 const infoAttr = ' data-action="open-product-info" data-pid="' + prod.id + '"';
 let perKgHtml = "";
-if (showPrice && opt && opt.weightKg > 0 && opt.weightKg < 0.99 && (prod.unit_mode === "weight" || prod.unit_mode === "weight_small")) {
-const kgOpt = opts.find(function (o) { return o && o.key === "1kg" && o.price > 0; });
+if (showPrice && opt && opt.weightKg > 0 && opt.weightKg < 0.99 && (prod.unit_mode === "weight" || prod.unit_mode === "weight_small" || opt.qualityKey)) {
+const kgKey = opt.qualityKey ? (opt.qualityKey + "_1kg") : "1kg";
+const kgOpt = opts.find(function (o) { return o && o.key === kgKey && o.price > 0; });
 const perKgRate = kgOpt ? kgOpt.price : Math.round(opt.price / opt.weightKg);
 if (perKgRate > 0) {
 perKgHtml = '<span class="jm-price-perkg">₹' + perKgRate + "/" + JM.Utils.sanitizeText(JM.I18n.formatUnit("kg")) + "</span>";
@@ -7844,26 +7961,41 @@ infoBtnHtml +
 (JM.Catalog.hasInfoDetails(prod) ? '<button type="button" class="jm-name-info-btn" data-action="open-product-info" data-pid="' + prod.id + '" title="' + JM.Utils.escapeAttr(infoAria) + '" aria-label="' + JM.Utils.escapeAttr(infoAria) + '"><i class="fa-solid fa-info" aria-hidden="true"></i></button>' : "") +
 "</div>" +
 (function () {
+const qwMatrix = JM.Catalog.getQualityMatrix(prod);
+if (qwMatrix.hasMatrix) {
+const curOpt = opt || qwMatrix.flatOptions[0];
+const activeQKey = (JM.State.cardSelectedQwQuality && JM.State.cardSelectedQwQuality[prod.id]) || (curOpt ? curOpt.qualityKey : qwMatrix.qualities[0].key);
+const activeQObj = qwMatrix.qualities.find(function (q) { return q.key === activeQKey; }) || qwMatrix.qualities[0];
+const qOptionsHtml = qwMatrix.qualities.map(function (q) {
+return '<option value="' + JM.Utils.escapeAttr(q.key) + '"' + (q.key === activeQObj.key ? " selected" : "") + ">" + JM.Utils.sanitizeText(q.label) + "</option>";
+}).join("");
+const wOptionsHtml = activeQObj.weights.map(function (w) {
+return '<option value="' + w.flatIdx + '"' + (curOpt && w.flatIdx === curOpt.flatIdx ? " selected" : "") + ">" + JM.Utils.sanitizeText(JM.I18n.formatUnit(w.weightShortLabel)) + "</option>";
+}).join("");
+return '<div class="jm-card-dd-stack">' +
+'<select class="jm-card-select" data-change-action="card-quality-select" data-pid="' + prod.id + '" aria-label="Select Quality">' + qOptionsHtml + "</select>" +
+'<select class="jm-card-select" data-change-action="card-weight-select" data-pid="' + prod.id + '" aria-label="Select Weight">' + wOptionsHtml + "</select>" +
+"</div>";
+}
 const qMembers = JM.Catalog.getQualityGroupMembers(prod);
-if (qMembers.length <= 1) return "";
+let parentQualDdHtml = "";
+if (qMembers.length > 1) {
 const pKey = String(prod.parent_product_id || "").trim();
-return '<div class="jm-qual-pills" role="group" aria-label="Quality grade">' +
+parentQualDdHtml = '<select class="jm-card-select" data-change-action="card-parent-quality-select" data-parent="' + JM.Utils.escapeAttr(pKey) + '" aria-label="Select Quality">' +
 qMembers.map(function (m) {
-const qLbl = String(m.quality || m.variety_type || "Std").trim();
-const mPrice = Number(m.price) || 0;
+const qLbl = String(m.quality || m.variety_type || "Normal").trim();
 const isAct = Number(m.id) === Number(prod.id);
-return '<button type="button" class="jm-qual-pill' + (isAct ? " active" : "") + '" data-action="select-quality-variant" data-parent="' + JM.Utils.escapeAttr(pKey) + '" data-pid="' + m.id + '">' +
-JM.Utils.sanitizeText(qLbl) + (mPrice > 0 ? (" ₹" + mPrice) : "") +
-"</button>";
-}).join("") + "</div>";
-})() +
-(hasWeightOptions
+return '<option value="' + m.id + '"' + (isAct ? " selected" : "") + ">" + JM.Utils.sanitizeText(qLbl) + "</option>";
+}).join("") + "</select>";
+}
+const weightPartHtml = hasWeightOptions
 ? '<button type="button" class="jm-card-opt-btn" data-action="open-weight-selector" data-pid="' + prod.id + '" aria-haspopup="dialog">' +
-'<span class="jm-card-weight-lbl">' + JM.Utils.sanitizeText(unitLbl) + "</span>"
-+
+'<span class="jm-card-weight-lbl">' + JM.Utils.sanitizeText(unitLbl) + "</span>" +
 '<i class="fa-solid fa-chevron-down" style="font-size:0.58rem;" aria-hidden="true"></i>' +
 "</button>"
-: '<div class="jm-card-unit-text">' + JM.Utils.sanitizeText(unitLbl) + "</div>") +
+: '<div class="jm-card-unit-text">' + JM.Utils.sanitizeText(unitLbl) + "</div>";
+return parentQualDdHtml ? ('<div class="jm-card-dd-stack">' + parentQualDdHtml + weightPartHtml + "</div>") : weightPartHtml;
+})() +
 "</div>" +
 '<div>' +
 '<div class="jm-card-price-row">' + priceRowHtml + "</div>" +
@@ -8148,6 +8280,26 @@ JM.Utils.sanitizeText(JM.I18n.t("onlyLeft", { n: maxAllowed })) + "</span>" : ""
 );
 }).join("");
 },
+selectCardQwQuality: function (prodId, qualityKey) {
+const prod = JM.Catalog.getAnyProductById(prodId);
+if (!prod) return;
+const qwMatrix = JM.Catalog.getQualityMatrix(prod);
+if (!qwMatrix.hasMatrix) return;
+const targetQ = qwMatrix.qualities.find(function (q) { return q.key === qualityKey; }) || qwMatrix.qualities[0];
+if (!targetQ || !targetQ.weights.length) return;
+JM.State.cardSelectedQwQuality[prod.id] = targetQ.key;
+const prevIdx = this.getCardWeightIndex(prod);
+const prevOpt = qwMatrix.flatOptions[prevIdx];
+const sameWeight = prevOpt ? targetQ.weights.find(function (w) { return w.weightKey === prevOpt.weightKey; }) : null;
+const nextOpt = sameWeight || targetQ.weights.find(function (w) { return w.weightKey === "250g" || w.weightKey === "500g"; }) || targetQ.weights[0];
+JM.State.cardSelectedWeight[prod.id] = nextOpt.flatIdx;
+const cards = JM.Utils.qsa('article.jm-card[data-card-pid="' + prod.id + '"]');
+cards.forEach(function (cardEl) {
+const tmp = document.createElement("div");
+tmp.innerHTML = JM.UI.createCardHTML(prod);
+if (tmp.firstElementChild) cardEl.parentNode.replaceChild(tmp.firstElementChild, cardEl);
+});
+},
 selectCardWeight: function (prodId, weightIdx, silent) {
 const prod = JM.Catalog.getAnyProductById(prodId);
 if (!prod) return;
@@ -8212,9 +8364,16 @@ JM.Utils.escapeAttr(cartKey) + '" data-delta="1" ' + (qty >= maxAllowed ? "disab
 prod.id + '" data-widx="' + wIdx + '">' +
 JM.Utils.sanitizeText(JM.I18n.t("addBtn")) +
 "</button>");
+let syncPerKg = "";
+if (opt && opt.weightKg > 0 && opt.weightKg < 0.99 && (prod.unit_mode === "weight" || prod.unit_mode === "weight_small" || opt.qualityKey)) {
+const kgKey = opt.qualityKey ? (opt.qualityKey + "_1kg") : "1kg";
+const kgOpt = opts.find(function (o) { return o && o.key === kgKey && o.price > 0; });
+const perKgRate = kgOpt ? kgOpt.price : Math.round(opt.price / opt.weightKg);
+if (perKgRate > 0) syncPerKg = '<span class="jm-price-perkg">₹' + perKgRate + "/" + JM.Utils.sanitizeText(JM.I18n.formatUnit("kg")) + "</span>";
+}
 const priceHtml =
 '<span class="jm-price-curr">₹' + opt.price + "</span>" +
-(opt.mrp > opt.price ? '<span class="jm-price-mrp">₹' + opt.mrp + "</span>" : "");
+(opt.mrp > opt.price ? '<span class="jm-price-mrp">₹' + opt.mrp + "</span>" : "") + syncPerKg;
 const totalInCart = JM.Cart.getTotalQtyForProductId(prod.id);
 JM.Utils.qsa('[data-card-pid="' + prod.id + '"]').forEach(function (card) {
 const isSearchCard = card.dataset.searchCard === "1";
@@ -8930,6 +9089,26 @@ specsWrap.style.display = "none";
 }
 }
 /* Weight Options Grid (Strictly Hidden When OOS / Blank Price) */
+const pdpQwMatrix = JM.Catalog.getQualityMatrix(prod);
+const pdpQWrap = JM.Utils.el("modalQualitySelectorWrap");
+const pdpQSel = JM.Utils.el("modalQualitySelect");
+const pdpQLbl = JM.Utils.el("lblModalSelectQuality");
+let pdpVisibleWeightOpts = opts;
+if (pdpQWrap && pdpQSel) {
+if (pdpQwMatrix.hasMatrix && pdpQwMatrix.qualities.length > 0) {
+pdpQWrap.style.display = "block";
+if (pdpQLbl) pdpQLbl.textContent = JM.I18n.tr("Select Quality:", "गुणवत्ता चुनें:", "दर्जा (Quality) निवडा:");
+const curQKey = (activeOpt && activeOpt.qualityKey) || pdpQwMatrix.qualities[0].key;
+const curQObj = pdpQwMatrix.qualities.find(function (q) { return q.key === curQKey; }) || pdpQwMatrix.qualities[0];
+pdpQSel.innerHTML = pdpQwMatrix.qualities.map(function (q) {
+return '<option value="' + JM.Utils.escapeAttr(q.key) + '"' + (q.key === curQObj.key ? " selected" : "") + ">" + JM.Utils.sanitizeText(q.label) + "</option>";
+}).join("");
+pdpVisibleWeightOpts = curQObj.weights;
+} else {
+pdpQWrap.style.display = "none";
+pdpQSel.innerHTML = "";
+}
+}
 const wWrap = JM.Utils.el("modalWeightSelectorWrap");
 const wGrid = JM.Utils.el("modalWeightGrid");
 const wHint = JM.Utils.el("modalSelectedWeightRateHint");
@@ -8942,7 +9121,8 @@ wHint.textContent = (activeOpt && activeOpt.available !== false && activeOpt.pri
 ? (JM.I18n.formatUnit(activeOpt.label) + " • ₹" + activeOpt.price)
 : JM.I18n.t("outOfStock");
 }
-wGrid.innerHTML = opts.map(function (o, idx) {
+wGrid.innerHTML = pdpVisibleWeightOpts.map(function (o, localIdx) {
+const idx = (o && o.flatIdx !== undefined) ? o.flatIdx : localIdx;
 const oAvail = Boolean(availInfo.purchasable && o.available !== false && o.price > 0);
 return (
 '<button type="button" class="jm-pdp-weight-btn ' + (idx === wIdx ? "active" : "") + '" data-action="pdp-weight" data-widx="' + idx + '">' +
@@ -15313,6 +15493,39 @@ if (chAction === "ml-item-weight") {
 JM.MagicList.changeItemWeight(target.dataset.itemId, target.value);
 return;
 }
+if (chAction === "card-quality-select") {
+if (JM.UI && JM.UI.selectCardQwQuality) {
+JM.UI.selectCardQwQuality(Number(target.dataset.pid), target.value);
+}
+return;
+}
+if (chAction === "card-weight-select") {
+if (JM.UI && JM.UI.selectCardWeight) {
+JM.UI.selectCardWeight(Number(target.dataset.pid), Number(target.value), true);
+}
+return;
+}
+if (chAction === "card-parent-quality-select") {
+if (JM.UI && JM.UI.selectCardQualityVariant) {
+JM.UI.selectCardQualityVariant(target.dataset.parent, Number(target.value));
+}
+return;
+}
+if (chAction === "pdp-quality-select") {
+const pProd = JM.Catalog.getAnyProductById(JM.State.pdp.productId);
+const pm = pProd ? JM.Catalog.getQualityMatrix(pProd) : { hasMatrix: false };
+if (pm.hasMatrix) {
+const tq = pm.qualities.find(function (q) { return q.key === target.value; }) || pm.qualities[0];
+if (tq && tq.weights.length) {
+const prevW = pm.flatOptions[JM.State.pdp.selectedWeightIdx];
+const matchW = prevW ? tq.weights.find(function (w) { return w.weightKey === prevW.weightKey; }) : null;
+JM.State.pdp.selectedWeightIdx = (matchW || tq.weights[0]).flatIdx;
+JM.State.pdp.qty = 1;
+JM.UI.renderPdpContent();
+}
+}
+return;
+}
 if (chAction === "cart-weight-change") {
 if (JM.Cart && JM.Cart.changeItemWeight) {
 JM.Cart.changeItemWeight(target.dataset.key, Number(target.value));
@@ -17235,7 +17448,8 @@ assert("114. v119: 12-Digit UTR Helper Guide Rendered", Boolean(JM.Utils.el("upi
 assert("115. v119: Delivery Slot Capacity Guard Active", typeof JM.Slots.isSlotFull === "function" && JM.Slots.isSlotFull({ maxOrders: 10, bookedCount: 10 }) === true && JM.Slots.isSlotFull({ maxOrders: 0, bookedCount: 50 }) === false, "Slot cap verified");
 assert("116. v120: Razorpay Instant Online Pay Wired With Manual UPI Fallback", typeof JM.Payment.launchRazorpayCheckout === "function" && Boolean(JM.Utils.el("payRazorpay")) && Boolean(JM.Utils.el("payUPI")), "Razorpay + Manual UPI ready");
 assert("117. v121: Quality Grade Pills & Name Info Icon Wired", typeof JM.Catalog.getQualityGroupMembers === "function" && typeof JM.UI.selectCardQualityVariant === "function", "Quality grades ready");
-assert("118. v121: Release Version Active", JM.Config.APP_VERSION === "2.21.0-v121-0-quality-grades", JM.Config.APP_VERSION);
+assert("118. v122: 21-Col Dynamic Quality x Weight Matrix Ready", typeof JM.Catalog.getQualityMatrix === "function" && typeof JM.UI.selectCardQwQuality === "function", "21-QW matrix ready");
+assert("119. v122: Release Version Active", JM.Config.APP_VERSION === "2.22.0-v122-0-dynamic-21qw", JM.Config.APP_VERSION);
 if (global.console && global.console.table) global.console.table(checks);
 return checks;
 };
