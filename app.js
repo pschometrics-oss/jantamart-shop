@@ -15,8 +15,8 @@ When left blank, JantaMart runs seamlessly on the verified built-in catalog.
 ======================================================================
 == */
 JM.Config = {
-APP_VERSION: "2.20.1-v120-1-razorpay-hotfix",
-CACHE_VERSION: "jm_v2_20_1_120_1_3sheet",
+APP_VERSION: "2.21.0-v121-0-quality-grades",
+CACHE_VERSION: "jm_v2_21_121_0_3sheet",
 CACHE_TTL_MS: 2 * 60 * 1000,
 API_TIMEOUT_MS: 14000,
 ORDER_COOLDOWN_MS: 10000,
@@ -253,6 +253,7 @@ productId: null,
 context: null
 },
 cardSelectedWeight: {},
+cardSelectedQuality: {},
 magicSearch: {
 query: "",
 results: [],
@@ -2508,6 +2509,13 @@ if (rawUrl && this.isValidImageUrl(rawUrl) && !this.detectImageMismatch(prod, ra
 {
 return this.optimizeImageUrl(rawUrl, sizeHint);
 }
+if (prod.parent_product_id && Number(prod.parent_product_id) > 0 && Number(prod.parent_product_id) !== Number(prod.id)) {
+const parentProd = JM.Catalog.getAnyProductById(Number(prod.parent_product_id));
+if (parentProd) {
+const pRaw = (parentProd._dupImageCleared || parentProd._mismatchImageCleared) ? "" : this.getConfiguredRawImageUrl(parentProd);
+if (pRaw && this.isValidImageUrl(pRaw)) return this.optimizeImageUrl(pRaw, sizeHint);
+}
+}
 const emojiMap = {
 fruits: "🍎",
 veggie_combo: "🧺",
@@ -3989,6 +3997,52 @@ result.push({ key: k, count: counts[k] });
 return result;
 },
 /* Linked Independent Varieties (e.g. Kateri / Indian / Thai / Globe / White Brinjal) */
+getQualityGroupMembers: function (prod) {
+if (!prod || !prod.parent_product_id) return [];
+const pidKey = String(prod.parent_product_id).trim();
+if (!pidKey) return [];
+const members = this.getActiveCatalog().filter(function (p) {
+return p && String(p.parent_product_id || "").trim() === pidKey;
+});
+members.sort(function (a, b) {
+return (Number(a.price) || 0) - (Number(b.price) || 0);
+});
+return members;
+},
+dedupeQualityGroupsForGrid: function (list) {
+const seenParent = {};
+const out = [];
+(list || []).forEach(function (p) {
+if (!p) return;
+const parentKey = String(p.parent_product_id || "").trim();
+if (!parentKey) {
+out.push(p);
+return;
+}
+if (seenParent[parentKey]) return;
+seenParent[parentKey] = true;
+const chosenId = Number(JM.State.cardSelectedQuality && JM.State.cardSelectedQuality[parentKey]);
+if (chosenId > 0) {
+const chosen = JM.Catalog.getAnyProductById(chosenId);
+if (chosen && JM.Catalog.isProductDisplayableOnStorefront(chosen)) {
+out.push(chosen);
+return;
+}
+}
+const parentObj = JM.Catalog.getAnyProductById(Number(parentKey));
+out.push((parentObj && JM.Catalog.isProductDisplayableOnStorefront(parentObj)) ? parentObj : p);
+});
+return out;
+},
+hasInfoDetails: function (prod) {
+if (!prod) return false;
+return Boolean(
+String(prod.quality_notes || "").trim() ||
+String(JM.I18n.getProductDesc(prod) || "").trim() ||
+String(prod.quality || "").trim() ||
+String(prod.size || "").trim()
+);
+},
 getSiblingVarieties: function (prod) {
 if (!prod || !prod.variety_group) return [];
 const group = String(prod.variety_group).toLowerCase();
@@ -5384,7 +5438,9 @@ comboDesc_mr: r.combo_desc_mr || (existing ? existing.comboDesc_mr : ""),
 componentIds: compIds,
 preparation_date: String(r.preparation_date !== undefined ? r.preparation_date : (existing ? (existing.preparation_date || "") : "")).trim(),
 use_by_info: String(r.use_by_info !== undefined ? r.use_by_info : (existing ? (existing.use_by_info || "") : "")).trim(),
-storage_instructions: String(r.storage_instructions !== undefined ? r.storage_instructions : (existing ? (existing.storage_instructions || "") : "")).trim()
+storage_instructions: String(r.storage_instructions !== undefined ? r.storage_instructions : (existing ? (existing.storage_instructions || "") : "")).trim(),
+parent_product_id: String(r.parent_product_id !== undefined ? r.parent_product_id : (existing ? (existing.parent_product_id || "") : "")).trim(),
+quality_notes: String(r.quality_notes !== undefined ? r.quality_notes : (existing ? (existing.quality_notes || "") : "")).trim()
 });
 if (existing) {
 Object.assign(existing, merged);
@@ -7783,8 +7839,24 @@ infoBtnHtml +
 "</div>" +
 '<div class="jm-card-body">' +
 '<div>' +
-'<div class="jm-card-title"' + infoAttr + ">" + JM.Utils.sanitizeText(name) + "</div>"
-+
+'<div class="jm-card-title-row">' +
+'<div class="jm-card-title"' + infoAttr + ">" + JM.Utils.sanitizeText(name) + "</div>" +
+(JM.Catalog.hasInfoDetails(prod) ? '<button type="button" class="jm-name-info-btn" data-action="open-product-info" data-pid="' + prod.id + '" title="' + JM.Utils.escapeAttr(infoAria) + '" aria-label="' + JM.Utils.escapeAttr(infoAria) + '"><i class="fa-solid fa-info" aria-hidden="true"></i></button>' : "") +
+"</div>" +
+(function () {
+const qMembers = JM.Catalog.getQualityGroupMembers(prod);
+if (qMembers.length <= 1) return "";
+const pKey = String(prod.parent_product_id || "").trim();
+return '<div class="jm-qual-pills" role="group" aria-label="Quality grade">' +
+qMembers.map(function (m) {
+const qLbl = String(m.quality || m.variety_type || "Std").trim();
+const mPrice = Number(m.price) || 0;
+const isAct = Number(m.id) === Number(prod.id);
+return '<button type="button" class="jm-qual-pill' + (isAct ? " active" : "") + '" data-action="select-quality-variant" data-parent="' + JM.Utils.escapeAttr(pKey) + '" data-pid="' + m.id + '">' +
+JM.Utils.sanitizeText(qLbl) + (mPrice > 0 ? (" ₹" + mPrice) : "") +
+"</button>";
+}).join("") + "</div>";
+})() +
 (hasWeightOptions
 ? '<button type="button" class="jm-card-opt-btn" data-action="open-weight-selector" data-pid="' + prod.id + '" aria-haspopup="dialog">' +
 '<span class="jm-card-weight-lbl">' + JM.Utils.sanitizeText(unitLbl) + "</span>"
@@ -8090,6 +8162,27 @@ this.renderWeightSelectorContent();
 },
 /* Lightweight In-Place Card Sync (Weight, Price, MRP, Discount, Info Data & Stock-
 Capped Stepper) */
+selectCardQualityVariant: function (parentKey, variantPid) {
+const pKey = String(parentKey || "").trim();
+const vPid = Number(variantPid);
+if (!pKey || !vPid) return;
+JM.State.cardSelectedQuality[pKey] = vPid;
+const nextProd = JM.Catalog.getAnyProductById(vPid);
+if (!nextProd) return;
+const allMembers = JM.Catalog.getQualityGroupMembers(nextProd);
+const memberIds = allMembers.map(function (m) { return String(m.id); });
+if (memberIds.indexOf(pKey) < 0) memberIds.push(pKey);
+const cards = JM.Utils.qsa("article.jm-card[data-card-pid]");
+cards.forEach(function (cardEl) {
+if (memberIds.indexOf(String(cardEl.getAttribute("data-card-pid") || "")) >= 0) {
+const tmp = document.createElement("div");
+tmp.innerHTML = JM.UI.createCardHTML(nextProd);
+if (tmp.firstElementChild) {
+cardEl.parentNode.replaceChild(tmp.firstElementChild, cardEl);
+}
+}
+});
+},
 syncProductCardButtons: function (prodId) {
 const prod = JM.Catalog.getAnyProductById(prodId);
 if (!prod) return;
@@ -8276,7 +8369,7 @@ grid.innerHTML = "";
 return;
 }
 sec.style.display = "block";
-grid.innerHTML = picks.map(function (p, idx) { return JM.UI.createCardHTML(p, idx); }).join("");
+grid.innerHTML = picks.filter(function (p, i, arr) { const pk = String((p && p.parent_product_id) || "").trim(); if (!pk) return true; return arr.findIndex(function (x) { return String((x && x.parent_product_id) || "").trim() === pk; }) === i; }).map(function (p, idx) { const pk = String((p && p.parent_product_id) || "").trim(); if (pk && JM.State.cardSelectedQuality[pk]) { const ch = JM.Catalog.getAnyProductById(JM.State.cardSelectedQuality[pk]); if (ch && JM.Catalog.isProductDisplayableOnStorefront(ch)) p = ch; } return JM.UI.createCardHTML(p, idx); }).join("");
 },
 renderB2bRepeatBar: function () {
 const bar = JM.Utils.el("b2bRepeatOrderBar");
@@ -8532,7 +8625,7 @@ const pageNum = Math.max(1, Number(JM.State.catalogPage) || 1);
 const visibleCount = pageNum * pageSize;
 const sliceItems = items.slice(0, visibleCount);
 const remaining = Math.max(0, items.length - sliceItems.length);
-const cardsHtml = sliceItems.map(function (p, idx) { return JM.UI.createCardHTML(p, idx); }).join("");
+const cardsHtml = sliceItems.filter(function (p, i, arr) { const pk = String((p && p.parent_product_id) || "").trim(); if (!pk) return true; return arr.findIndex(function (x) { return String((x && x.parent_product_id) || "").trim() === pk; }) === i; }).map(function (p, idx) { const pk = String((p && p.parent_product_id) || "").trim(); if (pk && JM.State.cardSelectedQuality[pk]) { const ch = JM.Catalog.getAnyProductById(JM.State.cardSelectedQuality[pk]); if (ch && JM.Catalog.isProductDisplayableOnStorefront(ch)) p = ch; } return JM.UI.createCardHTML(p, idx); }).join("");
 const loadMoreHtml = remaining > 0
 ? ('<div class="jm-load-more-wrap">' +
 '<button type="button" class="jm-load-more-btn" id="btnLoadMoreCatalog" data-action="load-more-catalog">' +
@@ -8686,6 +8779,17 @@ const qty = remainingAddable > 0
 JM.State.pdp.qty = qty;
 const name = JM.I18n.getProductName(prod);
 const desc = JM.I18n.getProductDesc(prod);
+const qNotesEl = JM.Utils.el("modalQualityNotesBox");
+if (qNotesEl) {
+const qNotes = String(prod.quality_notes || "").trim();
+if (qNotes) {
+qNotesEl.style.display = "block";
+qNotesEl.innerHTML = "<strong>" + JM.Utils.sanitizeText(JM.I18n.tr("Quality & Freshness Details:", "गुणवत्ता और ताज़गी विवरण:", "गुणवत्ता व मालाचा तपशील:")) + "</strong>" + JM.Utils.sanitizeText(qNotes);
+} else {
+qNotesEl.style.display = "none";
+qNotesEl.innerHTML = "";
+}
+}
 const imgUrl = (activeOpt && activeOpt.img &&
 JM.Media.isValidImageUrl(activeOpt.img))
 ? JM.Media.optimizeImageUrl(activeOpt.img, "pdp")
@@ -8767,7 +8871,8 @@ JM.I18n.t("priceUnavailable")) +
 }
 }
 /* Linked Independent Sibling Varieties Strip */
-const siblings = JM.Catalog.getSiblingVarieties(prod);
+const qGroupSibs = JM.Catalog.getQualityGroupMembers(prod);
+const siblings = qGroupSibs.length > 1 ? qGroupSibs : JM.Catalog.getSiblingVarieties(prod);
 const varWrap = JM.Utils.el("modalVarietySelectorWrap");
 const varStrip = JM.Utils.el("modalVarietyStrip");
 const varHint = JM.Utils.el("modalVarietyCountHint");
@@ -15706,6 +15811,9 @@ break;
 case "toggle-wish":
 JM.UI.toggleWishlist(Number(d.pid));
 break;
+case "select-quality-variant":
+JM.UI.selectCardQualityVariant(d.parent, Number(d.pid));
+break;
 case "pdp-variety":
 JM.State.pdp.productId = Number(d.pid);
 JM.State.pdp.qty = 1;
@@ -17126,7 +17234,8 @@ assert("113. v119: GPS Landmark Fallback Supported Without Breaking Default Gate
 assert("114. v119: 12-Digit UTR Helper Guide Rendered", Boolean(JM.Utils.el("upiUtrGuideTip")), "GPay/PhonePe/Paytm UTR tip active");
 assert("115. v119: Delivery Slot Capacity Guard Active", typeof JM.Slots.isSlotFull === "function" && JM.Slots.isSlotFull({ maxOrders: 10, bookedCount: 10 }) === true && JM.Slots.isSlotFull({ maxOrders: 0, bookedCount: 50 }) === false, "Slot cap verified");
 assert("116. v120: Razorpay Instant Online Pay Wired With Manual UPI Fallback", typeof JM.Payment.launchRazorpayCheckout === "function" && Boolean(JM.Utils.el("payRazorpay")) && Boolean(JM.Utils.el("payUPI")), "Razorpay + Manual UPI ready");
-assert("117. v120: Release Version Active", JM.Config.APP_VERSION === "2.20.1-v120-1-razorpay-hotfix", JM.Config.APP_VERSION);
+assert("117. v121: Quality Grade Pills & Name Info Icon Wired", typeof JM.Catalog.getQualityGroupMembers === "function" && typeof JM.UI.selectCardQualityVariant === "function", "Quality grades ready");
+assert("118. v121: Release Version Active", JM.Config.APP_VERSION === "2.21.0-v121-0-quality-grades", JM.Config.APP_VERSION);
 if (global.console && global.console.table) global.console.table(checks);
 return checks;
 };

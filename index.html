@@ -129,7 +129,18 @@ at deploy) -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&display=swap" />
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
 </noscript>
-<link rel="stylesheet" href="/app.css?v=1201" />
+<link rel="stylesheet" href="/app.css?v=1210" />
+<style id="jmQualityGradesStyles">
+.jm-card-title-row { display:flex; align-items:flex-start; justify-content:space-between; gap:4px; }
+.jm-card-title-row .jm-card-title { flex:1; min-width:0; }
+.jm-name-info-btn { flex-shrink:0; width:20px; height:20px; border-radius:50%; border:1px solid #CBD5E1; background:#F8FAFC; color:#0284C7; font-size:0.68rem; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; padding:0; margin-top:1px; }
+.jm-name-info-btn:hover, .jm-name-info-btn:focus-visible { background:#E0F2FE; border-color:#0284C7; }
+.jm-qual-pills { display:flex; flex-wrap:wrap; gap:4px; margin:4px 0 6px; }
+.jm-qual-pill { border:1px solid #CBD5E1; background:#F8FAFC; color:#1E293B; border-radius:6px; padding:2px 6px; font-size:0.64rem; font-weight:700; cursor:pointer; line-height:1.25; transition:all .15s ease; }
+.jm-qual-pill.active { background:#143B2B; color:#FFFFFF; border-color:#143B2B; }
+.jm-pdp-qual-notes { background:#F0FDF4; border:1px solid #BBF7D0; border-radius:10px; padding:9px 11px; margin:8px 0 10px; font-size:0.78rem; color:#14532D; line-height:1.45; }
+.jm-pdp-qual-notes strong { display:block; font-size:0.76rem; color:#143B2B; margin-bottom:3px; }
+</style>
 </head>
 <body>
 <!-- Branded PWA Launch Splash Screen (Auto-hides cleanly on boot) -->
@@ -760,6 +771,7 @@ SELECTION -->
 </div>
 <h3 class="jm-pdp-title" id="modalTitle"></h3>
 <p class="jm-pdp-desc" id="modalDescription" style="display:none;"></p>
+<div id="modalQualityNotesBox" class="jm-pdp-qual-notes" style="display:none;"></div>
 <div class="jm-pdp-vendor-pill" id="modalVendorBadge" style="display:none;">
 <i class="fa-solid fa-store" aria-hidden="true"></i>
 <span id="modalVendorText"></span>
@@ -2448,6 +2460,6 @@ Submit Request
 </div>
 </div>
 </div>
-<script defer src="/app.js?v=1201"></script>
+<script defer src="/app.js?v=1210"></script>
 </body>
 </html>
