@@ -124,12 +124,15 @@ at deploy) -->
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <!-- Official Razorpay Standard Checkout SDK (v120.0) -->
 <script defer src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<!-- Firebase App & Phone Auth Compat SDK (v10.12.5 — Loaded defer, active only when customer_login_enabled=yes) -->
+<script defer src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <noscript>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@500;700;800&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&display=swap" />
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
 </noscript>
-<link rel="stylesheet" href="/app.css?v=1221" />
+<link rel="stylesheet" href="/app.css?v=1230" />
 <style id="jmQualityGradesStyles">
 .jm-card-title-row { display:flex; align-items:flex-start; justify-content:space-between; gap:4px; }
 .jm-card-title-row .jm-card-title { flex:1; min-width:0; }
@@ -247,6 +250,11 @@ Janta<span class="jm-brand-accent">Mart</span>
 </button>
 </div>
 </div>
+<!-- Customer Login / Verified Account Pill (Controlled via Sheet 1 Settings: customer_login_enabled) -->
+<button type="button" class="jm-pill-btn jm-pill-accent" id="headerLoginBtn" style="display:none;" data-action="open-login" title="Login with Mobile OTP">
+<i class="fa-solid fa-user-shield" aria-hidden="true"></i>
+<span id="headerLoginBtnText">Login</span>
+</button>
 <!-- Wishlist Button -->
 <button type="button" class="jm-pill-btn" id="headerWishlistBtn" data-action="open-wishlist" title="Your Wishlist" aria-label="Your Wishlist">
 <i class="fa-solid fa-heart" style="color:var(--brand-primary);" aria-hidden="true"></i>
@@ -1996,11 +2004,38 @@ LOGOUT -->
 <div style="min-width:0;">
 <div id="profUserNameDisplay" style="font-size:1rem; font-weight:800; color:var(--brand-dark); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Guest Customer</div>
 <div id="profUserPhoneDisplay" style="font-size:0.76rem; color:var(--text-muted); font-weight:600; margin-top:2px;">+91 — Add Phone &amp; Address</div>
+<span class="jm-verified-pill" id="profVerifiedBadge" style="display:none;"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> <span id="profVerifiedBadgeTxt">Mobile Verified</span></span>
 </div>
 </div>
 <button type="button" class="jm-pill-btn jm-pill-accent" data-action="prof-toggle-addr">
 <i class="fa-solid fa-pen" aria-hidden="true"></i>
 <span id="profEditBtnText">Edit</span>
+</button>
+</div>
+<!-- Mobile OTP Verified Login CTA Card (Shown when customer_login_enabled=yes & Guest) -->
+<div class="jm-prof-card jm-auth-cta-card" id="profLoginCtaCard" style="display:none;">
+<div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+<div style="flex:1; min-width:180px;">
+<strong id="lblProfOtpTitle" style="font-size:0.86rem; color:var(--brand-dark); display:block;">🔐Login with Mobile OTP</strong>
+<span id="lblProfOtpSub" style="font-size:0.71rem; color:var(--text-muted); font-weight:600;">Verify your +91 number once to sync Orders &amp; Saved Addresses across any phone.</span>
+</div>
+<button type="button" class="jm-btn-sm brand" id="btnProfOpenLogin" data-action="open-login" style="min-height:36px; padding:7px 14px;">
+<i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i>
+<span id="lblBtnProfOpenLogin">Login / Verify</span>
+</button>
+</div>
+</div>
+<!-- Verified Account Server Logout Row (Shown only when Logged In) -->
+<div class="jm-prof-card" id="profLogoutCard" style="display:none;">
+<button type="button" class="jm-prof-row" id="profLogoutRow" data-action="auth-logout">
+<div class="jm-prof-row-left">
+<i class="fa-solid fa-arrow-right-from-bracket" style="color:var(--brand-primary);" aria-hidden="true"></i>
+<div>
+<span class="jm-prof-row-title" id="lblProfLogoutTitle">Logout from Account</span>
+<span class="jm-prof-row-sub" id="lblProfLogoutSub">End verified session safely (login again anytime with OTP)</span>
+</div>
+</div>
+<span class="jm-tag blue" id="lblProfLogoutBadge">Logout</span>
 </button>
 </div>
 <!-- Quick Customer Registration / Fast Local Sign-In (₹0 Frictionless Account) -->
@@ -2471,6 +2506,91 @@ Submit Request
 </div>
 </div>
 </div>
-<script defer src="/app.js?v=1221"></script>
+<!--
+======================================================================
+-->
+<!-- MODAL 14 (PHASE 3 v123.0): CUSTOMER MOBILE OTP LOGIN & VERIFICATION -->
+<!--
+======================================================================
+-->
+<div class="jm-modal" id="loginModal" role="dialog" aria-modal="true" aria-labelledby="loginModalTitle">
+<div class="jm-sheet jm-login-sheet">
+<div class="jm-grab-handle" aria-hidden="true"></div>
+<div class="jm-sheet-head">
+<span class="jm-sheet-title">
+<i class="fa-solid fa-shield-halved" style="color:var(--brand-primary);" aria-hidden="true"></i>
+<span id="loginModalTitle">Customer Login (Mobile OTP)</span>
+</span>
+<button type="button" class="jm-close-btn" data-action="close-modal" data-modal="loginModal" aria-label="Close login">&times;</button>
+</div>
+<div class="jm-sheet-body">
+<div class="jm-login-banner">
+<strong id="lblLoginHeroTitle">🌿Welcome to JantaMart.shop</strong>
+<span id="lblLoginHeroSub">Verify your mobile number once — stay logged in securely for 60 days to access Orders, Addresses &amp; 1-Tap Re-Order on any phone.</span>
+</div>
+<div class="jm-alert danger" id="loginErrorBox" style="display:none;" role="alert"></div>
+<div class="jm-alert success" id="loginSuccessBox" style="display:none;" role="status"></div>
+
+<!-- Step 1: +91 Mobile Number Input -->
+<div id="loginStepPhone">
+<div class="jm-form-group">
+<label for="loginPhoneInput" id="lblLoginPhone">Enter 10-Digit Mobile Number*</label>
+<div class="jm-phone-input-group">
+<span class="jm-country-code">+91</span>
+<input type="tel" id="loginPhoneInput" class="jm-input" inputmode="numeric" maxlength="10" autocomplete="tel-national" placeholder="98XXXXXXXX" />
+</div>
+</div>
+<div id="jmRecaptchaContainer" style="margin:6px 0;"></div>
+<button type="button" class="jm-btn-primary" id="btnAuthSendOtp" data-action="auth-send-otp">
+<i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
+<span id="lblBtnAuthSendOtp">Send OTP</span>
+</button>
+</div>
+
+<!-- Step 2: 6-Digit OTP Verification -->
+<div id="loginStepOtp" style="display:none;">
+<div class="jm-login-phone-chip">
+<span>OTP sent to <strong id="loginOtpSentPhone">+91 —</strong></span>
+<button type="button" class="jm-link-btn" id="btnAuthChangePhone" data-action="auth-change-phone">Change Number</button>
+</div>
+<div class="jm-form-group">
+<label for="loginOtpInput" id="lblLoginOtp">Enter 6-Digit OTP*</label>
+<input type="tel" id="loginOtpInput" class="jm-input jm-otp-input" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="• • • • • •" />
+</div>
+<button type="button" class="jm-btn-primary" id="btnAuthVerifyOtp" data-action="auth-verify-otp">
+<i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+<span id="lblBtnAuthVerifyOtp">Verify &amp; Login</span>
+</button>
+<div class="jm-login-resend-row">
+<span id="loginResendTimerTxt" style="font-size:0.74rem; color:var(--text-muted); font-weight:700;"></span>
+<button type="button" class="jm-link-btn" id="btnAuthResendOtp" data-action="auth-resend-otp" disabled>Resend OTP</button>
+</div>
+</div>
+
+<!-- Step 3: New Customer Name (Shown only if brand-new verified account has no name yet) -->
+<div id="loginStepName" style="display:none;">
+<div class="jm-alert success" style="margin-bottom:10px;">
+<i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+<span id="lblLoginNewUserWelcome">Mobile number verified! Enter your name to complete your profile.</span>
+</div>
+<div class="jm-form-group">
+<label for="loginNewNameInput" id="lblLoginNewName">Your Full Name*</label>
+<input type="text" id="loginNewNameInput" class="jm-input" maxlength="70" autocomplete="name" placeholder="e.g. Ramesh Patil" />
+</div>
+<button type="button" class="jm-btn-primary" id="btnAuthSaveName" data-action="auth-save-name">
+<i class="fa-solid fa-user-check" aria-hidden="true"></i>
+<span id="lblBtnAuthSaveName">Save &amp; Continue</span>
+</button>
+</div>
+
+<div class="jm-login-guest-foot" id="loginGuestFootWrap">
+<button type="button" class="jm-btn-secondary" id="btnAuthContinueGuest" data-action="auth-continue-guest" style="width:100%; min-height:38px; font-size:0.78rem;">
+<span id="lblBtnContinueGuest">Continue as Guest (No Login Required)</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<script defer src="/app.js?v=1230"></script>
 </body>
 </html>

@@ -15,8 +15,8 @@ When left blank, JantaMart runs seamlessly on the verified built-in catalog.
 ======================================================================
 == */
 JM.Config = {
-APP_VERSION: "2.22.1-v122-1-dynamic-qdetails",
-CACHE_VERSION: "jm_v2_22_1_122_1_3sheet",
+APP_VERSION: "2.23.0-v123-0-firebase-auth",
+CACHE_VERSION: "jm_v2_23_0_123_0_3sheet",
 CACHE_TTL_MS: 2 * 60 * 1000,
 API_TIMEOUT_MS: 14000,
 ORDER_COOLDOWN_MS: 10000,
@@ -42,7 +42,8 @@ WELCOME_DISMISSED: "jantamart_welcome_dismissed",
 CART_RECOVERY_DISMISSED: "jantamart_cart_recovery_dismissed",
 SCHEMA_VER: "jantamart_catalog_schema_ver",
 CUSTOMER_REF: "jantamart_customer_ref_id_v1",
-CATALOG_ETAG: "jantamart_live_catalog_etag"
+CATALOG_ETAG: "jantamart_live_catalog_etag",
+AUTH_SESSION: "jantamart_auth_session_v1"
 },
 IDB: {
 NAME: "JantaMartHybridDB",
@@ -74,6 +75,8 @@ SUPPORT_EMAIL: "", /* Controlled via Sheet 1 Settings */
 COD_ENABLED: false, /* Controlled via Sheet 1 Settings: cod_enabled
 (currently OFF) */
 RAZORPAY_ENABLED: true, /* Controlled via Sheet 1 Settings: razorpay_enabled (yes/no) */
+CUSTOMER_LOGIN_ENABLED: false, /* Controlled via Sheet 1 Settings: customer_login_enabled (yes/no) */
+REQUIRE_LOGIN_FOR_CHECKOUT: false, /* Controlled via Sheet 1 Settings: require_login_for_checkout (no = Optional Guest Checkout) */
 UPI_ENABLED: true, /* Controlled via Sheet 1 Settings: upi_enabled (currently
 ON) */
 UPI_ID: "", /* 100% Controlled via Sheet 1 Settings: upi_id (Zero Hardcoded Personal UPI in
@@ -176,6 +179,12 @@ ORDER_STATUSES: ["PAYMENT VERIFICATION PENDING", "Pending", "Confirmed",
 SNAP_MAX_BYTES: 8 * 1024 * 1024,
 ALLOWED_SNAP_MIMES: ["image/jpeg", "image/jpg", "image/png", "image/webp",
 "image/heic", "image/heif"],
+FIREBASE: {
+apiKey: "",
+authDomain: "",
+projectId: "",
+appId: ""
+},
 SECURITY: {
 SRI_PINNED: false, /* Compute real SHA-384 hashes via openssl & add integrity="..."
 before public launch */
@@ -305,7 +314,19 @@ lastFocusedEl: null,
 modalHistoryPushed: false,
 _modalPopTimer: null,
 _ignoreNextPopstate: false,
-timingInterval: null
+timingInterval: null,
+auth: {
+sessionToken: "",
+expiresAtMs: 0,
+profile: null,
+confirmationResult: null,
+recaptchaVerifier: null,
+pendingPhone: "",
+resendUntilMs: 0,
+resendTimer: null,
+returnAction: null,
+firebaseInitialized: false
+}
 };
 /*
 ======================================================================
@@ -5098,6 +5119,7 @@ if (JM.I18n && JM.I18n.applyStaticUI) JM.I18n.applyStaticUI();
 if (typeof this.syncStoreComplianceUI === "function") this.syncStoreComplianceUI();
 if (JM.Payment && JM.Payment.syncPaymentOptionsUI)
 JM.Payment.syncPaymentOptionsUI();
+if (JM.Auth && JM.Auth.syncAuthUI) JM.Auth.syncAuthUI();
 JM.Slots.refreshSlotDropdowns();
 JM.Slots.updateStoreTimingStatus();
 if (JM.Address && JM.Address.syncContactAndAreaUI)
@@ -5124,7 +5146,7 @@ const clearableKeys = [
 "fssai_no", "fssai_reg_number", "fssai_business_name", "fssai_valid_upto",
 "fssai_certificate_url",
 "shop_address", "verified_business_address", "grievance_officer",
-"gbp_url", "google_maps_url", "hero_img_1", "hero_img_2", "hero_img_3", "today_special_ids", "seasonal_pick_ids", "verified_reviews_json"
+"gbp_url", "google_maps_url", "hero_img_1", "hero_img_2", "hero_img_3", "today_special_ids", "seasonal_pick_ids", "verified_reviews_json", "firebase_api_key", "firebase_auth_domain", "firebase_project_id", "firebase_app_id"
 ];
 (rows || []).forEach(function (r) {
 const key = String(r.key || r.setting_key || r.name || "").trim().toLowerCase();
@@ -5147,6 +5169,18 @@ store.COD_ENABLED = /^(yes|true|1|on)$/i.test(val);
 store.UPI_ENABLED = /^(yes|true|1|on)$/i.test(val);
 } else if (key === "razorpay_enabled") {
 store.RAZORPAY_ENABLED = /^(yes|true|1|on)$/i.test(val);
+} else if (key === "customer_login_enabled") {
+store.CUSTOMER_LOGIN_ENABLED = /^(yes|true|1|on)$/i.test(val);
+} else if (key === "require_login_for_checkout") {
+store.REQUIRE_LOGIN_FOR_CHECKOUT = /^(yes|true|1|on)$/i.test(val);
+} else if (key === "firebase_api_key") {
+JM.Config.FIREBASE.apiKey = val;
+} else if (key === "firebase_auth_domain") {
+JM.Config.FIREBASE.authDomain = val;
+} else if (key === "firebase_project_id") {
+JM.Config.FIREBASE.projectId = val;
+} else if (key === "firebase_app_id") {
+JM.Config.FIREBASE.appId = val;
 } else if (key === "upi_id") {
 store.UPI_ID = val;
 } else if (key === "upi_qr_url") {
@@ -11697,6 +11731,8 @@ JM.State.activeGpsPin = pref.gps || null;
 save: function () {
 JM.Utils.storageSet(JM.Config.STORAGE_KEYS.ADDRESSES,
 JM.State.savedAddresses);
+
+if (JM.Auth && JM.Auth.isLoggedIn && JM.Auth.isLoggedIn()) { JM.Auth.scheduleAddressSync(); }
 },
 getActiveAreasList: function () {
 const pins = JM.Config.SERVICEABLE_PINCODES || {};
@@ -13120,6 +13156,10 @@ if (JM.Config.STORE.PAUSE_MODE) {
 JM.Utils.showToast(JM.Config.STORE.PAUSE_REASON || JM.I18n.tr("Orders are temporarily paused.", "ऑर्डर अस्थायी रूप से बंद हैं।", "ऑर्डर्स तात्पुरते थांबवले आहेत."), 3600);
 return;
 }
+if (JM.Config.STORE.CUSTOMER_LOGIN_ENABLED && JM.Config.STORE.REQUIRE_LOGIN_FOR_CHECKOUT && JM.Auth && !JM.Auth.isLoggedIn()) {
+JM.Auth.openLoginModal(function () { JM.Checkout.open(); });
+return;
+}
 const sum = JM.Cart.calculateSummary();
 if (!sum.canCheckout) {
 JM.Utils.showToast(JM.I18n.tr("Please resolve cart warnings or minimum order before checkout.", "चेकआउट से पहले न्यूनतम ऑर्डर या अनुपलब्ध आइटम ठीक करें।", "चेकआउटपूर्वी किमान ऑर्डर किंवा अनुपलब्ध वस्तू दुरुस्त करा."));
@@ -13954,6 +13994,7 @@ this.renderHistoryModal();
 JM.UI.setActiveBottomNav("orders");
 JM.UI.openModal("orderHistoryModal");
 this.refreshRecentStatuses();
+if (JM.Auth && JM.Auth.isLoggedIn && JM.Auth.isLoggedIn()) JM.Auth.fetchMyOrdersFromServer(true);
 },
 lookupOrder: async function () {
 const idEl = JM.Utils.el("lookupOrderIdInput");
@@ -14816,6 +14857,7 @@ openModal: function () {
 this.resetDrawers();
 JM.Address.renderAll();
 this.syncQuickAccountUI();
+if (JM.Auth && JM.Auth.syncAuthUI) JM.Auth.syncAuthUI();
 if (JM.PWA && JM.PWA.syncInstalledStatusUI) JM.PWA.syncInstalledStatusUI();
 JM.UI.setActiveBottomNav("profile");
 JM.UI.openModal("profileModal");
@@ -15451,6 +15493,466 @@ JM.Utils.showToast(JM.I18n.tr(
 JM.UI.openModal("cartModal");
 }
 };
+/*
+========================================================================
+MODULE 25B: JM.Auth — FIREBASE PHONE AUTH + SIGNED 60-DAY SESSION (v123.0)
+- Zero plaintext OTPs in Sheets; Google Firebase handles +91 SMS & reCAPTCHA
+- Server-side ID token verification via Code.gs (auth_verify_firebase_login)
+- Optional Guest Checkout preserved 100% (controlled by Sheet 1 Settings)
+======================================================================== */
+JM.Auth = {
+  _addrSyncTimer: null,
+  init: function () {
+    this.loadSession();
+    this.syncAuthUI();
+    if (this.isLoggedIn() && navigator.onLine) {
+      this.hydrateSessionFromServer();
+    }
+  },
+  loadSession: function () {
+    const saved = JM.Utils.storageGet(JM.Config.STORAGE_KEYS.AUTH_SESSION, null);
+    if (saved && saved.sessionToken && Number(saved.expiresAtMs) > Date.now() && saved.profile && saved.profile.phone) {
+      JM.State.auth.sessionToken = String(saved.sessionToken);
+      JM.State.auth.expiresAtMs = Number(saved.expiresAtMs);
+      JM.State.auth.profile = saved.profile;
+      if (saved.profile.customerRefId) {
+        JM.Utils.storageSet(JM.Config.STORAGE_KEYS.CUSTOMER_REF, saved.profile.customerRefId);
+      }
+    } else {
+      JM.State.auth.sessionToken = "";
+      JM.State.auth.expiresAtMs = 0;
+      JM.State.auth.profile = null;
+    }
+  },
+  saveSession: function (token, expiresAtMs, profile) {
+    JM.State.auth.sessionToken = String(token || "");
+    JM.State.auth.expiresAtMs = Number(expiresAtMs) || (Date.now() + 60 * 24 * 60 * 60 * 1000);
+    JM.State.auth.profile = profile || null;
+    JM.Utils.storageSet(JM.Config.STORAGE_KEYS.AUTH_SESSION, {
+      sessionToken: JM.State.auth.sessionToken,
+      expiresAtMs: JM.State.auth.expiresAtMs,
+      profile: JM.State.auth.profile
+    });
+    if (profile && profile.customerRefId) {
+      JM.Utils.storageSet(JM.Config.STORAGE_KEYS.CUSTOMER_REF, profile.customerRefId);
+    }
+  },
+  clearSession: function () {
+    JM.State.auth.sessionToken = "";
+    JM.State.auth.expiresAtMs = 0;
+    JM.State.auth.profile = null;
+    JM.State.auth.confirmationResult = null;
+    JM.Utils.storageRemove(JM.Config.STORAGE_KEYS.AUTH_SESSION);
+    try {
+      if (global.firebase && global.firebase.auth && JM.State.auth.firebaseInitialized) {
+        global.firebase.auth().signOut().catch(function () {});
+      }
+    } catch (ignore) {}
+    this.syncAuthUI();
+  },
+  isLoggedIn: function () {
+    return Boolean(
+      JM.State.auth &&
+      JM.State.auth.sessionToken &&
+      Number(JM.State.auth.expiresAtMs) > Date.now() &&
+      JM.State.auth.profile &&
+      JM.State.auth.profile.phone
+    );
+  },
+  getSessionToken: function () {
+    return this.isLoggedIn() ? JM.State.auth.sessionToken : "";
+  },
+  getProfile: function () {
+    return this.isLoggedIn() ? JM.State.auth.profile : null;
+  },
+  hasFirebaseConfig: function () {
+    const fc = JM.Config.FIREBASE || {};
+    return Boolean(fc.apiKey && fc.authDomain && fc.projectId && fc.appId);
+  },
+  ensureFirebaseReady: function () {
+    if (!global.firebase || !global.firebase.initializeApp || !global.firebase.auth) {
+      return { ok: false, message: JM.I18n.tr("Login service is still loading. Please wait 2 seconds and retry.", "लॉगिन सेवा लोड हो रही है। कृपया 2 सेकंड बाद प्रयास करें।", "लॉगिन सेवा लोड होत आहे. कृपया २ सेकंदांनी पुन्हा प्रयत्न करा.") };
+    }
+    if (!this.hasFirebaseConfig()) {
+      return { ok: false, message: JM.I18n.tr("Mobile OTP Login is not configured in Store Settings yet. You can Continue as Guest.", "मोबाइल OTP लॉगिन अभी सेट नहीं है। आप गेस्ट के रूप में ऑर्डर कर सकते हैं।", "मोबाईल OTP लॉगिन अद्याप सेट केलेले नाही. तुम्ही Guest म्हणून ऑर्डर करू शकता.") };
+    }
+    try {
+      if (!global.firebase.apps || !global.firebase.apps.length) {
+        global.firebase.initializeApp({
+          apiKey: JM.Config.FIREBASE.apiKey,
+          authDomain: JM.Config.FIREBASE.authDomain,
+          projectId: JM.Config.FIREBASE.projectId,
+          appId: JM.Config.FIREBASE.appId
+        });
+      }
+      JM.State.auth.firebaseInitialized = true;
+      return { ok: true };
+    } catch (err) {
+      return { ok: false, message: (err && err.message) ? String(err.message) : "Firebase init error." };
+    }
+  },
+  showMessage: function (type, msg) {
+    const errEl = JM.Utils.el("loginErrorBox");
+    const okEl = JM.Utils.el("loginSuccessBox");
+    if (errEl) { errEl.style.display = "none"; errEl.textContent = ""; }
+    if (okEl) { okEl.style.display = "none"; okEl.textContent = ""; }
+    if (!msg) return;
+    const target = (type === "error") ? errEl : okEl;
+    if (target) {
+      target.textContent = String(msg);
+      target.style.display = "flex";
+    }
+  },
+  setStep: function (step) {
+    const s1 = JM.Utils.el("loginStepPhone");
+    const s2 = JM.Utils.el("loginStepOtp");
+    const s3 = JM.Utils.el("loginStepName");
+    const gf = JM.Utils.el("loginGuestFootWrap");
+    if (s1) s1.style.display = (step === "phone") ? "block" : "none";
+    if (s2) s2.style.display = (step === "otp") ? "block" : "none";
+    if (s3) s3.style.display = (step === "name") ? "block" : "none";
+    if (gf) gf.style.display = (step === "name" || JM.Config.STORE.REQUIRE_LOGIN_FOR_CHECKOUT) ? "none" : "block";
+  },
+  openLoginModal: function (returnAction) {
+    JM.State.auth.returnAction = (typeof returnAction === "function") ? returnAction : null;
+    this.showMessage("", "");
+    if (this.isLoggedIn()) {
+      JM.Profile.openModal();
+      return;
+    }
+    const pref = JM.Address.getPreferredAddress();
+    const phInp = JM.Utils.el("loginPhoneInput");
+    if (phInp && !phInp.value && pref && pref.phone) {
+      phInp.value = String(pref.phone).replace(/\D/g, "").slice(-10);
+    }
+    const otpInp = JM.Utils.el("loginOtpInput");
+    if (otpInp) otpInp.value = "";
+    this.setStep("phone");
+    JM.UI.openModal("loginModal");
+  },
+  startResendCooldown: function (seconds) {
+    const secs = Number(seconds) || 60;
+    JM.State.auth.resendUntilMs = Date.now() + secs * 1000;
+    clearInterval(JM.State.auth.resendTimer);
+    const updateTick = function () {
+      const rem = Math.max(0, Math.ceil((JM.State.auth.resendUntilMs - Date.now()) / 1000));
+      const txtEl = JM.Utils.el("loginResendTimerTxt");
+      const btnEl = JM.Utils.el("btnAuthResendOtp");
+      if (rem > 0) {
+        if (txtEl) txtEl.textContent = JM.I18n.tr("Resend available in " + rem + "s", rem + " सेकंड में पुनः भेजें", rem + " सेकंदांनी पुन्हा पाठवा");
+        if (btnEl) btnEl.disabled = true;
+      } else {
+        clearInterval(JM.State.auth.resendTimer);
+        if (txtEl) txtEl.textContent = JM.I18n.tr("Didn't receive OTP?", "OTP नहीं मिला?", "OTP आला नाही का?");
+        if (btnEl) btnEl.disabled = false;
+      }
+    };
+    updateTick();
+    JM.State.auth.resendTimer = setInterval(updateTick, 1000);
+  },
+  sendOtp: async function () {
+    this.showMessage("", "");
+    const phInp = JM.Utils.el("loginPhoneInput");
+    const mobile10 = String(phInp ? phInp.value : "").replace(/\D/g, "").slice(-10);
+    if (!/^[6-9]\d{9}$/.test(mobile10)) {
+      this.showMessage("error", JM.I18n.tr("Please enter a valid 10-digit Indian mobile number.", "कृपया मान्य 10-अंकीय मोबाइल नंबर दर्ज करें।", "कृपया योग्य १०-अंकी मोबाईल नंबर टाका."));
+      return;
+    }
+    const ready = this.ensureFirebaseReady();
+    if (!ready.ok) {
+      this.showMessage("error", ready.message);
+      return;
+    }
+    const btn = JM.Utils.el("btnAuthSendOtp");
+    if (btn) btn.disabled = true;
+    try {
+      const auth = global.firebase.auth();
+      auth.languageCode = JM.State.lang === "mr" ? "mr" : (JM.State.lang === "hi" ? "hi" : "en");
+      if (JM.State.auth.recaptchaVerifier) {
+        try { JM.State.auth.recaptchaVerifier.clear(); } catch (ignore) {}
+        JM.State.auth.recaptchaVerifier = null;
+      }
+      const recEl = JM.Utils.el("jmRecaptchaContainer");
+      if (recEl) recEl.innerHTML = "";
+      JM.State.auth.recaptchaVerifier = new global.firebase.auth.RecaptchaVerifier("jmRecaptchaContainer", {
+        size: "invisible"
+      });
+      const confirmationResult = await auth.signInWithPhoneNumber("+91" + mobile10, JM.State.auth.recaptchaVerifier);
+      JM.State.auth.confirmationResult = confirmationResult;
+      JM.State.auth.pendingPhone = mobile10;
+      const sentLbl = JM.Utils.el("loginOtpSentPhone");
+      if (sentLbl) sentLbl.textContent = "+91 " + mobile10;
+      const otpInp = JM.Utils.el("loginOtpInput");
+      if (otpInp) otpInp.value = "";
+      this.setStep("otp");
+      this.startResendCooldown(60);
+      this.showMessage("success", JM.I18n.tr("OTP sent via SMS to +91 " + mobile10, "+91 " + mobile10 + " पर SMS द्वारा OTP भेजा गया।", "+91 " + mobile10 + " वर SMS द्वारे OTP पाठवला आहे."));
+      if (otpInp) setTimeout(function () { otpInp.focus(); }, 120);
+    } catch (err) {
+      const code = String((err && err.code) || "");
+      let friendly = JM.I18n.tr("Could not send OTP right now. Please try again or Continue as Guest.", "अभी OTP नहीं भेजा जा सका। कृपया पुनः प्रयास करें या गेस्ट जारी रखें।", "सध्या OTP पाठवता आला नाही. कृपया पुन्हा प्रयत्न करा किंवा Guest म्हणून सुरू ठेवा.");
+      if (code.indexOf("too-many-requests") >= 0) {
+        friendly = JM.I18n.tr("Too many OTP requests on this number. Please wait 15 minutes.", "इस नंबर पर बहुत अधिक OTP प्रयास हुए। कृपया 15 मिनट बाद प्रयास करें।", "या नंबरवर खूप वेळा OTP मागवला आहे. कृपया १५ मिनिटांनी पुन्हा प्रयत्न करा.");
+      } else if (code.indexOf("quota-exceeded") >= 0) {
+        friendly = JM.I18n.tr("Daily free SMS limit reached. You can still Continue as Guest.", "दैनिक मुफ़्त SMS सीमा पूरी हो गई। आप गेस्ट के रूप में ऑर्डर जारी रख सकते हैं।", "दैनिक मोफत SMS मर्यादा पूर्ण झाली. तुम्ही Guest म्हणून ऑर्डर करू शकता.");
+      }
+      this.showMessage("error", friendly);
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  },
+  resendOtp: function () {
+    if (Date.now() < JM.State.auth.resendUntilMs) return;
+    this.sendOtp();
+  },
+  changePhone: function () {
+    clearInterval(JM.State.auth.resendTimer);
+    JM.State.auth.confirmationResult = null;
+    this.showMessage("", "");
+    this.setStep("phone");
+  },
+  verifyOtp: async function () {
+    this.showMessage("", "");
+    const otpInp = JM.Utils.el("loginOtpInput");
+    const otpCode = String(otpInp ? otpInp.value : "").replace(/\D/g, "").slice(0, 6);
+    if (otpCode.length !== 6) {
+      this.showMessage("error", JM.I18n.tr("Please enter the 6-digit OTP.", "कृपया 6-अंकीय OTP दर्ज करें।", "कृपया ६-अंकी OTP टाका."));
+      return;
+    }
+    if (!JM.State.auth.confirmationResult) {
+      this.showMessage("error", JM.I18n.tr("OTP session expired. Please request a new OTP.", "OTP सत्र समाप्त। कृपया नया OTP मँगवाएँ।", "OTP वेळ संपली. कृपया नवीन OTP मागवा."));
+      this.setStep("phone");
+      return;
+    }
+    const btn = JM.Utils.el("btnAuthVerifyOtp");
+    if (btn) btn.disabled = true;
+    try {
+      const cred = await JM.State.auth.confirmationResult.confirm(otpCode);
+      const idToken = await cred.user.getIdToken(true);
+      const apiUrl = JM.Config.SHEETS.JSON_API_URL;
+      const pref = JM.Address.getPreferredAddress();
+      const res = await JM.Sync.fetchWithTimeout(apiUrl, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain; charset=utf-8" },
+        redirect: "follow",
+        body: JSON.stringify({
+          action: "auth_verify_firebase_login",
+          firebaseIdToken: idToken,
+          customerRefId: JM.Utils.getOrCreateCustomerRefId(),
+          customerName: (pref && pref.name) || "",
+          area: (pref && pref.locality) || "Dharavi",
+          pincode: (pref && pref.pincode) || JM.State.activePincode || "400017",
+          savedAddresses: JM.State.savedAddresses || []
+        })
+      }, JM.Config.API_TIMEOUT_MS);
+      const data = await res.json();
+      if (!data || !data.ok || !data.sessionToken) {
+        throw new Error((data && data.message) || "Server login verification failed.");
+      }
+      this.saveSession(data.sessionToken, data.expiresAtMs, data.profile);
+      this.applyHydratedProfileAndOrders(data.profile, data.orders);
+      clearInterval(JM.State.auth.resendTimer);
+      if (data.needsName) {
+        this.setStep("name");
+        const nmInp = JM.Utils.el("loginNewNameInput");
+        if (nmInp) setTimeout(function () { nmInp.focus(); }, 100);
+      } else {
+        this.finishLoginSuccess();
+      }
+    } catch (err) {
+      const code = String((err && err.code) || "");
+      let msg = (err && err.message) ? String(err.message) : JM.I18n.tr("Invalid OTP. Please check and retry.", "गलत OTP। कृपया जाँच कर पुनः प्रयास करें।", "चुकीचा OTP. कृपया तपासून पुन्हा प्रयत्न करा.");
+      if (code.indexOf("invalid-verification-code") >= 0) {
+        msg = JM.I18n.tr("Incorrect OTP entered. Please check the 6-digit SMS code.", "गलत OTP दर्ज किया गया। कृपया 6-अंकीय कोड जाँचें।", "चुकीचा OTP टाकला आहे. कृपया ६-अंकी SMS कोड तपासा.");
+      } else if (code.indexOf("code-expired") >= 0) {
+        msg = JM.I18n.tr("OTP expired. Please tap Resend OTP.", "OTP समाप्त हो गया। कृपया Resend OTP दबाएँ।", "OTP ची वेळ संपली. कृपया Resend OTP दाबा.");
+      }
+      this.showMessage("error", msg);
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  },
+  saveNewUserName: async function () {
+    const nmInp = JM.Utils.el("loginNewNameInput");
+    const nameVal = JM.Utils.cleanInput(nmInp ? nmInp.value : "", 70);
+    if (!nameVal || nameVal.length < 2) {
+      this.showMessage("error", JM.I18n.tr("Please enter your full name.", "कृपया अपना पूरा नाम दर्ज करें।", "कृपया तुमचे पूर्ण नाव टाका."));
+      return;
+    }
+    const btn = JM.Utils.el("btnAuthSaveName");
+    if (btn) btn.disabled = true;
+    try {
+      if (JM.State.auth.profile) JM.State.auth.profile.name = nameVal;
+      await this.syncProfileAndAddressesToServer(nameVal);
+      this.finishLoginSuccess();
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  },
+  finishLoginSuccess: function () {
+    this.syncAuthUI();
+    JM.UI.closeModal("loginModal");
+    const p = this.getProfile();
+    JM.Utils.showToast(JM.I18n.tr(
+      "✅ Welcome" + (p && p.name ? (", " + p.name) : "") + "! Mobile Verified.",
+      "✅ स्वागत है" + (p && p.name ? (", " + p.name) : "") + "! मोबाइल सत्यापित।",
+      "✅ स्वागत आहे" + (p && p.name ? (", " + p.name) : "") + "! मोबाईल व्हेरिफाईड."
+    ));
+    const cb = JM.State.auth.returnAction;
+    JM.State.auth.returnAction = null;
+    if (typeof cb === "function") cb();
+  },
+  applyHydratedProfileAndOrders: function (profile, serverOrders) {
+    if (profile) {
+      JM.State.auth.profile = profile;
+      if (this.isLoggedIn()) {
+        this.saveSession(JM.State.auth.sessionToken, JM.State.auth.expiresAtMs, profile);
+      }
+      if (Array.isArray(profile.savedAddresses) && profile.savedAddresses.length > 0) {
+        JM.State.savedAddresses = profile.savedAddresses;
+        JM.Utils.storageSet(JM.Config.STORAGE_KEYS.ADDRESSES, JM.State.savedAddresses);
+        const pref = JM.Address.getPreferredAddress();
+        if (pref) JM.State.selectedAddressId = pref.id;
+        JM.Address.renderAll();
+      }
+    }
+    if (Array.isArray(serverOrders) && serverOrders.length > 0) {
+      const byId = {};
+      (JM.State.orders || []).forEach(function (o) {
+        if (o && o.orderId) byId[o.orderId] = o;
+      });
+      serverOrders.forEach(function (so) {
+        if (so && so.orderId) byId[so.orderId] = Object.assign({}, byId[so.orderId] || {}, so);
+      });
+      const merged = Object.keys(byId).map(function (k) { return byId[k]; });
+      merged.sort(function (a, b) {
+        return String(b.orderId || "").localeCompare(String(a.orderId || ""));
+      });
+      JM.State.orders = merged.slice(0, 40);
+      JM.Utils.storageSet(JM.Config.STORAGE_KEYS.ORDERS, JM.State.orders);
+      if (JM.State.activeModalId === "orderHistoryModal" && JM.Orders && JM.Orders.renderHistoryModal) {
+        JM.Orders.renderHistoryModal();
+      }
+    }
+    this.syncAuthUI();
+  },
+  hydrateSessionFromServer: async function () {
+    const token = this.getSessionToken();
+    const apiUrl = JM.Config.SHEETS.JSON_API_URL;
+    if (!token || !apiUrl || !navigator.onLine) return;
+    try {
+      const res = await JM.Sync.fetchWithTimeout(apiUrl, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain; charset=utf-8" },
+        redirect: "follow",
+        body: JSON.stringify({ action: "auth_get_session_profile", sessionToken: token })
+      }, 10000);
+      const data = await res.json();
+      if (data && data.ok && data.profile) {
+        this.applyHydratedProfileAndOrders(data.profile, null);
+      } else if (data && (data.errorCode === "SESSION_EXPIRED" || data.errorCode === "SESSION_REVOKED" || data.errorCode === "UNAUTHORIZED")) {
+        this.clearSession();
+      }
+    } catch (ignore) {}
+  },
+  fetchMyOrdersFromServer: async function (silent) {
+    const token = this.getSessionToken();
+    const apiUrl = JM.Config.SHEETS.JSON_API_URL;
+    if (!token || !apiUrl || !navigator.onLine) return;
+    try {
+      const res = await JM.Sync.fetchWithTimeout(apiUrl, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain; charset=utf-8" },
+        redirect: "follow",
+        body: JSON.stringify({ action: "auth_get_my_orders", sessionToken: token })
+      }, 10000);
+      const data = await res.json();
+      if (data && data.ok) {
+        this.applyHydratedProfileAndOrders(data.profile || null, data.orders || []);
+      } else if (data && (data.errorCode === "SESSION_EXPIRED" || data.errorCode === "SESSION_REVOKED")) {
+        this.clearSession();
+      }
+    } catch (ignore) {}
+  },
+  scheduleAddressSync: function () {
+    const self = this;
+    clearTimeout(this._addrSyncTimer);
+    this._addrSyncTimer = setTimeout(function () {
+      self.syncProfileAndAddressesToServer();
+    }, 600);
+  },
+  syncProfileAndAddressesToServer: async function (overrideName) {
+    const token = this.getSessionToken();
+    const apiUrl = JM.Config.SHEETS.JSON_API_URL;
+    if (!token || !apiUrl || !navigator.onLine) return;
+    const p = this.getProfile() || {};
+    const pref = JM.Address.getPreferredAddress();
+    try {
+      const res = await JM.Sync.fetchWithTimeout(apiUrl, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain; charset=utf-8" },
+        redirect: "follow",
+        body: JSON.stringify({
+          action: "auth_update_profile_addresses",
+          sessionToken: token,
+          name: overrideName !== undefined ? overrideName : ((pref && pref.name) || p.name || ""),
+          shopName: (pref && pref.shopName) || p.shopName || "",
+          gstin: (pref && pref.gstin) || p.gstin || "",
+          savedAddresses: JM.State.savedAddresses || []
+        })
+      }, 10000);
+      const data = await res.json();
+      if (data && data.ok && data.profile) {
+        this.saveSession(JM.State.auth.sessionToken, JM.State.auth.expiresAtMs, data.profile);
+        this.syncAuthUI();
+      }
+    } catch (ignore) {}
+  },
+  logout: async function () {
+    const token = this.getSessionToken();
+    const apiUrl = JM.Config.SHEETS.JSON_API_URL;
+    this.clearSession();
+    if (token && apiUrl && navigator.onLine) {
+      try {
+        await JM.Sync.fetchWithTimeout(apiUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain; charset=utf-8" },
+          redirect: "follow",
+          body: JSON.stringify({ action: "auth_logout", sessionToken: token })
+        }, 8000);
+      } catch (ignore) {}
+    }
+    JM.Utils.showToast(JM.I18n.tr("Logged out safely.", "सुरक्षित रूप से लॉगआउट हो गया।", "सुरक्षितपणे लॉगआउट झाले."));
+  },
+  syncAuthUI: function () {
+    const enabled = Boolean(JM.Config.STORE.CUSTOMER_LOGIN_ENABLED);
+    const loggedIn = this.isLoggedIn();
+    const prof = this.getProfile();
+    const hdrBtn = JM.Utils.el("headerLoginBtn");
+    const hdrTxt = JM.Utils.el("headerLoginBtnText");
+    if (hdrBtn) {
+      hdrBtn.style.display = enabled ? "inline-flex" : "none";
+      if (hdrTxt) {
+        hdrTxt.textContent = loggedIn
+          ? ((prof && prof.name ? prof.name.split(" ")[0].slice(0, 10) : JM.I18n.tr("Account", "खाता", "खाते")) + " ✓")
+          : JM.I18n.tr("Login", "लॉगिन", "लॉगिन");
+      }
+    }
+    const verBadge = JM.Utils.el("profVerifiedBadge");
+    if (verBadge) verBadge.style.display = (loggedIn && prof && prof.mobileVerified) ? "inline-flex" : "none";
+    const ctaCard = JM.Utils.el("profLoginCtaCard");
+    if (ctaCard) ctaCard.style.display = (enabled && !loggedIn) ? "block" : "none";
+    const logoutCard = JM.Utils.el("profLogoutCard");
+    if (logoutCard) logoutCard.style.display = loggedIn ? "block" : "none";
+    if (loggedIn && prof) {
+      const uName = JM.Utils.el("profUserNameDisplay");
+      const uPhone = JM.Utils.el("profUserPhoneDisplay");
+      if (uName && prof.name) uName.textContent = prof.name;
+      if (uPhone && prof.phone) uPhone.textContent = "+91 " + prof.phone;
+    }
+  }
+};
+
 JM.Events = {
 _bound: false,
 bindAll: function () {
@@ -15926,6 +16428,30 @@ JM.Orders.openHistoryModal();
 break;
 case "open-profile":
 JM.Profile.openModal();
+break;
+case "open-login":
+JM.Auth.openLoginModal();
+break;
+case "auth-send-otp":
+JM.Auth.sendOtp();
+break;
+case "auth-verify-otp":
+JM.Auth.verifyOtp();
+break;
+case "auth-resend-otp":
+JM.Auth.resendOtp();
+break;
+case "auth-change-phone":
+JM.Auth.changePhone();
+break;
+case "auth-save-name":
+JM.Auth.saveNewUserName();
+break;
+case "auth-logout":
+JM.Auth.logout();
+break;
+case "auth-continue-guest":
+JM.UI.closeModal("loginModal");
 break;
 case "open-magic-list":
 JM.MagicList.openModal();
@@ -16688,6 +17214,7 @@ JM.State.syncStatus = "loading";
 JM.Catalog.migrateLegacyStorageIfNeeded();
 JM.Orders.load();
 JM.Address.load();
+if (JM.Auth && JM.Auth.init) JM.Auth.init();
 JM.Cart.load();
 JM.State.cartRestoredOnBoot = Object.keys(JM.State.cart || {}).length > 0;
 JM.UI.loadWishlist();
@@ -17466,7 +17993,8 @@ assert("116. v120: Razorpay Instant Online Pay Wired With Manual UPI Fallback", 
 assert("117. v121: Quality Grade Pills & Name Info Icon Wired", typeof JM.Catalog.getQualityGroupMembers === "function" && typeof JM.UI.selectCardQualityVariant === "function", "Quality grades ready");
 assert("118. v122: 21-Col Dynamic Quality x Weight Matrix Ready", typeof JM.Catalog.getQualityMatrix === "function" && typeof JM.UI.selectCardQwQuality === "function", "21-QW matrix ready");
 assert("119. v122.1: Dynamic Quality & Freshness Details Ready", typeof JM.Catalog.getQualityFreshnessDetails === "function", "Dynamic Q&F details ready");
-assert("120. v122.1: Release Version Active", JM.Config.APP_VERSION === "2.22.1-v122-1-dynamic-qdetails", JM.Config.APP_VERSION);
+assert("120. v123.0: Firebase Phone Auth Module Ready", typeof JM.Auth === "object" && typeof JM.Auth.sendOtp === "function" && typeof JM.Auth.verifyOtp === "function", "JM.Auth ready");
+assert("121. v123.0: Release Version Active", JM.Config.APP_VERSION === "2.23.0-v123-0-firebase-auth", JM.Config.APP_VERSION);
 if (global.console && global.console.table) global.console.table(checks);
 return checks;
 };
