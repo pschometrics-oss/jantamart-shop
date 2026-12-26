@@ -4616,3 +4616,36 @@ color: var(--brand-primary);
   padding: 2px 8px; font-size: 0.66rem; font-weight: 800;
 }
 .jm-auth-cta-card { padding: 12px !important; border: 1.5px solid #A7F3D0 !important; background: #F0FDF4 !important; }
+/* ======================================================================
+   v123.1 HOTFIX: MOBILE HEADER OVERLAP FIX (JantaMart Logo + Login + Get App)
+   ====================================================================== */
+@media (max-width: 520px) {
+  .jm-top-bar {
+    flex-wrap: wrap;
+    row-gap: 4px;
+    padding: 5px 10px;
+    gap: 6px;
+  }
+  .jm-top-left {
+    min-width: 115px;
+  }
+  .jm-brand-title {
+    font-size: 1.12rem;
+    gap: 5px;
+    white-space: nowrap;
+  }
+  .jm-top-right {
+    gap: 4px;
+    flex-wrap: nowrap;
+  }
+  .jm-top-right .jm-pill-btn {
+    padding: 4px 8px;
+    font-size: 0.69rem;
+    min-height: 30px;
+    gap: 4px;
+  }
+  /* Hide duplicate 'Get App' pill on mobile since top Install strip & Profile already have it */
+  #pwaInstallBtn {
+    display: none !important;
+  }
+}

@@ -1,11 +1,11 @@
 /* JantaMart.shop Service Worker — v120.0 Razorpay-Instant-Pay+Phase2+PWA+APK (Direct CDN Pass-Through + Zero-PII API Bypass + Offline Fallback) */
-const JM_SW_CACHE = "jantamart-static-v123-0";
+const JM_SW_CACHE = "jantamart-static-v123-1";
 const PRECACHE_URLS = [
   "/",
   "/index.html",
   "/offline.html",
-  "/app.css?v=1230",
-  "/app.js?v=1230",
+  "/app.css?v=1231",
+  "/app.js?v=1231",
   "/download-app.html",
   "/manifest.json",
   "/assets/icon-192.png",

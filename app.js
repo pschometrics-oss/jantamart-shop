@@ -15,8 +15,8 @@ When left blank, JantaMart runs seamlessly on the verified built-in catalog.
 ======================================================================
 == */
 JM.Config = {
-APP_VERSION: "2.23.0-v123-0-firebase-auth",
-CACHE_VERSION: "jm_v2_23_0_123_0_3sheet",
+APP_VERSION: "2.23.1-v123-1-qw-images-trilingual",
+CACHE_VERSION: "jm_v2_23_1_123_1_3sheet",
 CACHE_TTL_MS: 2 * 60 * 1000,
 API_TIMEOUT_MS: 14000,
 ORDER_COOLDOWN_MS: 10000,
@@ -2523,8 +2523,16 @@ duplicateIds: duplicateIds,
 mismatchedIds: mismatchedIds
 };
 },
-resolveProductImage: function (prod, sizeHint) {
+resolveProductImage: function (prod, sizeHint, qualityKey) {
 if (!prod) return this.buildVerifiedPendingSvg("JantaMart", "Fresh Produce", "🌿");
+const qk = String(qualityKey || "").trim().toLowerCase();
+if (qk) {
+const qImgKey = (qk === "normal") ? "normal_image_url" : ((qk === "medium" || qk === "midum") ? "medium_image_url" : ((qk === "premium" || qk === "primium") ? "premium_image_url" : ""));
+const qRaw = qImgKey ? this.normalizeDirectImageUrl(prod[qImgKey] || "") : "";
+if (qRaw && this.isValidImageUrl(qRaw)) {
+return this.optimizeImageUrl(qRaw, sizeHint);
+}
+}
 const rawUrl = (prod._dupImageCleared || prod._mismatchImageCleared) ? "" :
 this.getConfiguredRawImageUrl(prod);
 if (rawUrl && this.isValidImageUrl(rawUrl) && !this.detectImageMismatch(prod, rawUrl))
@@ -4150,9 +4158,18 @@ return out;
 getQualityFreshnessDetails: function (prod, qualityKey) {
 if (!prod) return "";
 const qk = String(qualityKey || "").trim().toLowerCase();
-if (qk === "normal") return String(prod.normal_quality_details || "").trim();
-if (qk === "medium" || qk === "midum") return String(prod.medium_quality_details || "").trim();
-if (qk === "premium" || qk === "primium") return String(prod.premium_quality_details || "").trim();
+const lang = JM.State.lang || "en";
+const pickLang = function (baseKey) {
+const mr = String(prod[baseKey] || "").trim();
+const en = String(prod[baseKey + "_en"] || "").trim();
+const hi = String(prod[baseKey + "_hi"] || "").trim();
+if (lang === "en") return en || mr || hi;
+if (lang === "hi") return hi || mr || en;
+return mr || en || hi;
+};
+if (qk === "normal") return pickLang("normal_quality_details");
+if (qk === "medium" || qk === "midum") return pickLang("medium_quality_details");
+if (qk === "premium" || qk === "primium") return pickLang("premium_quality_details");
 return String(prod.quality_notes || "").trim();
 },
 hasInfoDetails: function (prod) {
@@ -5604,6 +5621,15 @@ quality_notes: String(r.quality_notes !== undefined ? r.quality_notes : (existin
 normal_quality_details: String(r.normal_quality_details !== undefined ? r.normal_quality_details : (existing ? (existing.normal_quality_details || "") : "")).trim(),
 medium_quality_details: String(r.medium_quality_details !== undefined ? r.medium_quality_details : (existing ? (existing.medium_quality_details || "") : "")).trim(),
 premium_quality_details: String(r.premium_quality_details !== undefined ? r.premium_quality_details : (existing ? (existing.premium_quality_details || "") : "")).trim(),
+normal_quality_details_en: String(r.normal_quality_details_en !== undefined ? r.normal_quality_details_en : (existing ? (existing.normal_quality_details_en || "") : "")).trim(),
+normal_quality_details_hi: String(r.normal_quality_details_hi !== undefined ? r.normal_quality_details_hi : (existing ? (existing.normal_quality_details_hi || "") : "")).trim(),
+medium_quality_details_en: String(r.medium_quality_details_en !== undefined ? r.medium_quality_details_en : (existing ? (existing.medium_quality_details_en || "") : "")).trim(),
+medium_quality_details_hi: String(r.medium_quality_details_hi !== undefined ? r.medium_quality_details_hi : (existing ? (existing.medium_quality_details_hi || "") : "")).trim(),
+premium_quality_details_en: String(r.premium_quality_details_en !== undefined ? r.premium_quality_details_en : (existing ? (existing.premium_quality_details_en || "") : "")).trim(),
+premium_quality_details_hi: String(r.premium_quality_details_hi !== undefined ? r.premium_quality_details_hi : (existing ? (existing.premium_quality_details_hi || "") : "")).trim(),
+normal_image_url: JM.Media.normalizeDirectImageUrl(r.normal_image_url !== undefined ? r.normal_image_url : (existing ? (existing.normal_image_url || "") : "")),
+medium_image_url: JM.Media.normalizeDirectImageUrl(r.medium_image_url !== undefined ? r.medium_image_url : (existing ? (existing.medium_image_url || "") : "")),
+premium_image_url: JM.Media.normalizeDirectImageUrl(r.premium_image_url !== undefined ? r.premium_image_url : (existing ? (existing.premium_image_url || "") : "")),
 qw_prices: hasQwColData ? qwPricesObj : (existing && existing.qw_prices ? existing.qw_prices : null)
 });
 if (existing) {
@@ -7915,7 +7941,8 @@ const disc = showPrice ? JM.Catalog.getDiscountPercent(opt.price, opt.mrp) : 0;
 const isWished = JM.State.wishlist.indexOf(Number(prod.id)) >= 0;
 const name = JM.I18n.getProductName(prod);
 const unitLbl = JM.I18n.formatUnit((opt && opt.label) || prod.unit || "1 Pack");
-const imgSrc = JM.Media.resolveProductImage(prod, "card");
+const activeCardQKey = (opt && opt.qualityKey) ? opt.qualityKey : (JM.State.cardSelectedQwQuality[prod.id] || "");
+const imgSrc = JM.Media.resolveProductImage(prod, "card", activeCardQKey);
 const hasWeightOptions = opts.length > 1;
 const infoAria = JM.I18n.t("productInfoAria");
 const isPendingLiveSync = Boolean(!showPrice && !JM.State.sheetSynced && JM.Sync && JM.Sync.hasAnyConfiguredEndpoint && JM.Sync.hasAnyConfiguredEndpoint());
@@ -9002,7 +9029,7 @@ qNotesEl.innerHTML = "";
 const imgUrl = (activeOpt && activeOpt.img &&
 JM.Media.isValidImageUrl(activeOpt.img))
 ? JM.Media.optimizeImageUrl(activeOpt.img, "pdp")
-: JM.Media.resolveProductImage(prod, "pdp");
+: JM.Media.resolveProductImage(prod, "pdp", (activeOpt && activeOpt.qualityKey) ? activeOpt.qualityKey : "");
 const imgEl = JM.Utils.el("modalImg");
 if (imgEl) {
 imgEl.dataset.jmFallbackApplied = "";
@@ -17994,7 +18021,7 @@ assert("117. v121: Quality Grade Pills & Name Info Icon Wired", typeof JM.Catalo
 assert("118. v122: 21-Col Dynamic Quality x Weight Matrix Ready", typeof JM.Catalog.getQualityMatrix === "function" && typeof JM.UI.selectCardQwQuality === "function", "21-QW matrix ready");
 assert("119. v122.1: Dynamic Quality & Freshness Details Ready", typeof JM.Catalog.getQualityFreshnessDetails === "function", "Dynamic Q&F details ready");
 assert("120. v123.0: Firebase Phone Auth Module Ready", typeof JM.Auth === "object" && typeof JM.Auth.sendOtp === "function" && typeof JM.Auth.verifyOtp === "function", "JM.Auth ready");
-assert("121. v123.0: Release Version Active", JM.Config.APP_VERSION === "2.23.0-v123-0-firebase-auth", JM.Config.APP_VERSION);
+assert("121. v123.1: Quality Images & Trilingual Details Active", JM.Config.APP_VERSION === "2.23.1-v123-1-qw-images-trilingual", JM.Config.APP_VERSION);
 if (global.console && global.console.table) global.console.table(checks);
 return checks;
 };
