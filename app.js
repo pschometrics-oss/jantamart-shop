@@ -15,8 +15,8 @@ When left blank, JantaMart runs seamlessly on the verified built-in catalog.
 ======================================================================
 == */
 JM.Config = {
-APP_VERSION: "2.23.1-v123-1-qw-images-trilingual",
-CACHE_VERSION: "jm_v2_23_1_123_1_3sheet",
+APP_VERSION: "2.24.1-v124-1-availability-audited",
+CACHE_VERSION: "jm_v2_24_1_124_1_3sheet",
 CACHE_TTL_MS: 2 * 60 * 1000,
 API_TIMEOUT_MS: 14000,
 ORDER_COOLDOWN_MS: 10000,
@@ -172,7 +172,7 @@ allowB2b: false,
 active: true
 }
 },
-VALID_STATUSES: ["ACTIVE", "INACTIVE", "HIDDEN", "DRAFT", "ARCHIVED"],
+VALID_STATUSES: ["ACTIVE", "AVAILABLE", "COMING_SOON", "OUT_OF_STOCK", "INACTIVE", "HIDDEN", "DRAFT", "ARCHIVED"],
 VALID_VISIBILITIES: ["VISIBLE", "HIDDEN"],
 ORDER_STATUSES: ["PAYMENT VERIFICATION PENDING", "Pending", "Confirmed",
 "Processing", "Ready", "Out for Delivery", "Delivered", "Cancelled", "Failed"],
@@ -956,6 +956,8 @@ policyTitle: "Store Policies",
 secRecentlyViewed: "👀Recently Viewed",
 inStockOnly: "In-Stock Only",
 outOfStock: "Out of Stock",
+comingSoon: "Coming Soon",
+comingSoonSub: "Launching soon",
 inCartWord: "in cart",
 addedWord: "added",
 unavailableSkipped: "unavailable skipped",
@@ -1248,6 +1250,8 @@ policyTitle: "स्टोर नीतियाँ",
 secRecentlyViewed: "👀हाल ही में देखे गए",
 inStockOnly: "सिर्फ़ उपलब्ध",
 outOfStock: "स्टॉक समाप्त",
+comingSoon: "जल्द आ रहा है",
+comingSoonSub: "जल्द उपलब्ध होगा",
 inCartWord: "कार्ट में",
 addedWord: "जोड़े गए",
 unavailableSkipped: "अनुपलब्ध छोड़े गए",
@@ -1540,6 +1544,8 @@ policyTitle: "स्टोअर धोरणे",
 secRecentlyViewed: "👀नुकतेच पाहिलेले",
 inStockOnly: "फक्त उपलब्ध",
 outOfStock: "स्टॉक संपला",
+comingSoon: "लवकरच येत आहे",
+comingSoonSub: "लवकरच उपलब्ध होईल",
 inCartWord: "कार्टमध्ये",
 addedWord: "जोडले",
 unavailableSkipped: "अनुपलब्ध वगळले",
@@ -3760,10 +3766,35 @@ JM.Utils.storageSet(key, this.CATALOG_SCHEMA_VERSION);
 return detectedLegacyClash;
 },
 normalizeStatus: function (raw) {
-const up = String(raw || "ACTIVE").trim().toUpperCase();
+const up = String(raw || "ACTIVE").trim().toUpperCase().replace(/[\s\-]+/g, "_");
+if (up === "COMING_SOON") return "COMING_SOON";
+if (up === "AVAILABLE") return "ACTIVE";
 if (JM.Config.VALID_STATUSES.indexOf(up) >= 0) return up;
-if (up === "OOS" || up === "OUT_OF_STOCK" || up === "DISABLED") return "INACTIVE";
+if (up === "OOS" || up === "DISABLED") return "INACTIVE";
 return "ACTIVE";
+},
+normalizeAvailabilityStatus: function (raw) {
+const up = String(raw || "").trim().toUpperCase().replace(/[\s\-]+/g, "_");
+if (up === "AVAILABLE" || up === "COMING_SOON" || up === "OUT_OF_STOCK" || up === "HIDDEN" || up === "DRAFT" || up === "INACTIVE" || up === "ARCHIVED") {
+return up;
+}
+return "";
+},
+getEffectiveAvailability: function (prod) {
+if (!prod) return "HIDDEN";
+const explicit = this.normalizeAvailabilityStatus(prod.availability_status);
+if (explicit) return explicit;
+const vis = this.normalizeVisibility(prod.visibility_status);
+const status = this.normalizeStatus(prod.status);
+if (status === "COMING_SOON") return "COMING_SOON";
+if (vis !== "VISIBLE" || status === "HIDDEN") return "HIDDEN";
+if (status === "DRAFT") return "DRAFT";
+if (status === "INACTIVE") return "INACTIVE";
+if (status === "ARCHIVED") return "ARCHIVED";
+if (String(prod.manual_stock_override || "").trim().toUpperCase() === "OUT_OF_STOCK") return "OUT_OF_STOCK";
+if (String(prod.stock_status || "").trim().toUpperCase() === "COMING_SOON") return "COMING_SOON";
+if (String(prod.stock_status || "").trim().toUpperCase() === "OUT_OF_STOCK") return "OUT_OF_STOCK";
+return "AVAILABLE";
 },
 normalizeVisibility: function (raw) {
 if (raw === false) return "HIDDEN";
@@ -3776,15 +3807,34 @@ return "HIDDEN";
 return "VISIBLE";
 },
 getActiveCategories: function () {
+const self = this;
 return (JM.State.categories || [])
-.filter(function (c) { return JM.Catalog.normalizeStatus(c.status) === "ACTIVE"; })
+.filter(function (c) {
+const st = self.normalizeStatus(c.status);
+if (st === "ACTIVE" || st === "COMING_SOON") return true;
+if (st === "HIDDEN" || st === "ARCHIVED") return false;
+return (JM.State.catalog || []).some(function (p) {
+if (!p || p.superCategory !== c.key) return false;
+const eff = self.getEffectiveAvailability(p);
+return eff === "AVAILABLE" || eff === "COMING_SOON";
+});
+})
 .sort(function (a, b) { return (Number(a.display_order) || 99) -
 (Number(b.display_order) || 99); });
 },
 isCategoryActive: function (catKey) {
 if (!catKey || catKey === "all") return true;
 const found = (JM.State.categories || []).find(function (c) { return c.key === catKey; });
-return found ? this.normalizeStatus(found.status) === "ACTIVE" : true;
+if (!found) return true;
+const st = this.normalizeStatus(found.status);
+return st === "ACTIVE" || st === "COMING_SOON";
+},
+isCategoryHidden: function (catKey) {
+if (!catKey || catKey === "all") return false;
+const found = (JM.State.categories || []).find(function (c) { return c.key === catKey; });
+if (!found) return false;
+const st = this.normalizeStatus(found.status);
+return st === "HIDDEN" || st === "ARCHIVED";
 },
 getCategoryLabel: function (catKey) {
 const found = (JM.State.categories || []).find(function (c) { return c.key === catKey; });
@@ -3965,72 +4015,96 @@ P5: Valid Price + Active + In Stock -> Displayable IN_STOCK / LOW_STOCK &
 Purchasable */
 evaluateProductAvailability: function (prod, _depth) {
 if (!prod) {
-return { displayable: false, purchasable: false, hasValidPrice: false, stockStatus:
+return { displayable: false, purchasable: false, isComingSoon: false, availabilityStatus: "HIDDEN", hasValidPrice: false, stockStatus:
 "OUT_OF_STOCK", reason: "MISSING_PRODUCT" };
 }
 const depth = _depth || 0;
 if (depth > 2) {
-return { displayable: false, purchasable: false, hasValidPrice: false, stockStatus:
+return { displayable: false, purchasable: false, isComingSoon: false, availabilityStatus: "OUT_OF_STOCK", hasValidPrice: false, stockStatus:
 "OUT_OF_STOCK", reason: "RECURSION_GUARD" };
 }
+const explicitAvail = this.normalizeAvailabilityStatus(prod.availability_status);
+const hasExplicitAvail = Boolean(explicitAvail);
+const effAvail = this.getEffectiveAvailability(prod);
 const vis = this.normalizeVisibility(prod.visibility_status);
 const status = this.normalizeStatus(prod.status);
 const hasPrice = this.hasValidPrice(prod);
-/* Priority 1: 100% Google Sheet Visibility Control (DRAFT/ARCHIVED/INACTIVE stay in
-catalog; visible if Sheet sets visibility_status=VISIBLE, hidden if HIDDEN) */
+
+/* v124.0 Priority 1: Non-Displayable Lifecycle States (HIDDEN / DRAFT / INACTIVE / ARCHIVED) */
+if (hasExplicitAvail) {
+if (effAvail === "HIDDEN" || effAvail === "DRAFT" || effAvail === "INACTIVE" || effAvail === "ARCHIVED") {
+return { displayable: false, purchasable: false, isComingSoon: false, availabilityStatus: effAvail, hasValidPrice: hasPrice, stockStatus: "OUT_OF_STOCK", reason: "AVAIL_" + effAvail };
+}
+if (this.isCategoryHidden(prod.superCategory)) {
+return { displayable: false, purchasable: false, isComingSoon: false, availabilityStatus: "HIDDEN", hasValidPrice: hasPrice, stockStatus: "OUT_OF_STOCK", reason: "CATEGORY_HIDDEN" };
+}
+/* COMING_SOON: Always visible on storefront (even without Vendor/Price/Stock), NEVER purchasable, NO fake price */
+if (effAvail === "COMING_SOON") {
+return { displayable: true, purchasable: false, isComingSoon: true, availabilityStatus: "COMING_SOON", hasValidPrice: false, stockStatus: "COMING_SOON", reason: "COMING_SOON" };
+}
+if (effAvail === "OUT_OF_STOCK") {
+return { displayable: true, purchasable: false, isComingSoon: false, availabilityStatus: "OUT_OF_STOCK", hasValidPrice: hasPrice, stockStatus: "OUT_OF_STOCK", reason: "AVAIL_OUT_OF_STOCK" };
+}
+} else {
 if (vis !== "VISIBLE" || status === "HIDDEN") {
-return { displayable: false, purchasable: false, hasValidPrice: hasPrice, stockStatus:
+return { displayable: false, purchasable: false, isComingSoon: false, availabilityStatus: "HIDDEN", hasValidPrice: hasPrice, stockStatus:
 "OUT_OF_STOCK", reason: "SHEET_HIDDEN" };
 }
+if (status === "COMING_SOON") {
+return { displayable: true, purchasable: false, isComingSoon: true, availabilityStatus: "COMING_SOON", hasValidPrice: false, stockStatus: "COMING_SOON", reason: "COMING_SOON" };
+}
 if (!this.isCategoryActive(prod.superCategory)) {
-return { displayable: false, purchasable: false, hasValidPrice: hasPrice, stockStatus:
+return { displayable: false, purchasable: false, isComingSoon: false, availabilityStatus: "HIDDEN", hasValidPrice: hasPrice, stockStatus:
 "OUT_OF_STOCK", reason: "CATEGORY_INACTIVE" };
 }
-/* Priority 2: Non-Active Statuses (INACTIVE / DRAFT / ARCHIVED when VISIBLE in
-Sheet -> Displayable as OOS, Never Purchasable) */
 if (status === "INACTIVE" || status === "DRAFT" || status === "ARCHIVED") {
-return { displayable: true, purchasable: false, hasValidPrice: hasPrice, stockStatus:
+return { displayable: true, purchasable: false, isComingSoon: false, availabilityStatus: status, hasValidPrice: hasPrice, stockStatus:
 "OUT_OF_STOCK", reason: "STATUS_" + status };
 }
-if (String(prod.vendor_status || "ACTIVE").trim().toUpperCase() === "PAUSED") {
-return { displayable: true, purchasable: false, hasValidPrice: hasPrice, stockStatus:
-"OUT_OF_STOCK", reason: "VENDOR_PAUSED" };
+}
+
+/* Priority 2: Strict Vendor Assignment/Status & Manual Stock Override Guards (v124.1 C3) */
+const vndCode = String(prod.vendor_code || "").trim();
+const vndSt = String(prod.vendor_status || "ACTIVE").trim().toUpperCase();
+if (!vndCode || vndSt !== "ACTIVE") {
+return { displayable: true, purchasable: false, isComingSoon: false, availabilityStatus: "OUT_OF_STOCK", hasValidPrice: hasPrice, stockStatus:
+"OUT_OF_STOCK", reason: !vndCode ? "VENDOR_UNASSIGNED" : ("VENDOR_" + vndSt) };
 }
 if (String(prod.manual_stock_override || "").trim().toUpperCase() === "OUT_OF_STOCK")
 {
-return { displayable: true, purchasable: false, hasValidPrice: hasPrice, stockStatus:
+return { displayable: true, purchasable: false, isComingSoon: false, availabilityStatus: "OUT_OF_STOCK", hasValidPrice: hasPrice, stockStatus:
 "OUT_OF_STOCK", reason: "MANUAL_OVERRIDE_OOS" };
 }
 /* Priority 3: Strict Price Validation (Price = 0 / Blank / NULL / Negative / Text -> Automatic
 OUT OF STOCK) */
 if (!hasPrice) {
-return { displayable: true, purchasable: false, hasValidPrice: false, stockStatus:
+return { displayable: true, purchasable: false, isComingSoon: false, availabilityStatus: "OUT_OF_STOCK", hasValidPrice: false, stockStatus:
 "OUT_OF_STOCK", reason: "PRICE_INVALID_OR_BLANK" };
 }
 const opts = this.getWeightOptions(prod);
 const firstValidOpt = opts.find(function (o) { return o && o.available !== false && o.price >
 0; });
 if (!firstValidOpt) {
-return { displayable: true, purchasable: false, hasValidPrice: false, stockStatus:
+return { displayable: true, purchasable: false, isComingSoon: false, availabilityStatus: "OUT_OF_STOCK", hasValidPrice: false, stockStatus:
 "OUT_OF_STOCK", reason: "NO_VALID_PRICE_OPTIONS" };
 }
 /* Priority 4: Inventory, Cost Verification & Combo BOM Dependency Guards */
 if (prod.cost_verified === false) {
-return { displayable: true, purchasable: false, hasValidPrice: true, stockStatus:
+return { displayable: true, purchasable: false, isComingSoon: false, availabilityStatus: "OUT_OF_STOCK", hasValidPrice: true, stockStatus:
 "OUT_OF_STOCK", reason: "COST_UNVERIFIED" };
 }
-if (String(prod.stock_status || "IN_STOCK").trim().toUpperCase() === "OUT_OF_STOCK")
+if (!hasExplicitAvail && String(prod.stock_status || "IN_STOCK").trim().toUpperCase() === "OUT_OF_STOCK")
 {
-return { displayable: true, purchasable: false, hasValidPrice: true, stockStatus:
+return { displayable: true, purchasable: false, isComingSoon: false, availabilityStatus: "OUT_OF_STOCK", hasValidPrice: true, stockStatus:
 "OUT_OF_STOCK", reason: "SHEET_OUT_OF_STOCK" };
 }
 if (prod.combo_bom_blocked === true) {
-return { displayable: true, purchasable: false, hasValidPrice: true, stockStatus:
+return { displayable: true, purchasable: false, isComingSoon: false, availabilityStatus: "OUT_OF_STOCK", hasValidPrice: true, stockStatus:
 "OUT_OF_STOCK", reason: "COMBO_BOM_BLOCKED" };
 }
 const availStock = this.getMaxStockUnits(prod, firstValidOpt);
 if (availStock <= 0) {
-return { displayable: true, purchasable: false, hasValidPrice: true, stockStatus:
+return { displayable: true, purchasable: false, isComingSoon: false, availabilityStatus: "OUT_OF_STOCK", hasValidPrice: true, stockStatus:
 "OUT_OF_STOCK", reason: "ZERO_STOCK" };
 }
 /* Combo Auto-OOS Dependency Guard (Recursive check ensures Blank-Price
@@ -4039,7 +4113,7 @@ if (Array.isArray(prod.componentIds) && prod.componentIds.length > 0) {
 for (let i = 0; i < prod.componentIds.length; i++) {
 const comp = this.getAnyProductById(prod.componentIds[i]);
 if (!comp || !this.evaluateProductAvailability(comp, depth + 1).purchasable) {
-return { displayable: true, purchasable: false, hasValidPrice: true, stockStatus:
+return { displayable: true, purchasable: false, isComingSoon: false, availabilityStatus: "OUT_OF_STOCK", hasValidPrice: true, stockStatus:
 "OUT_OF_STOCK", reason: "COMBO_COMPONENT_OOS" };
 }
 }
@@ -4050,7 +4124,7 @@ const stLabel = (String(prod.stock_status || "").trim().toUpperCase() ===
 "LOW_STOCK" || availStock <= lowTh)
 ? "LOW_STOCK"
 : "IN_STOCK";
-return { displayable: true, purchasable: true, hasValidPrice: true, stockStatus: stLabel,
+return { displayable: true, purchasable: true, isComingSoon: false, availabilityStatus: "AVAILABLE", hasValidPrice: true, stockStatus: stLabel,
 reason: "OK" };
 },
 /* Strict Purchase Rule: ONLY ACTIVE + VISIBLE + Valid Price + In-Stock SKUs can be
@@ -4082,9 +4156,15 @@ const self = this;
 return (JM.State.catalog || [])
 .filter(function (p) { return self.isProductDisplayableOnStorefront(p); })
 .sort(function (a, b) {
-const aActive = self.isProductActiveAndApproved(a) ? 0 : 1;
-const bActive = self.isProductActiveAndApproved(b) ? 0 : 1;
-if (aActive !== bActive) return aActive - bActive;
+const rankOf = function (p) {
+const ev = self.evaluateProductAvailability(p, 0);
+if (ev.purchasable) return 0;
+if (ev.isComingSoon) return 1;
+return 2;
+};
+const aRank = rankOf(a);
+const bRank = rankOf(b);
+if (aRank !== bRank) return aRank - bRank;
 const da = Number(a.display_order) || 999;
 const db = Number(b.display_order) || 999;
 if (da !== db) return da - db;
@@ -5630,7 +5710,8 @@ premium_quality_details_hi: String(r.premium_quality_details_hi !== undefined ? 
 normal_image_url: JM.Media.normalizeDirectImageUrl(r.normal_image_url !== undefined ? r.normal_image_url : (existing ? (existing.normal_image_url || "") : "")),
 medium_image_url: JM.Media.normalizeDirectImageUrl(r.medium_image_url !== undefined ? r.medium_image_url : (existing ? (existing.medium_image_url || "") : "")),
 premium_image_url: JM.Media.normalizeDirectImageUrl(r.premium_image_url !== undefined ? r.premium_image_url : (existing ? (existing.premium_image_url || "") : "")),
-qw_prices: hasQwColData ? qwPricesObj : (existing && existing.qw_prices ? existing.qw_prices : null)
+availability_status: JM.Catalog.normalizeAvailabilityStatus(r.availability_status !== undefined ? r.availability_status : (existing ? (existing.availability_status || "") : "")),
+qw_prices: (JM.Catalog.normalizeAvailabilityStatus(r.availability_status !== undefined ? r.availability_status : (existing ? (existing.availability_status || "") : "")) === "COMING_SOON") ? null : (hasQwColData ? qwPricesObj : (existing && existing.qw_prices ? existing.qw_prices : null))
 });
 if (existing) {
 Object.assign(existing, merged);
@@ -6122,13 +6203,19 @@ getAutocompleteSuggestions: function (rawQuery, limit) {
 const max = limit || 8;
 const norm = this.normalizeTokens(rawQuery);
 if (!norm.tokens.length) return [];
-const pool = JM.Catalog.getActiveCatalog();
+const pool = JM.Catalog.getStorefrontCatalog(true);
 const scored = [];
 const self = this;
+const rankOf = function (p) {
+const ev = JM.Catalog.evaluateProductAvailability(p, 0);
+if (ev.purchasable) return 0;
+if (ev.isComingSoon) return 1;
+return 2;
+};
 pool.forEach(function (prod) {
 const res = self._scoreProductForTokens(prod, norm, rawQuery, false);
 if (res.score > 0 && res.isPrimary) {
-scored.push({ product: prod, score: res.score });
+scored.push({ product: prod, score: res.score, rank: rankOf(prod) });
 }
 });
 /* Category Fallback Only When Zero Primary Products Matched (e.g. "Fruits",
@@ -6137,11 +6224,12 @@ if (scored.length === 0) {
 pool.forEach(function (prod) {
 const res = self._scoreProductForTokens(prod, norm, rawQuery, true);
 if (res.score > 0) {
-scored.push({ product: prod, score: res.score });
+scored.push({ product: prod, score: res.score, rank: rankOf(prod) });
 }
 });
 }
 scored.sort(function (a, b) {
+if (a.rank !== b.rank) return a.rank - b.rank;
 if (b.score !== a.score) return b.score - a.score;
 return (Number(a.product.display_order) || 999) - (Number(b.product.display_order) ||
 999);
@@ -6323,15 +6411,21 @@ const savedIdx = (weightMap && weightMap[mapKey] !== undefined)
 : JM.Catalog.getDefaultWeightIndex(prod);
 const wIdx = wOpts[savedIdx] ? savedIdx : JM.Catalog.getDefaultWeightIndex(prod);
 const opt = wOpts[wIdx] || wOpts[0] || null;
-const isAvail = JM.Catalog.isProductActiveAndApproved(prod);
-const hasValidPrice = Boolean(opt && opt.price > 0 &&
+const evInfo = JM.Catalog.evaluateProductAvailability(prod, 0);
+const isCS = Boolean(evInfo.isComingSoon);
+const isAvail = Boolean(!isCS && evInfo.purchasable);
+const hasValidPrice = Boolean(!isCS && opt && opt.price > 0 &&
 JM.Catalog.hasValidPrice(prod));
 const imgSrc = JM.Media.resolveProductImage(prod, "thumb");
 const name = JM.I18n.getProductName(prod);
-const unitLbl = JM.I18n.formatUnit((opt && opt.label) || prod.unit || "1 Pack");
-const rightBadge = (isAvail && hasValidPrice)
+const unitLbl = isCS
+? (JM.Catalog.getSubCategoryLabel(prod.category || "") || JM.I18n.t("comingSoonSub"))
+: JM.I18n.formatUnit((opt && opt.label) || prod.unit || "1 Pack");
+const rightBadge = isCS
+? '<span class="jm-tag amber">' + JM.Utils.sanitizeText(JM.I18n.t("comingSoon")) + "</span>"
+: ((isAvail && hasValidPrice)
 ? '<span class="jm-live-price">₹' + opt.price + "</span>"
-: '<span class="jm-tag red">' + JM.Utils.sanitizeText(JM.I18n.t("outOfStock")) + "</span>";
+: '<span class="jm-tag red">' + JM.Utils.sanitizeText(JM.I18n.t("outOfStock")) + "</span>");
 return (
 '<button type="button" class="jm-live-item" role="option" data-action="' +
 JM.Utils.escapeAttr(pickAction) + '" data-pid="' + prod.id + '" data-widx="' + wIdx + '" data-wkey="' + JM.Utils.escapeAttr(opt ? opt.key : "oos") + '" data-q="' +
@@ -7927,9 +8021,10 @@ if (!availInfo.displayable) return "";
 const opts = JM.Catalog.getWeightOptions(prod);
 const wIdx = opts.length ? this.getCardWeightIndex(prod) : 0;
 const opt = opts[wIdx] || opts[0] || null;
-const isPurchasable = Boolean(availInfo.purchasable && opt && opt.available !== false
+const isComingSoon = Boolean(availInfo.isComingSoon);
+const isPurchasable = Boolean(!isComingSoon && availInfo.purchasable && opt && opt.available !== false
 && opt.price > 0);
-const showPrice = Boolean(availInfo.hasValidPrice && opt && opt.available !== false &&
+const showPrice = Boolean(!isComingSoon && availInfo.hasValidPrice && opt && opt.available !== false &&
 opt.price > 0);
 const cartKey = opt ? JM.Cart.makeKey(prod.id, opt.key) : "";
 const qtyInCart = (isPurchasable && opt) ? JM.Cart.getQtyForProduct(prod.id,
@@ -7955,6 +8050,9 @@ JM.Utils.sanitizeText(JM.I18n.tr("Loading Rate...", "दर लोड हो र
 } else if (isSyncError) {
 badgeHtml = '<span class="jm-card-badge low-stock">' +
 JM.Utils.sanitizeText(JM.I18n.tr("Rate Sync Pending", "रेट सिंक लंबित", "दर सिंक प्रलंबित")) + "</span>";
+} else if (isComingSoon) {
+badgeHtml = '<span class="jm-card-badge coming-soon">' +
+JM.Utils.sanitizeText(JM.I18n.t("comingSoon")) + "</span>";
 } else if (!isPurchasable) {
 badgeHtml = '<span class="jm-card-badge oos">' +
 JM.Utils.sanitizeText(JM.I18n.t("outOfStock")) + "</span>";
@@ -7982,6 +8080,9 @@ JM.Utils.sanitizeText(JM.I18n.tr("Loading...", "लोड हो रहा ह�
 : (isSyncError
 ? '<button type="button" class="jm-btn-add" data-action="retry-live-sync">' +
 JM.Utils.sanitizeText(JM.I18n.tr("Retry Rates", "पुनः प्रयास", "पुन्हा पहा")) + "</button>"
+: (isComingSoon
+? '<button type="button" class="jm-btn-coming-soon" disabled aria-disabled="true">' +
+JM.Utils.sanitizeText(JM.I18n.t("comingSoon")) + "</button>"
 : (!isPurchasable
 ? '<button type="button" class="jm-btn-oos" disabled aria-disabled="true">' +
 JM.Utils.sanitizeText(JM.I18n.t("outOfStock")) + "</button>"
@@ -7997,7 +8098,7 @@ JM.Utils.escapeAttr(cartKey) + '" data-delta="1" ' + (qtyInCart >= maxAllowed ? 
 : '<button type="button" class="jm-btn-add" data-action="cart-add" data-pid="' +
 prod.id + '" data-widx="' + wIdx + '">' +
 JM.Utils.sanitizeText(JM.I18n.t("addBtn")) +
-"</button>")));
+"</button>"))));
 const infoAttr = ' data-action="open-product-info" data-pid="' + prod.id + '"';
 let perKgHtml = "";
 if (showPrice && opt && opt.weightKg > 0 && opt.weightKg < 0.99 && (prod.unit_mode === "weight" || prod.unit_mode === "weight_small" || opt.qualityKey)) {
@@ -8015,9 +8116,11 @@ const priceRowHtml = showPrice
 ? '<span class="jm-price-curr" style="font-size:0.72rem; color:var(--info); font-weight:800;">' + JM.Utils.sanitizeText(JM.I18n.tr("Checking live rate...", "ताज़ा दर लोड...", "आजचा दर लोड...")) + "</span>"
 : (isSyncError
 ? '<span class="jm-price-curr" style="font-size:0.72rem; color:var(--warn-dark); font-weight:800;">' + JM.Utils.sanitizeText(JM.I18n.tr("Rates Temporarily Unavailable", "दर अस्थायी अनुपलब्ध", "दर तात्पुरते अनुपलब्ध")) + "</span>"
-: '<span class="jm-price-curr" style="font-size:0.72rem; color:var(--danger); font-weight:800;">' + JM.Utils.sanitizeText(JM.I18n.t("priceUnavailable")) + "</span>"));
+: (isComingSoon
+? '<span class="jm-price-coming-soon">' + JM.Utils.sanitizeText(JM.I18n.t("comingSoonSub")) + "</span>"
+: '<span class="jm-price-curr" style="font-size:0.72rem; color:var(--danger); font-weight:800;">' + JM.Utils.sanitizeText(JM.I18n.t("priceUnavailable")) + "</span>")));
 return (
-'<article class="jm-card' + (isPurchasable ? "" : " is-oos") + '" data-card-pid="' + prod.id
+'<article class="jm-card' + (isPurchasable ? "" : (isComingSoon ? " is-coming-soon" : " is-oos")) + '" data-card-pid="' + prod.id
 + '">' +
 '<div class="jm-card-img-box"' + infoAttr + ">" +
 badgeHtml +
@@ -8036,6 +8139,9 @@ infoBtnHtml +
 (JM.Catalog.hasInfoDetails(prod) ? '<button type="button" class="jm-name-info-btn" data-action="open-product-info" data-pid="' + prod.id + '" title="' + JM.Utils.escapeAttr(infoAria) + '" aria-label="' + JM.Utils.escapeAttr(infoAria) + '"><i class="fa-solid fa-info" aria-hidden="true"></i></button>' : "") +
 "</div>" +
 (function () {
+if (isComingSoon) {
+return '<div class="jm-card-unit-text">' + JM.Utils.sanitizeText(JM.Catalog.getSubCategoryLabel(prod.category || "") || unitLbl) + "</div>";
+}
 const qwMatrix = JM.Catalog.getQualityMatrix(prod);
 if (qwMatrix.hasMatrix) {
 const curOpt = opt || qwMatrix.flatOptions[0];
@@ -8108,8 +8214,9 @@ wIdx = this.getCardWeightIndex(prod);
 }
 }
 const opt = opts[wIdx] || opts[0] || null;
-const isPurchasable = Boolean(availInfo.purchasable && opt && opt.price > 0);
-const showPrice = Boolean(availInfo.hasValidPrice && opt && opt.price > 0);
+const isComingSoon = Boolean(availInfo.isComingSoon);
+const isPurchasable = Boolean(!isComingSoon && availInfo.purchasable && opt && opt.price > 0);
+const showPrice = Boolean(!isComingSoon && availInfo.hasValidPrice && opt && opt.price > 0);
 const disc = showPrice ? JM.Catalog.getDiscountPercent(opt.price, opt.mrp) : 0;
 const name = JM.I18n.getProductName(prod);
 const unitLbl = JM.I18n.formatUnit((opt && opt.label) || prod.unit || "1 Pack");
@@ -8117,10 +8224,12 @@ const imgSrc = JM.Media.resolveProductImage(prod, "card");
 const infoAria = JM.I18n.t("productInfoAria");
 const cardQty = Math.max(1, Number(cfg.qty) || 1);
 const choiceId = cfg.choiceId ? String(cfg.choiceId) : "";
-const badgeHtml = !isPurchasable
+const badgeHtml = isComingSoon
+? '<span class="jm-card-badge coming-soon">' + JM.Utils.sanitizeText(JM.I18n.t("comingSoon")) + "</span>"
+: (!isPurchasable
 ? '<span class="jm-card-badge oos">' + JM.Utils.sanitizeText(JM.I18n.t("outOfStock"))
 + "</span>"
-: (disc >= 5 ? '<span class="jm-card-badge">' + disc + "% OFF</span>" : "");
+: (disc >= 5 ? '<span class="jm-card-badge">' + disc + "% OFF</span>" : ""));
 let statusPillHtml = "";
 if (isPurchasable) {
 if (isMagic) {
@@ -8159,7 +8268,9 @@ prod.variety_type) : "");
 const linePrice = showPrice ? (opt.price * cardQty) : 0;
 const lineMrp = showPrice ? (opt.mrp * cardQty) : 0;
 let bottomActionHtml = "";
-if (!isPurchasable) {
+if (isComingSoon) {
+bottomActionHtml = '<button type="button" class="jm-btn-coming-soon" style="margin-top:5px;" disabled aria-disabled="true">' + JM.Utils.sanitizeText(JM.I18n.t("comingSoon")) + "</button>";
+} else if (!isPurchasable) {
 bottomActionHtml = '<button type="button" class="jm-btn-oos" style="margin-top:5px;" disabled aria-disabled="true">' + JM.Utils.sanitizeText(JM.I18n.t("outOfStock")) + "</button>";
 } else {
 const weightBtnHtml =
@@ -8187,9 +8298,11 @@ bottomActionHtml = weightBtnHtml;
 const priceRowHtml = showPrice
 ? ('<span class="jm-price-curr">₹' + linePrice + "</span>" +
 (lineMrp > linePrice ? '<span class="jm-price-mrp">₹' + lineMrp + "</span>" : ""))
-: '<span class="jm-price-curr" style="font-size:0.72rem; color:var(--danger); font-weight:800;">' + JM.Utils.sanitizeText(JM.I18n.t("priceUnavailable")) + "</span>";
+: (isComingSoon
+? '<span class="jm-price-coming-soon">' + JM.Utils.sanitizeText(JM.I18n.t("comingSoonSub")) + "</span>"
+: '<span class="jm-price-curr" style="font-size:0.72rem; color:var(--danger); font-weight:800;">' + JM.Utils.sanitizeText(JM.I18n.t("priceUnavailable")) + "</span>");
 return (
-'<article class="jm-card' + (isPurchasable ? "" : " is-oos") + '" ' +
+'<article class="jm-card' + (isPurchasable ? "" : (isComingSoon ? " is-coming-soon" : " is-oos")) + '" ' +
 (isMagic ? ('data-ml-card-key="' + JM.Utils.escapeAttr(cardKey) + '" data-ml-pid="' +
 prod.id + '"') : ('data-card-pid="' + prod.id + '" data-search-card="1"')) + ">" +
 '<div class="jm-card-img-box"' + infoAttr + ">" +
@@ -8226,6 +8339,10 @@ openWeightSelector: function (prodId, context) {
 const prod = JM.Catalog.getAnyProductById(prodId);
 if (!prod || !JM.Catalog.isProductDisplayableOnStorefront(prod)) {
 JM.Utils.showToast(JM.I18n.tr("This product is currently unavailable.", "यह उत्पाद अभी उपलब्ध नहीं है।", "हे उत्पादन सध्या उपलब्ध नाही."));
+return;
+}
+if (JM.Catalog.evaluateProductAvailability(prod, 0).isComingSoon) {
+this.openProductInfo(prod.id, context);
 return;
 }
 const ctx = context || null;
@@ -8413,7 +8530,9 @@ cardEl.parentNode.replaceChild(tmp.firstElementChild, cardEl);
 syncProductCardButtons: function (prodId) {
 const prod = JM.Catalog.getAnyProductById(prodId);
 if (!prod) return;
-const isPurchasable = JM.Catalog.isProductActiveAndApproved(prod);
+const availInfoSync = JM.Catalog.evaluateProductAvailability(prod, 0);
+if (availInfoSync.isComingSoon) return;
+const isPurchasable = Boolean(availInfoSync.purchasable);
 const opts = JM.Catalog.getWeightOptions(prod);
 const wIdx = this.getCardWeightIndex(prod);
 const opt = opts[wIdx] || opts[0];
@@ -8518,7 +8637,7 @@ JM.Recommendations.getFrequentBuyAgain(6));
 this.renderRecentlyViewedSection();
 this.renderTodaySpecialsSection();
 fillGrid("secWrapVeggies", "freshVeggiesHomeGrid",
-JM.Catalog.getStorefrontBySuperCat("veggies", true).slice(0, 12));
+JM.Catalog.getStorefrontBySuperCat("veggies", true).slice(0, 24));
 fillGrid("secWrapFruits", "fruitsHomeGrid",
 JM.Catalog.getStorefrontBySuperCat("fruits", true).slice(0, 6));
 fillGrid("secWrapCombos", "combosHomeGrid",
@@ -8813,13 +8932,29 @@ const opts = JM.Catalog.getWeightOptions(p);
 const o = opts[JM.UI.getCardWeightIndex(p)] || opts[0];
 return o ? JM.Catalog.getDiscountPercent(o.price, o.mrp) : 0;
 };
+const availRank = function (p) {
+const ev = JM.Catalog.evaluateProductAvailability(p, 0);
+if (ev.purchasable) return 0;
+if (ev.isComingSoon) return 1;
+return 2;
+};
 items = items.slice();
-if (JM.State.sortMode === "priceAsc") items.sort(function (a, b) { return getPrice(a) -
-getPrice(b); });
-else if (JM.State.sortMode === "priceDesc") items.sort(function (a, b) { return getPrice(b) -
-getPrice(a); });
-else if (JM.State.sortMode === "discount") items.sort(function (a, b) { return getDisc(b) -
-getDisc(a); });
+if (JM.State.sortMode === "priceAsc") {
+items.sort(function (a, b) {
+const ra = availRank(a), rb = availRank(b);
+return ra !== rb ? (ra - rb) : (getPrice(a) - getPrice(b));
+});
+} else if (JM.State.sortMode === "priceDesc") {
+items.sort(function (a, b) {
+const ra = availRank(a), rb = availRank(b);
+return ra !== rb ? (ra - rb) : (getPrice(b) - getPrice(a));
+});
+} else if (JM.State.sortMode === "discount") {
+items.sort(function (a, b) {
+const ra = availRank(a), rb = availRank(b);
+return ra !== rb ? (ra - rb) : (getDisc(b) - getDisc(a));
+});
+}
 ["sortPriceLowHigh", "sortPriceHighLow", "sortHighDiscount"].forEach(function (btnId) {
 const b = JM.Utils.el(btnId);
 if (b) b.classList.toggle("active", b.dataset.sort === JM.State.sortMode);
@@ -8994,9 +9129,10 @@ const wIdx = opts.length ? Math.min(Math.max(0, JM.State.pdp.selectedWeightIdx),
 Math.max(0, opts.length - 1)) : 0;
 JM.State.pdp.selectedWeightIdx = wIdx;
 const activeOpt = opts[wIdx] || opts[0] || null;
-const isPurchasable = Boolean(availInfo.purchasable && activeOpt &&
+const isComingSoon = Boolean(availInfo.isComingSoon);
+const isPurchasable = Boolean(!isComingSoon && availInfo.purchasable && activeOpt &&
 activeOpt.available !== false && activeOpt.price > 0);
-const showPrice = Boolean(availInfo.hasValidPrice && activeOpt && activeOpt.available !== false && activeOpt.price > 0);
+const showPrice = Boolean(!isComingSoon && availInfo.hasValidPrice && activeOpt && activeOpt.available !== false && activeOpt.price > 0);
 const activeCartKey = activeOpt ? JM.Cart.makeKey(prod.id, activeOpt.key) : "";
 const maxForPack = (isPurchasable && activeOpt)
 ? (isMagicCtx
@@ -9015,8 +9151,8 @@ const name = JM.I18n.getProductName(prod);
 const desc = JM.I18n.getProductDesc(prod);
 const qNotesEl = JM.Utils.el("modalQualityNotesBox");
 if (qNotesEl) {
-const activeQKeyForNotes = (activeOpt && activeOpt.qualityKey) ? activeOpt.qualityKey : "";
-const qNotes = JM.Catalog.getQualityFreshnessDetails(prod, activeQKeyForNotes);
+const activeQKeyForNotes = (!isComingSoon && activeOpt && activeOpt.qualityKey) ? activeOpt.qualityKey : "";
+const qNotes = isComingSoon ? "" : JM.Catalog.getQualityFreshnessDetails(prod, activeQKeyForNotes);
 if (qNotes) {
 const qTitleSuffix = activeQKeyForNotes ? (" (" + JM.Catalog.getQualityDisplayLabel(activeQKeyForNotes) + ")") : "";
 qNotesEl.style.display = "block";
@@ -9049,7 +9185,12 @@ varPill.style.display = "none";
 const availBadge = JM.Utils.el("modalAvailBadge");
 if (availBadge) {
 availBadge.style.display = "inline-block";
-if (!isPurchasable) {
+if (isComingSoon) {
+availBadge.style.background = "var(--warn-bg)";
+availBadge.style.color = "var(--warn-dark)";
+availBadge.style.borderColor = "var(--warn-border)";
+availBadge.textContent = JM.I18n.t("comingSoon");
+} else if (!isPurchasable) {
 availBadge.style.background = "var(--danger-bg)";
 availBadge.style.color = "var(--danger-dark)";
 availBadge.style.borderColor = "var(--danger-border)";
@@ -9077,7 +9218,7 @@ descEl.style.display = "none";
 const vendWrap = JM.Utils.el("modalVendorBadge");
 const vendTxt = JM.Utils.el("modalVendorText");
 if (vendWrap && vendTxt) {
-if (prod.vendor_badge) {
+if (!isComingSoon && prod.vendor_badge) {
 vendWrap.style.display = "inline-flex";
 vendTxt.textContent = prod.vendor_badge + " • " + JM.I18n.tr("Quality Checked",
 "क्वालिटी जाँचित", "गुणवत्ता तपासलेली");
@@ -9087,7 +9228,9 @@ vendWrap.style.display = "none";
 }
 const unitEl = JM.Utils.el("modalUnit");
 if (unitEl) {
-unitEl.textContent = JM.I18n.formatUnit((activeOpt && activeOpt.label) || prod.unit || "1 Pack") + (prod.origin ? " • " + prod.origin : "");
+unitEl.textContent = isComingSoon
+? ([JM.Catalog.getCategoryLabel(prod.superCategory), JM.Catalog.getSubCategoryLabel(prod.category || ""), prod.origin].filter(Boolean).join(" • "))
+: (JM.I18n.formatUnit((activeOpt && activeOpt.label) || prod.unit || "1 Pack") + (prod.origin ? " • " + prod.origin : ""));
 }
 const priceEl = JM.Utils.el("modalPrice");
 if (priceEl) {
@@ -9098,6 +9241,11 @@ priceEl.innerHTML =
 (activeOpt.mrp > activeOpt.price ? '<span class="jm-price-mrp" style="font-size:0.86rem;">₹'
 + activeOpt.mrp + "</span>" : "") +
 (disc >= 5 ? '<span class="jm-tag green">' + disc + "% OFF</span>" : "");
+} else if (isComingSoon) {
+priceEl.innerHTML =
+'<span class="jm-tag amber" style="font-size:0.82rem; padding:5px 12px;">🕒 ' +
+JM.Utils.sanitizeText(JM.I18n.t("comingSoon") + " • " + JM.I18n.t("comingSoonSub")) +
+"</span>";
 } else {
 priceEl.innerHTML =
 '<span class="jm-tag red" style="font-size:0.8rem; padding:4px 10px;">' +
@@ -9172,7 +9320,7 @@ const pdpQSel = JM.Utils.el("modalQualitySelect");
 const pdpQLbl = JM.Utils.el("lblModalSelectQuality");
 let pdpVisibleWeightOpts = opts;
 if (pdpQWrap && pdpQSel) {
-if (pdpQwMatrix.hasMatrix && pdpQwMatrix.qualities.length > 0) {
+if (!isComingSoon && pdpQwMatrix.hasMatrix && pdpQwMatrix.qualities.length > 0) {
 pdpQWrap.style.display = "block";
 if (pdpQLbl) pdpQLbl.textContent = JM.I18n.tr("Select Quality:", "गुणवत्ता चुनें:", "दर्जा (Quality) निवडा:");
 const curQKey = (activeOpt && activeOpt.qualityKey) || pdpQwMatrix.qualities[0].key;
@@ -9190,7 +9338,7 @@ const wWrap = JM.Utils.el("modalWeightSelectorWrap");
 const wGrid = JM.Utils.el("modalWeightGrid");
 const wHint = JM.Utils.el("modalSelectedWeightRateHint");
 if (wWrap && wGrid) {
-if (opts.length > 0) {
+if (!isComingSoon && opts.length > 0) {
 wWrap.style.display = "block";
 if (wHint) {
 wHint.textContent = (activeOpt && activeOpt.available !== false && activeOpt.price >
@@ -9300,8 +9448,8 @@ if (dock) {
 if (!isPurchasable) {
 dock.innerHTML =
 '<div style="display:flex; gap:6px; width:100%;">' +
-'<button type="button" class="jm-btn-oos" style="flex:1; min-height:44px; font-size:0.84rem;" disabled aria-disabled="true">' +
-JM.Utils.sanitizeText(JM.I18n.t("outOfStock")) +
+'<button type="button" class="' + (isComingSoon ? "jm-btn-coming-soon" : "jm-btn-oos") + '" style="flex:1; min-height:44px; font-size:0.84rem;" disabled aria-disabled="true">' +
+JM.Utils.sanitizeText(isComingSoon ? JM.I18n.t("comingSoon") : JM.I18n.t("outOfStock")) +
 "</button>" +
 '<button type="button" class="jm-btn-sm brand" style="min-height:44px; background:#15803D; border-color:#15803D; white-space:nowrap;" data-action="oos-notify-wa" data-pid="' + prod.id + '">' +
 '<i class="fa-brands fa-whatsapp" aria-hidden="true"></i> ' +
@@ -16709,7 +16857,14 @@ break;
 case "oos-notify-wa": {
 const oosProd = JM.Catalog.getAnyProductById(d.pid);
 const oosName = oosProd ? JM.I18n.getProductName(oosProd) : "Fresh Produce";
-const oosMsg = JM.I18n.tr(
+const isNotifyComingSoon = Boolean(oosProd && JM.Catalog.evaluateProductAvailability(oosProd, 0).isComingSoon);
+const oosMsg = isNotifyComingSoon
+? JM.I18n.tr(
+"Hi JantaMart, please notify me on WhatsApp when " + oosName + " launches on JantaMart!",
+"नमस्ते JantaMart, कृपया " + oosName + " JantaMart पर उपलब्ध (लॉन्च) होते ही मुझे WhatsApp पर सूचित करें!",
+"नमस्कार JantaMart, कृपया " + oosName + " JantaMart वर लवकरच उपलब्ध झाल्यावर मला WhatsApp वर कळवा!"
+)
+: JM.I18n.tr(
 "Hi JantaMart, please notify me on WhatsApp when " + oosName + " is back in fresh stock!",
 "नमस्ते JantaMart, कृपया " + oosName + " ताज़ा स्टॉक में वापस आने पर मुझे WhatsApp पर सूचित करें!",
 "नमस्कार JantaMart, कृपया " + oosName + " ताज्या स्टॉकमध्ये परत आल्यावर मला WhatsApp वर कळवा!"
@@ -18021,7 +18176,9 @@ assert("117. v121: Quality Grade Pills & Name Info Icon Wired", typeof JM.Catalo
 assert("118. v122: 21-Col Dynamic Quality x Weight Matrix Ready", typeof JM.Catalog.getQualityMatrix === "function" && typeof JM.UI.selectCardQwQuality === "function", "21-QW matrix ready");
 assert("119. v122.1: Dynamic Quality & Freshness Details Ready", typeof JM.Catalog.getQualityFreshnessDetails === "function", "Dynamic Q&F details ready");
 assert("120. v123.0: Firebase Phone Auth Module Ready", typeof JM.Auth === "object" && typeof JM.Auth.sendOtp === "function" && typeof JM.Auth.verifyOtp === "function", "JM.Auth ready");
-assert("121. v123.1: Quality Images & Trilingual Details Active", JM.Config.APP_VERSION === "2.23.1-v123-1-qw-images-trilingual", JM.Config.APP_VERSION);
+assert("121. v124.1: Audited Availability Management Active", JM.Config.APP_VERSION === "2.24.1-v124-1-availability-audited", JM.Config.APP_VERSION);
+assert("123. v124.1: Strict Vendor/Cost Gate on AVAILABLE", JM.Catalog.evaluateProductAvailability({ id: 99998, superCategory: "veggies", availability_status: "AVAILABLE", vendor_code: "", vendor_status: "UNASSIGNED", cost_verified: false, price: 60, stock: 20 }).purchasable === false, "Unassigned vendor blocked");
+assert("122. v124.0: COMING_SOON Blocked From Cart", typeof JM.Catalog.getEffectiveAvailability === "function" && JM.Catalog.evaluateProductAvailability({ id: 99999, superCategory: "fruits", availability_status: "COMING_SOON", price: 100, stock: 50 }).isComingSoon === true && JM.Catalog.evaluateProductAvailability({ id: 99999, superCategory: "fruits", availability_status: "COMING_SOON", price: 100, stock: 50 }).purchasable === false, "COMING_SOON gate verified");
 if (global.console && global.console.table) global.console.table(checks);
 return checks;
 };

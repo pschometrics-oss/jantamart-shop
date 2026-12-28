@@ -4649,3 +4649,44 @@ color: var(--brand-primary);
     display: none !important;
   }
 }
+/* ======================================================================
+   v124.0: ADVANCED PRODUCT AVAILABILITY — COMING SOON CARD & BUTTON STYLES
+   ====================================================================== */
+.jm-card.is-coming-soon {
+  border: 1.5px solid #FDE68A;
+  background: #FFFDF8;
+}
+.jm-card-badge.coming-soon {
+  background: var(--warn-bg);
+  color: var(--warn-dark);
+  border: 1px solid var(--warn-border);
+}
+.jm-price-coming-soon {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--warn-dark);
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-border);
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+.jm-btn-coming-soon {
+  width: 100%;
+  background: #FEF3C7;
+  border: 1.5px solid #F59E0B;
+  color: #92400E;
+  border-radius: 999px;
+  padding: 6px 4px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  min-height: 34px;
+  cursor: not-allowed;
+}
+@media (min-width: 640px) {
+  .jm-btn-coming-soon {
+    min-height: 38px;
+    font-size: 0.78rem;
+  }
+}
