@@ -15,8 +15,8 @@ When left blank, JantaMart runs seamlessly on the verified built-in catalog.
 ======================================================================
 == */
 JM.Config = {
-APP_VERSION: "2.24.2-v124-2-image-branded-loader",
-CACHE_VERSION: "jm_v2_24_2_124_2_3sheet",
+APP_VERSION: "2.24.3-v124-3-single-product-launch",
+CACHE_VERSION: "jm_v2_24_3_124_3_3sheet",
 CACHE_TTL_MS: 2 * 60 * 1000,
 API_TIMEOUT_MS: 14000,
 ORDER_COOLDOWN_MS: 10000,
@@ -121,7 +121,7 @@ VERIFIED_REVIEWS: [] /* Controlled via Sheet 1 Settings: verified_reviews_json (
 /* Dual Retail & B2B Billing Rules (Central Source — Overridable via Settings &
 Delivery_Areas) */
 BILLING: {
-MIN_ORDER_VALUE: 129,
+MIN_ORDER_VALUE: 0,
 MIN_FREE_DELIVERY: 299, /* Post-promo subtotal threshold (prevents coupon
 + free delivery loss) */
 DELIVERY_FEE: 20,
@@ -136,11 +136,9 @@ B2B_MAX_QTY: 25
 },
 /* Primary Zones Active (Dharavi, Sion, Matunga) + Expansion Zones Ready */
 SERVICEABLE_PINCODES: {
-"400017": { area: "Dharavi", active: true, deliveryFee: 20, freeAbove: 299, minOrder:
-129 },
-"400022": { area: "Sion", active: true, deliveryFee: 20, freeAbove: 299, minOrder: 129 },
-"400019": { area: "Matunga", active: true, deliveryFee: 20, freeAbove: 299, minOrder:
-129 },
+"400017": { area: "Dharavi", active: true, deliveryFee: 20, freeAbove: 299, minOrder: 0 },
+"400022": { area: "Sion", active: true, deliveryFee: 20, freeAbove: 299, minOrder: 0 },
+"400019": { area: "Matunga", active: true, deliveryFee: 20, freeAbove: 299, minOrder: 0 },
 "400016": { area: "Mahim", active: false, deliveryFee: 25, freeAbove: 349, minOrder:
 149 },
 "400031": { area: "Wadala", active: false, deliveryFee: 25, freeAbove: 349, minOrder:
@@ -5339,7 +5337,7 @@ store.OPEN_MINUTES_IST = JM.Slots.parseTimeToMinutes(val);
 } else if (key === "close_time_ist") {
 store.CLOSE_MINUTES_IST = JM.Slots.parseTimeToMinutes(val);
 } else if (key === "min_order_value") {
-bill.MIN_ORDER_VALUE = JM.Utils.roundRupee(val) || bill.MIN_ORDER_VALUE;
+bill.MIN_ORDER_VALUE = (val !== "" && val !== undefined && val !== null) ? JM.Utils.roundRupee(val) : bill.MIN_ORDER_VALUE;
 } else if (key === "min_free_delivery_amount" || key === "min_free_delivery") {
 bill.MIN_FREE_DELIVERY = JM.Utils.roundRupee(val) ||
 bill.MIN_FREE_DELIVERY;
@@ -18176,7 +18174,8 @@ assert("117. v121: Quality Grade Pills & Name Info Icon Wired", typeof JM.Catalo
 assert("118. v122: 21-Col Dynamic Quality x Weight Matrix Ready", typeof JM.Catalog.getQualityMatrix === "function" && typeof JM.UI.selectCardQwQuality === "function", "21-QW matrix ready");
 assert("119. v122.1: Dynamic Quality & Freshness Details Ready", typeof JM.Catalog.getQualityFreshnessDetails === "function", "Dynamic Q&F details ready");
 assert("120. v123.0: Firebase Phone Auth Module Ready", typeof JM.Auth === "object" && typeof JM.Auth.sendOtp === "function" && typeof JM.Auth.verifyOtp === "function", "JM.Auth ready");
-assert("121. v124.2: Availability + Image Reliability + Branded Loader Active", JM.Config.APP_VERSION === "2.24.2-v124-2-image-branded-loader", JM.Config.APP_VERSION);
+assert("121. v124.3: Launch Ready (Single Product + Image Reliability + Branded Loader)", JM.Config.APP_VERSION === "2.24.3-v124-3-single-product-launch", JM.Config.APP_VERSION);
+assert("126. v124.3: Single Product Delivery (min_order = 0) Enabled", JM.Config.BILLING.MIN_ORDER_VALUE === 0 && JM.Config.SERVICEABLE_PINCODES["400017"].minOrder === 0, "Single product checkout unlocked");
 assert("124. v124.2: Drive URL Normalizer & Quality Fallback Chain", JM.Media.normalizeDirectImageUrl("https://drive.google.com/file/d/ABC1234567890/view", "pdp") === "https://lh3.googleusercontent.com/d/ABC1234567890=w800", "Drive normalizer verified");
 assert("125. v124.2: Branded Loader Module Ready", typeof JM.BrandedLoader === "object" && typeof JM.BrandedLoader.syncWithApiState === "function", "BrandedLoader ready");
 assert("123. v124.1: Strict Vendor/Cost Gate on AVAILABLE", JM.Catalog.evaluateProductAvailability({ id: 99998, superCategory: "veggies", availability_status: "AVAILABLE", vendor_code: "", vendor_status: "UNASSIGNED", cost_verified: false, price: 60, stock: 20 }).purchasable === false, "Unassigned vendor blocked");
