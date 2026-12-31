@@ -15,8 +15,8 @@ When left blank, JantaMart runs seamlessly on the verified built-in catalog.
 ======================================================================
 == */
 JM.Config = {
-APP_VERSION: "2.24.1-v124-1-availability-audited",
-CACHE_VERSION: "jm_v2_24_1_124_1_3sheet",
+APP_VERSION: "2.24.2-v124-2-image-branded-loader",
+CACHE_VERSION: "jm_v2_24_2_124_2_3sheet",
 CACHE_TTL_MS: 2 * 60 * 1000,
 API_TIMEOUT_MS: 14000,
 ORDER_COOLDOWN_MS: 10000,
@@ -18176,7 +18176,9 @@ assert("117. v121: Quality Grade Pills & Name Info Icon Wired", typeof JM.Catalo
 assert("118. v122: 21-Col Dynamic Quality x Weight Matrix Ready", typeof JM.Catalog.getQualityMatrix === "function" && typeof JM.UI.selectCardQwQuality === "function", "21-QW matrix ready");
 assert("119. v122.1: Dynamic Quality & Freshness Details Ready", typeof JM.Catalog.getQualityFreshnessDetails === "function", "Dynamic Q&F details ready");
 assert("120. v123.0: Firebase Phone Auth Module Ready", typeof JM.Auth === "object" && typeof JM.Auth.sendOtp === "function" && typeof JM.Auth.verifyOtp === "function", "JM.Auth ready");
-assert("121. v124.1: Audited Availability Management Active", JM.Config.APP_VERSION === "2.24.1-v124-1-availability-audited", JM.Config.APP_VERSION);
+assert("121. v124.2: Availability + Image Reliability + Branded Loader Active", JM.Config.APP_VERSION === "2.24.2-v124-2-image-branded-loader", JM.Config.APP_VERSION);
+assert("124. v124.2: Drive URL Normalizer & Quality Fallback Chain", JM.Media.normalizeDirectImageUrl("https://drive.google.com/file/d/ABC1234567890/view", "pdp") === "https://lh3.googleusercontent.com/d/ABC1234567890=w800", "Drive normalizer verified");
+assert("125. v124.2: Branded Loader Module Ready", typeof JM.BrandedLoader === "object" && typeof JM.BrandedLoader.syncWithApiState === "function", "BrandedLoader ready");
 assert("123. v124.1: Strict Vendor/Cost Gate on AVAILABLE", JM.Catalog.evaluateProductAvailability({ id: 99998, superCategory: "veggies", availability_status: "AVAILABLE", vendor_code: "", vendor_status: "UNASSIGNED", cost_verified: false, price: 60, stock: 20 }).purchasable === false, "Unassigned vendor blocked");
 assert("122. v124.0: COMING_SOON Blocked From Cart", typeof JM.Catalog.getEffectiveAvailability === "function" && JM.Catalog.evaluateProductAvailability({ id: 99999, superCategory: "fruits", availability_status: "COMING_SOON", price: 100, stock: 50 }).isComingSoon === true && JM.Catalog.evaluateProductAvailability({ id: 99999, superCategory: "fruits", availability_status: "COMING_SOON", price: 100, stock: 50 }).purchasable === false, "COMING_SOON gate verified");
 if (global.console && global.console.table) global.console.table(checks);
@@ -18202,6 +18204,214 @@ try {
 if (global.JM && global.JM.Media) global.JM.Media.handleImgFallback(imgEl);
 } catch (e) {}
 };
+
+/* ======================================================================
+   v124.2 MODULE: PHASE 1 (IMAGE RELIABILITY) + PHASE 2 (BRANDED LOADER)
+   Non-destructive wrapper — preserves 100% of existing v124.1 functions.
+   ====================================================================== */
+(function () {
+  var Media = JM.Media;
+
+  /* PHASE 1A: Enhanced Google Drive URL Normalizer (Supports /file/d/, /open?id=, /uc?id=, & lh3 size hints) */
+  Media.normalizeDirectImageUrl = function (rawUrl, sizeHint) {
+    var s = String(rawUrl || "").trim();
+    if (!s) return "";
+    var w = sizeHint === "thumb" ? 240 : (sizeHint === "pdp" ? 800 : 600);
+    var lh3Match = s.match(/lh3\.googleusercontent\.com\/d\/([A-Za-z0-9_-]{10,})/i);
+    if (lh3Match) {
+      return "https://lh3.googleusercontent.com/d/" + lh3Match[1] + "=w" + w;
+    }
+    if (/drive\.google\.com/i.test(s)) {
+      var m1 = s.match(/\/d\/([A-Za-z0-9_-]{10,})/);
+      var m2 = s.match(/[?&]id=([A-Za-z0-9_-]{10,})/);
+      var fid = (m1 && m1[1]) || (m2 && m2[1]) || "";
+      if (fid) return "https://lh3.googleusercontent.com/d/" + fid + "=w" + w;
+    }
+    return s;
+  };
+
+  /* Pass sizeHint into normalizeDirectImageUrl inside optimizeImageUrl */
+  var origOptimize = Media.optimizeImageUrl.bind(Media);
+  Media.optimizeImageUrl = function (url, sizeHint) {
+    var normalized = Media.normalizeDirectImageUrl(url, sizeHint);
+    return origOptimize(normalized, sizeHint);
+  };
+
+  /* PHASE 1B: Strict Quality Fallback Chain: Requested -> Normal -> Medium -> Premium -> Main -> Parent -> Branded SVG */
+  var origResolveProductImage = Media.resolveProductImage.bind(Media);
+  Media.resolveProductImage = function (prod, sizeHint, qualityKey) {
+    if (!prod) return origResolveProductImage(prod, sizeHint, qualityKey);
+    if (!prod._dupImageCleared && !prod._mismatchImageCleared) {
+      var qk = String(qualityKey || "").trim().toLowerCase();
+      var orderedKeys = [];
+      if (qk === "premium" || qk === "primium") {
+        orderedKeys = ["premium_image_url", "medium_image_url", "normal_image_url"];
+      } else if (qk === "medium" || qk === "midum") {
+        orderedKeys = ["medium_image_url", "normal_image_url", "premium_image_url"];
+      } else {
+        orderedKeys = ["normal_image_url", "medium_image_url", "premium_image_url"];
+      }
+      for (var i = 0; i < orderedKeys.length; i++) {
+        var cand = Media.normalizeDirectImageUrl(prod[orderedKeys[i]] || "", sizeHint);
+        if (cand && Media.isValidImageUrl(cand) && !Media.detectImageMismatch(prod, cand)) {
+          return Media.optimizeImageUrl(cand, sizeHint);
+        }
+      }
+    }
+    return origResolveProductImage(prod, sizeHint, qualityKey);
+  };
+
+  /* PHASE 1C & 2C: Auto-harden Drive images with referrerpolicy="no-referrer", Emerald Shimmer & Smooth Fade-In */
+  function isDataSaverOrReducedMotion() {
+    try {
+      if (global.matchMedia && global.matchMedia("(prefers-reduced-motion: reduce)").matches) return true;
+      if (navigator.connection && navigator.connection.saveData) return true;
+    } catch (e) {}
+    return false;
+  }
+
+  function enhanceImgElement(img) {
+    if (!img || img.tagName !== "IMG") return;
+    var src = img.getAttribute("src") || "";
+    if (/googleusercontent\.com|drive\.google\.com/i.test(src)) {
+      if (img.getAttribute("referrerpolicy") !== "no-referrer") {
+        img.setAttribute("referrerpolicy", "no-referrer");
+      }
+      var fixed = Media.normalizeDirectImageUrl(src, img.classList.contains("jm-live-thumb") ? "thumb" : "card");
+      if (fixed && fixed !== src) img.setAttribute("src", fixed);
+    }
+
+    var box = img.closest ? img.closest(".jm-card-img-box, .jm-pdp-hero") : null;
+    if (!box || img.dataset.jmFadeBound === "1") return;
+    img.dataset.jmFadeBound = "1";
+
+    if (isDataSaverOrReducedMotion() || src.indexOf("data:image/") === 0 || (img.complete && img.naturalWidth > 0)) {
+      img.classList.add("jm-img-loaded");
+      box.classList.remove("jm-img-shimmer");
+      return;
+    }
+
+    img.classList.add("jm-img-fade");
+    box.classList.add("jm-img-shimmer");
+
+    var markLoaded = function () {
+      img.classList.add("jm-img-loaded");
+      box.classList.remove("jm-img-shimmer");
+    };
+    img.addEventListener("load", markLoaded, { once: true });
+    img.addEventListener("error", function () {
+      box.classList.remove("jm-img-shimmer");
+      img.classList.add("jm-img-loaded");
+      Media.handleImgFallback(img);
+    }, { once: true });
+  }
+
+  /* PHASE 2: Branded Catalog Loading Stage + Rotating Trilingual Brand Messages */
+  JM.BrandedLoader = {
+    MESSAGES: {
+      en: [
+        "Freshness at Your Doorstep • Dharavi, Sion & Matunga",
+        "Smart Magic List • Speak or type in Marathi, Hindi & English",
+        "Normal • Medium • Premium — Your Budget, Your Choice",
+        "Your Daily Freshness Partner • Doorstep Quality Check"
+      ],
+      hi: [
+        "ताज़गी सीधे आपके दरवाज़े पर • धारावी, सायन और माटुंगा",
+        "स्मार्ट मैजिक लिस्ट • मराठी, हिन्दी या English में बोलकर ऑर्डर करें",
+        "Normal • Medium • Premium — आपका बजट, आपकी पसंद",
+        "आपका दैनिक ताज़गी साथी • दरवाज़े पर क्वालिटी जाँच"
+      ],
+      mr: [
+        "ताजेपणा थेट तुमच्या दारावर • धारावी, सायन आणि माटुंगा",
+        "स्मार्ट मॅजिक लिस्ट • मराठी, हिन्दी किंवा English मध्ये बोलून यादी द्या",
+        "Normal • Medium • Premium — तुमचे बजेट, तुमची पसंती",
+        "तुमचा रोजचा ताजेपणाचा साथीदार • दारावर गुणवत्ता तपासणी"
+      ]
+    },
+    _timer: null,
+    _idx: 0,
+    startRotation: function () {
+      var msgEl = JM.Utils.el("jmBrandedLoaderMsg");
+      if (!msgEl) return;
+      var lang = JM.State.lang || "en";
+      var list = this.MESSAGES[lang] || this.MESSAGES.en;
+      msgEl.textContent = list[0];
+      if (isDataSaverOrReducedMotion()) return;
+      if (this._timer) clearInterval(this._timer);
+      var self = this;
+      this._idx = 0;
+      this._timer = setInterval(function () {
+        var el = JM.Utils.el("jmBrandedLoaderMsg");
+        var wrap = JM.Utils.el("jmBrandedCatalogLoader");
+        if (!el || !wrap || !wrap.classList.contains("show")) {
+          self.stopRotation();
+          return;
+        }
+        var curList = self.MESSAGES[JM.State.lang || "en"] || self.MESSAGES.en;
+        self._idx = (self._idx + 1) % curList.length;
+        el.classList.add("is-fading");
+        setTimeout(function () {
+          el.textContent = curList[self._idx];
+          el.classList.remove("is-fading");
+        }, 200);
+      }, 1700);
+    },
+    stopRotation: function () {
+      if (this._timer) {
+        clearInterval(this._timer);
+        this._timer = null;
+      }
+    },
+    syncWithApiState: function () {
+      var wrap = JM.Utils.el("jmBrandedCatalogLoader");
+      if (!wrap) return;
+      var isLoadingEmpty = (JM.State.syncStatus === "loading" && JM.Catalog.getActiveCatalog().length === 0);
+      if (isLoadingEmpty) {
+        wrap.classList.add("show");
+        this.startRotation();
+      } else {
+        wrap.classList.remove("show");
+        this.stopRotation();
+      }
+    },
+    init: function () {
+      if (isDataSaverOrReducedMotion()) {
+        document.documentElement.classList.add("jm-data-saver");
+      }
+      document.querySelectorAll("img").forEach(enhanceImgElement);
+      if (typeof MutationObserver !== "undefined") {
+        var obs = new MutationObserver(function (mutations) {
+          mutations.forEach(function (m) {
+            m.addedNodes.forEach(function (node) {
+              if (node.nodeType !== 1) return;
+              if (node.tagName === "IMG") enhanceImgElement(node);
+              else if (node.querySelectorAll) node.querySelectorAll("img").forEach(enhanceImgElement);
+            });
+          });
+        });
+        obs.observe(document.documentElement, { childList: true, subtree: true });
+      }
+      this.syncWithApiState();
+    }
+  };
+
+  /* Hook cleanly into JM.Sync.updateSyncBanner without replacing it */
+  var origUpdateBanner = JM.Sync.updateSyncBanner.bind(JM.Sync);
+  JM.Sync.updateSyncBanner = function () {
+    origUpdateBanner();
+    JM.BrandedLoader.syncWithApiState();
+  };
+
+  /* Hook cleanly into JM.Boot.start */
+  if (JM.Boot && typeof JM.Boot.start === "function") {
+    var origBootStart = JM.Boot.start.bind(JM.Boot);
+    JM.Boot.start = function () {
+      JM.BrandedLoader.init();
+      return origBootStart();
+    };
+  }
+})();
+
 /* Launch Application Cleanly */
 if (document.readyState === "loading") {
 document.addEventListener("DOMContentLoaded", function () { JM.Boot.start(); });

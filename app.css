@@ -4690,3 +4690,169 @@ color: var(--brand-primary);
     font-size: 0.78rem;
   }
 }
+/* ======================================================================
+   v124.2: IMAGE RELIABILITY FADE-IN & BRANDED EMERALD LOADING EXPERIENCE
+   (Pure CSS + Inline SVG | Lightweight | Reduced Motion & Data Saver Safe)
+   ====================================================================== */
+@keyframes jmLeafBreathe {
+  0%, 100% { transform: scale(1); filter: drop-shadow(0 4px 10px rgba(20, 59, 43, 0.22)); }
+  50% { transform: scale(1.06); filter: drop-shadow(0 8px 18px rgba(27, 107, 74, 0.36)); }
+}
+@keyframes jmEmeraldShimmer {
+  0% { background-position: -220% 0; }
+  100% { background-position: 220% 0; }
+}
+@keyframes jmMsgFade {
+  0% { opacity: 0; transform: translateY(4px); }
+  15%, 85% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-4px); }
+}
+.jm-splash-mark svg {
+  width: 44px;
+  height: 44px;
+  display: block;
+  animation: jmLeafBreathe 2.2s ease-in-out infinite;
+}
+/* Global Branded Catalog Loader Stage (Shown only while live Sheet catalog loads) */
+.jm-branded-loader {
+  display: none;
+  background: linear-gradient(160deg, #F3F8F5 0%, #E7F1EC 100%);
+  border: 1.5px solid var(--brand-soft-border, #C5D6CA);
+  border-radius: var(--radius-lg, 22px);
+  padding: 20px 14px 16px 14px;
+  margin: 10px 0 16px 0;
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+}
+.jm-branded-loader.show {
+  display: block;
+}
+.jm-bl-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.jm-bl-leaf-badge {
+  width: 54px;
+  height: 54px;
+  border-radius: 16px;
+  background: var(--brand-gradient, linear-gradient(135deg, #143B2B 0%, #1E563F 100%));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 20px rgba(20, 59, 43, 0.2);
+}
+.jm-bl-leaf-badge svg {
+  width: 30px;
+  height: 30px;
+  animation: jmLeafBreathe 2s ease-in-out infinite;
+}
+.jm-bl-brand-name {
+  font-family: var(--serif-font);
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--brand-primary, #143B2B);
+  letter-spacing: -0.02em;
+}
+.jm-bl-brand-name span {
+  color: var(--brand-accent, #1B6B4A);
+}
+.jm-bl-msg {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #2A4B3C;
+  min-height: 22px;
+  transition: opacity 0.24s ease;
+}
+.jm-bl-msg.is-fading {
+  opacity: 0;
+}
+/* 6-Card Branded Skeleton Grid (Zero Layout Shift) */
+.jm-skel-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+@media (max-width: 339px) {
+  .jm-skel-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 640px) {
+  .jm-skel-grid { gap: 16px; }
+}
+.jm-skel-card {
+  background: #FFFFFF;
+  border: 1px solid var(--border-subtle, #E6E2D8);
+  border-radius: 14px;
+  padding: 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.jm-skel-img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 9px;
+  background: linear-gradient(100deg, #E8EFEA 25%, #F4FAF6 50%, #E8EFEA 75%);
+  background-size: 220% 100%;
+  animation: jmEmeraldShimmer 1.5s linear infinite;
+}
+.jm-skel-line {
+  height: 11px;
+  border-radius: 6px;
+  background: linear-gradient(100deg, #ECE9E1 25%, #F7F5F0 50%, #ECE9E1 75%);
+  background-size: 220% 100%;
+  animation: jmEmeraldShimmer 1.5s linear infinite;
+}
+.jm-skel-line.short { width: 62%; }
+.jm-skel-btn {
+  height: 30px;
+  border-radius: 999px;
+  background: #E8EFEA;
+}
+/* Per-Card Product Image Branded Shimmer & Smooth Fade-In */
+.jm-card-img-box.jm-img-shimmer,
+.jm-pdp-hero.jm-img-shimmer {
+  background: linear-gradient(100deg, #EAF2EC 25%, #F6FBF8 50%, #EAF2EC 75%);
+  background-size: 220% 100%;
+  animation: jmEmeraldShimmer 1.45s linear infinite;
+}
+.jm-card-img-box img.jm-img-fade,
+.jm-pdp-hero img.jm-img-fade {
+  opacity: 0;
+  transition: opacity 0.28s ease-out;
+}
+.jm-card-img-box img.jm-img-fade.jm-img-loaded,
+.jm-pdp-hero img.jm-img-fade.jm-img-loaded {
+  opacity: 1;
+}
+/* Data Saver & Reduced Motion Lightweight Static Fallback */
+html.jm-data-saver .jm-bl-leaf-badge svg,
+html.jm-data-saver .jm-splash-mark svg,
+html.jm-data-saver .jm-skel-img,
+html.jm-data-saver .jm-skel-line,
+html.jm-data-saver .jm-card-img-box.jm-img-shimmer,
+html.jm-data-saver .jm-pdp-hero.jm-img-shimmer {
+  animation: none !important;
+}
+html.jm-data-saver .jm-card-img-box img.jm-img-fade,
+html.jm-data-saver .jm-pdp-hero img.jm-img-fade {
+  opacity: 1 !important;
+  transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .jm-bl-leaf-badge svg,
+  .jm-splash-mark svg,
+  .jm-skel-img,
+  .jm-skel-line,
+  .jm-card-img-box.jm-img-shimmer,
+  .jm-pdp-hero.jm-img-shimmer {
+    animation: none !important;
+  }
+  .jm-card-img-box img.jm-img-fade,
+  .jm-pdp-hero img.jm-img-fade {
+    opacity: 1 !important;
+    transition: none !important;
+  }
+}

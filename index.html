@@ -132,7 +132,7 @@ at deploy) -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&display=swap" />
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
 </noscript>
-<link rel="stylesheet" href="/app.css?v=1241" />
+<link rel="stylesheet" href="/app.css?v=1242" />
 <style id="jmQualityGradesStyles">
 .jm-card-title-row { display:flex; align-items:flex-start; justify-content:space-between; gap:4px; }
 .jm-card-title-row .jm-card-title { flex:1; min-width:0; }
@@ -154,7 +154,7 @@ at deploy) -->
 <!-- Branded PWA Launch Splash Screen (Auto-hides cleanly on boot) -->
 <div class="jm-app-splash" id="jmAppSplash" aria-hidden="true">
 <div class="jm-splash-card">
-<div class="jm-splash-mark">🌿</div>
+<div class="jm-splash-mark"><svg viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg></div>
 <div class="jm-splash-brand">Janta<span>Mart</span></div>
 <div class="jm-splash-sub">Fresh Local Vegetables &amp; Fruits</div>
 <div class="jm-splash-bar"><span></span></div>
@@ -356,6 +356,27 @@ refund.</span>
 <span id="lblRetryLiveSync">Retry Live Rates</span>
 </button>
 </div>
+<!-- v124.2: Branded Emerald Loading Stage + Rotating Brand Messages + 6-Card Skeleton -->
+<section class="jm-branded-loader" id="jmBrandedCatalogLoader" aria-live="polite" aria-label="Loading fresh produce">
+<div class="jm-bl-head">
+<div class="jm-bl-leaf-badge">
+<svg viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+<path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+</svg>
+</div>
+<div class="jm-bl-brand-name">Janta<span>Mart</span>.shop</div>
+<div class="jm-bl-msg" id="jmBrandedLoaderMsg">Freshness at Your Doorstep • Dharavi, Sion &amp; Matunga</div>
+</div>
+<div class="jm-skel-grid" aria-hidden="true">
+<div class="jm-skel-card"><div class="jm-skel-img"></div><div class="jm-skel-line"></div><div class="jm-skel-line short"></div><div class="jm-skel-btn"></div></div>
+<div class="jm-skel-card"><div class="jm-skel-img"></div><div class="jm-skel-line"></div><div class="jm-skel-line short"></div><div class="jm-skel-btn"></div></div>
+<div class="jm-skel-card"><div class="jm-skel-img"></div><div class="jm-skel-line"></div><div class="jm-skel-line short"></div><div class="jm-skel-btn"></div></div>
+<div class="jm-skel-card"><div class="jm-skel-img"></div><div class="jm-skel-line"></div><div class="jm-skel-line short"></div><div class="jm-skel-btn"></div></div>
+<div class="jm-skel-card"><div class="jm-skel-img"></div><div class="jm-skel-line"></div><div class="jm-skel-line short"></div><div class="jm-skel-btn"></div></div>
+<div class="jm-skel-card"><div class="jm-skel-img"></div><div class="jm-skel-line"></div><div class="jm-skel-line short"></div><div class="jm-skel-btn"></div></div>
+</div>
+</section>
 <!--
 ==================================================================== -->
 <!-- 3. HOMEPAGE DISCOVERY SECTIONS (STRICT MARKETPLACE ORDER) -->
@@ -2591,6 +2612,6 @@ Submit Request
 </div>
 </div>
 </div>
-<script defer src="/app.js?v=1241"></script>
+<script defer src="/app.js?v=1242"></script>
 </body>
 </html>
