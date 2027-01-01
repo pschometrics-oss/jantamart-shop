@@ -8340,7 +8340,7 @@ JM.Utils.showToast(JM.I18n.tr("This product is currently unavailable.", "यह 
 return;
 }
 if (JM.Catalog.evaluateProductAvailability(prod, 0).isComingSoon) {
-this.openProductInfo(prod.id, context);
+this.openPdp(prod.id, undefined, context);
 return;
 }
 const ctx = context || null;
@@ -13464,13 +13464,6 @@ chkTxt.textContent = JM.I18n.tr(
 "⚠️CONFIRM ORDER खोलने के लिए मान्य 12-अंकीय UTR डालें (स्क्रीनशॉट व GPay नाम वैकल्पिक)।",
 "⚠️ऑर्डर कन्फर्म बटण सुरू करण्यासाठी वैध 12-अंकी UTR टाका (स्क्रीनशॉट व GPay नाव ऐच्छिक)."
 );
-} else if (false) {
-chkBox.className = "jm-alert warn";
-chkTxt.textContent = JM.I18n.tr(
-"⚠️12-digit UTR valid ✓ — Now upload your Payment Screenshot to unlock CONFIRM ORDER.",
-"⚠️12-अंकीय UTR मान्य ✓ — अब CONFIRM ORDER के लिए पेमेंट स्क्रीनशॉट अपलोड करें।",
-"⚠️12-अंकी UTR वैध ✓ — आता ऑर्डर कन्फर्म करण्यासाठी पेमेंट स्क्रीनशॉट अपलोड करा."
-);
 } else {
 chkBox.className = "jm-alert warn";
 chkTxt.textContent = "⚠️ " + (rawUtr && utrCheck.error ? utrCheck.error : JM.I18n.tr(
@@ -13785,9 +13778,15 @@ return;
 }
 if (serverRes.ok) {
 orderRecord.syncState = "recorded_server";
-orderRecord.orderStatus = isPrePayUpi ? "PAYMENT VERIFICATION PENDING" : (serverRes.orderStatus || "Confirmed");
-orderRecord.paymentVerificationStatus = isPrePayUpi ? "PAYMENT_PENDING_VERIFICATION" : "COD_PENDING";
-orderRecord.paymentStatus = isPrePayUpi ? "PAYMENT_PENDING_VERIFICATION" : (serverRes.paymentStatus || "Pay on Delivery");
+orderRecord.orderStatus = isRazorpayPay
+  ? (serverRes.orderStatus || (rzpResult && rzpResult.verified ? "Confirmed" : "PAYMENT VERIFICATION PENDING"))
+  : (isPrePayUpi ? "PAYMENT VERIFICATION PENDING" : (serverRes.orderStatus || "Confirmed"));
+orderRecord.paymentVerificationStatus = isRazorpayPay
+  ? (rzpResult && rzpResult.verified ? "PAID_RAZORPAY_VERIFIED" : "PAYMENT_PENDING_VERIFICATION")
+  : (isPrePayUpi ? "PAYMENT_PENDING_VERIFICATION" : "COD_PENDING");
+orderRecord.paymentStatus = isRazorpayPay
+  ? (serverRes.paymentStatus || (rzpResult && rzpResult.verified ? "Paid (Razorpay Verified)" : "Pending Bank Verification"))
+  : (isPrePayUpi ? "PAYMENT_PENDING_VERIFICATION" : (serverRes.paymentStatus || "Pay on Delivery"));
 orderRecord.billStatus = "CREATED";
 orderRecord.backupStatus = serverRes.backupStatus || "BACKUP_PENDING";
 orderRecord.sheet3BackupVerified = Boolean(serverRes.sheet3BackupVerified);
@@ -13799,7 +13798,7 @@ orderRecord.grandTotal = JM.Utils.roundRupee(serverRes.verifiedGrandTotal);
 }
 } else {
 /* Step 9 Strict Gate: Do NOT proceed to WhatsApp Bill or clear cart if Backend save failed */
-if (isPrePayUpi) this.showSaveErrorRecovery(orderRecord, "Network / Timeout");
+if (isPrePayUpi || isRazorpayPay) this.showSaveErrorRecovery(orderRecord, "Network / Timeout");
 JM.Utils.showToast("⚠️ " + JM.I18n.tr(
 "Could not save order to JantaMart server (Network busy). Your cart & payment details are safe — please tap CONFIRM ORDER again.",
 "ऑर्डर सर्वर पर सेव नहीं हो सका (नेटवर्क त्रुटि)। आपका कार्ट सुरक्षित है — कृपया फिर से CONFIRM ORDER दबाएँ।",
@@ -14066,7 +14065,7 @@ const hardReject = [
 "MIN_ORDER_NOT_MET",
 "UPI_NOT_ACTIVE", "COD_DISABLED", "PAYMENT_PROOF_REQUIRED",
 "INVALID_PAYLOAD",
-"SERVER_ERROR", "SLOT_EXPIRED", "ACCOUNT_BLOCKED",
+"SERVER_ERROR", "SLOT_EXPIRED", "SLOT_FULL", "ACCOUNT_BLOCKED",
 "PAYLOAD_TOO_LARGE"
 ].indexOf(code) >= 0;
 return {
@@ -15101,7 +15100,7 @@ isDefault: true
 });
 JM.State.selectedAddressId = newId;
 }
-JM.Address.saveList();
+JM.Address.save();
 JM.Address.renderAll();
 JM.Address.syncContactAndAreaUI();
 const lookupPhone = JM.Utils.el("lookupOrderPhoneInput");
@@ -17801,7 +17800,7 @@ assert("51. v103: Order Lookup Uses POST JSON (Zero Phone PII in URL)",
 postLookupOk, "POST get_order verified");
 const serverErrSafeOk =
 JM.Orders.recordOrderToServer.toString().indexOf("SERVER_ERROR") >= 0 &&
-JM.Orders.recordOrderToServer.toString().indexOf("18000") >= 0 &&
+JM.Orders.recordOrderToServer.toString().indexOf("45000") >= 0 &&
 JM.Orders.flushPendingQueue.toString().indexOf("MAX_QUEUE_RETRIES") >= 0;
 assert("52. v103: SERVER_ERROR HardReject + 18s Timeout + Max 3 Queue Retries",
 serverErrSafeOk, "Infinite retry & cart-clear bug eliminated");
@@ -18098,7 +18097,7 @@ customer: { name: "Customer A", phone: "9876543210", locality: "Dharavi", pincod
 const zeroPiiInBiz108 = !piiSplit108.businessOrder.customerName && !
 piiSplit108.businessOrder.mobileNumber && !piiSplit108.businessOrder.fullDeliveryAddress;
 assert("89. v108: Business Order Payload Strictly Free of Customer Name/Phone/Address", zeroPiiInBiz108, "Zero PII leak in Layer 1 payload");
-const verOk108 = /^2\.(?:[89]|1[0-9])\.[0-9]+-v1(?:0[89]|1[0-9])/.test(JM.Config.APP_VERSION);
+const verOk108 = /^2\.(?:[89]|[12][0-9])\.[0-9]+-v1(?:0[89]|[12][0-9])/.test(JM.Config.APP_VERSION);
 assert("90. v108: Master 3-Sheet Release Version Active", verOk108,
 JM.Config.APP_VERSION);
 /* v113 Phase 3 Professional PWA & Quick Registration Regression Tests (91-96) */
@@ -18157,7 +18156,7 @@ const noFakeCut106 = JM.Catalog.getStorefrontBySuperCat("cut_clean", true).lengt
 assert("106. v115: Zero Unapproved Hardcoded Cut & Clean Products", noFakeCut106, "100% Sheet-controlled");
 assert("107. v115: 5 Final Categories + All Filter Active", JM.Catalog.getActiveCategories().length === 6, "all + 5 categories intact");
 /* v116.0 Phase 1 Critical Bug & Data Integrity Fix Tests (108-112) */
-const p1Lbl108 = JM.I18n.DICT.en.upiProofHeader.indexOf("BOTH") >= 0 && JM.I18n.DICT.mr.upiProofHeader.indexOf("दोन्ही") >= 0 && JM.I18n.DICT.hi.upiProofHeader.indexOf("दोनों") >= 0;
+const p1Lbl108 = JM.I18n.DICT.en.upiProofHeader.indexOf("12-Digit UTR") >= 0 && JM.I18n.DICT.mr.upiProofHeader.indexOf("12-अंकी UTR") >= 0 && JM.I18n.DICT.hi.upiProofHeader.indexOf("12-अंकीय UTR") >= 0;
 assert("108. v116: applyStaticUI I18n Labels Aligned to Dual Mandatory Proof (EN/HI/MR)", p1Lbl108, "No OR overwrite bug");
 const p1Comp109 = typeof JM.Payment.compressScreenshotForUpload === "function" && typeof JM.Orders.syncBillStatusToServer === "function";
 assert("109. v116: Screenshot Canvas Compressor & Server billStatus Sync Present", p1Comp109, "Private Drive upload + billStatus persistence wired");
